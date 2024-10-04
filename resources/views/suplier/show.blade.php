@@ -42,14 +42,14 @@
                     <tr  bgcolor="gray">
                         <th>No</th>
                         <th>Id Suplier</th>
-						            <th>Nama Suplier</th>
+						<th>Nama Suplier</th>
                         <th>Alamat Suplier</th>
                         <th>Telepon Suplier</th>  		   		   		 
                     </tr>
                 </thead>
                 <tbody>
                     <?php $no = 1 ?>
-                    @foreach ($data as $item)
+                    @foreach ($suplier as $item)
                     <tr>
                     <td>{{$loop -> iteration}}</td>
                   	<td>{{$item -> id_suplier}}</td>
