@@ -3,6 +3,10 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
+use App\Http\Controllers\JenisController;
+use App\Http\Controllers\SuplierController;
+use App\Http\Controllers\BarangController;
+
 use Illuminate\Support\Facades\Auth;
 use App\Http\Controllers\SuplierController;
 
@@ -32,11 +36,18 @@ Route::get('/home', [App\Http\Controllers\HomeController::class, 'index'])->name
 //data suplier
 Route::get('suplier', [SuplierController::class, 'index'])->name('suplier.index')->middleware('auth');
 
+//barang
+Route::get('barang', [BarangController::class, 'index'])->name('barang.index');
+Route::delete('barang/{kode_barang}', [BarangController::class, 'destroy'])->name('barang.destroy');
+Route::get('barang/create', [BarangController::class, 'create'])->name('barang.create');
+Route::post('barang', [BarangController::class, 'store'])->name('barang.store');
+Route::get('barang/{kode_barang}/edit', [BarangController::class, 'edit'])->name('barang.edit');
+Route::put('barang/{kode_barang}', [BarangController::class, 'update'])->name('barang.update');
+Route::get('barang/show', [BarangController::class, 'show'])->name('barang.show');
+
+
 //jenis barang
 Route::get('jenis', [JenisController::class, 'index'])->name('jenis.index')->middleware('auth');
 Route::delete('jenis/{id_jenis}', [JenisController::class])->middleware('auth');
 Route::get('jenis/create', [JenisController::class, 'create'])->name('jenis.create')->middleware('auth');
 Route::post('jenis', [JenisController::class, 'store'])->name('jenis.store')->middleware('auth');
-Route::get('jenis/{id_jenis}/edit', [JenisController::class, 'edit'])->name('jenis.edit')->middleware('auth');
-Route::put('jenis/{id_jenis}', [JenisController::class, 'update'])->name('jenis.update')->middleware('auth');
-Route::get('jenis/show', [JenisController::class, 'show'])->name('jenis.show')->middleware('auth');
