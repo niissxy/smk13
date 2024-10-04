@@ -19,7 +19,7 @@
                 </div> <!--end::Container-->
             </div>
 
-      <section  class="section dashboard">
+      <section  class="section dashboard mt-2 mx-5">
         <div class="col-12">
           <div class="row">  
               <div class="card top-selling overflow-auto">  
