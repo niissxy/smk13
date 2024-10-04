@@ -6,6 +6,8 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Http\Request;
 use App\Models\Barang;
+use App\Models\Jenis;
+use App\Models\Pengguna;
 
 class BarangController extends Controller
 {
@@ -15,8 +17,8 @@ class BarangController extends Controller
     public function index()
     {
         //dd('index');
-        $barang = DB::table('xtb_barang')->get();
-        return view('barang/index', compact('barang'));  //passing parameter asosiasi
+        $barang = Barang::all();
+        return view('barang.index', ['barang' => $barang]);  //passing parameter asosiasi
     }
 
     /**
@@ -24,9 +26,9 @@ class BarangController extends Controller
      */
     public function create()
     {
-        $jenis = DB::table('xtb_jenis_barang')->get();
-        $pengguna = DB::table('xtb_userx')->get();
-        return view('barang/create', compact('jenis'), compact('pengguna'));
+        $jenis = Jenis::all();
+        $pengguna = Pengguna::all();
+        return view('barang.create', ['jenis' => $jenis, 'pengguna' => $pengguna]);
         // return view('barang/create');
     }
 
@@ -36,21 +38,22 @@ class BarangController extends Controller
     public function store(Request $request)
     {
         // dd('store');
-        try {
-            $query = DB::table('xtb_barang')->insert([
-                'kode_barang' => $request->kode_barang,
-                'nama_barang' => $request->nama_barang,
-                'satuan' => $request->satuan,
-                'stok' => $request->stok,
-                'harga_jual' => $request->harga_jual,
-                'id_jenis' => $request->id_jenis,
-                'user_id' => $request->user_id
-            ]);
+        $data = [
+            'kode_barang' => $request->kode_barang,
+            'nama_barang' => $request->nama_barang,
+            'satuan' => $request->satuan,
+            'stok' => $request->stok,
+            'harga_jual' => $request->harga_jual,
+            'id_jenis' => $request->id_jenis,
+            'user_id' => $request->user_id
+        ];
 
+        Barang::create($data);
 
-            return  redirect('barang')->with('status', 'barang berhasil ditambah..');
-        } catch (\Illuminate\Database\QueryException $ex) {
-            return  redirect('barang')->with('status', $ex);
+        if ($data) {
+            return redirect()->route('barang.index')->with('success', 'Data berhasil ditambahkan');
+        } else {
+            return redirect()->route('barang.index')->with('error', 'Data gagal ditambahkan');
         }
     }
 

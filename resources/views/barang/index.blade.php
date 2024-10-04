@@ -32,10 +32,10 @@
                                           <td><h5 class="card-title">Data Barang</span></h5></td>
                                           <td> 
                                             <div align="right">   
-                                              <a href="{{ url('barang/show')}}"  class="btn btn-success btn-sm"  role="button" aria-disabled="true">
+                                              <a href="{{ url('barang/show')}}"  class="btn btn-warning btn-sm"  role="button" aria-disabled="true">
                                                 <span class="bi bi-printer" style="font-size:16px"> Print Data</span> </a>  
                                               
-                                                 <a href="{{ url('barang/create')}}" class="btn btn-success btn-sm">
+                                                 <a href="{{ url('barang/create')}}" class="btn btn-warning btn-sm">
                                                 <span class="bi bi-plus-circle" style="font-size:16px"> New</span></a> 
                                               </div> 
              
@@ -70,12 +70,12 @@
                                                     <td>{{$item -> harga_jual}}</td>
                                                     <td>{{$item -> id_jenis}}</td>
                                                     <td>{{$item -> user_id}}</td>  
-                                                    <td> <a href="{{ url('barang/' .$item->kode_barang.'/edit')}}" class="btn btn-success btn-sm" >
+                                                    <td> <a href="{{ url('barang/' .$item->kode_barang.'/edit')}}" class="btn btn-warning btn-sm" >
                                                       <span class="bi bi-pencil-square" style="font-size:12px"></span></a></td>
                                                     <td> <form action="{{ url('barang/' .$item->kode_barang)}}" method="post" class="d-inline" onsubmit="return confirm('Yakin Hapus Data')">
                                                         @method('delete')
                                                         @csrf
-                                                        <button class="btn btn-success btn-sm"><span class="bi bi-trash"></span></button> 
+                                                        <button class="btn btn-warning btn-sm"><span class="bi bi-trash"></span></button> 
                                                          </td>
                                                         </form></td>
                                                 </tr>

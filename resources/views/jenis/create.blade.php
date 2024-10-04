@@ -24,7 +24,7 @@
                                                 <h5 class="card-title">Tambah Jenis Barang</span></h5>
                                             </td>
                                             <td>
-                                                <div align="right"><a class="btn btn-success btn-sm" href="{{ url('./jenis') }}">
+                                                <div align="right"><a class="btn btn-warning btn-sm" href="{{ url('./jenis') }}">
                                                 <span class="bi bi-arrow-left-circle-fill" style="font-size:16px">Back</span></a>
                                                 </div>
                                             </td>
@@ -57,7 +57,7 @@
                                                                 value="{{ old('jenis_barang') }}">
                                                         </div>
                                                     </div>
-                                                    <button class="btn btn-success" style="font-size:16px"
+                                                    <button class="btn btn-warning" style="font-size:16px"
                                                         type="submit"><span class="bi bi-save2 green-color">Save</span></button>
                                                 </form>
                                             </div>

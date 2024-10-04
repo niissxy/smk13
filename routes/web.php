@@ -49,7 +49,7 @@ Route::get('barang/create', [BarangController::class, 'create'])->name('barang.c
 Route::post('barang', [BarangController::class, 'store'])->name('barang.store');
 Route::get('barang/{kode_barang}/edit', [BarangController::class, 'edit'])->name('barang.edit');
 Route::put('barang/{kode_barang}', [BarangController::class, 'update'])->name('barang.update');
-Route::get('barang/show', [BarangController::class, 'show'])->name('barang.show');
+Route::get('barang/show',   [BarangController::class, 'show'])->name('barang.show');
 
 //jenis barang
 Route::get('jenis', [JenisController::class, 'index'])->name('jenis.index')->middleware('auth');

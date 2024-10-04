@@ -5,7 +5,7 @@
             <div class="col-md-8">
                 <div class="card mx-auto" style="width: 30rem; border-radius: 15px">
                         <div class="card-title mt-5 mb-3 mx-auto">
-                            <h2>Login</h2>
+                            <h2>{{ __('Login') }}</h2>
                         </div>
 
                     <div class="card-body mx_auto">
@@ -60,34 +60,11 @@
                             </div>
 
                             <div class="row mb-3 mx-auto" style="max-width: 400px">
-                                    <button class="btn btn-primary" type="submit">{{ __('Login') }}</button>
-                                @guest
+                                    <button class="btn btn-warning mb-1" type="submit">{{ __('Login') }}</button>
                                     @if (Route::has('register'))
                                         <a class="btn btn-secondary mb-1 mt-1"
                                             href="{{ route('register') }}">{{ __('Register') }}</a>
                                     @endif
-                                @else
-                                    <li class="nav-item dropdown">
-                                        <a aria-expanded="false" aria-haspopup="true" class="nav-link dropdown-toggle"
-                                            data-bs-toggle="dropdown" href="#" id="navbarDropdown" role="button"
-                                            v-pre>
-                                            {{ Auth::user()->name }}
-                                        </a>
-
-                                        <div aria-labelledby="navbarDropdown" class="dropdown-menu dropdown-menu-end">
-                                            <a class="dropdown-item" href="{{ route('logout') }}"
-                                                onclick="event.preventDefault();
-                                                    document.getElementById('logout-form').submit();">
-                                                {{ __('Logout') }}
-                                            </a>
-
-                                            <form action="{{ route('logout') }}" class="d-none" id="logout-form"
-                                                method="POST">
-                                                @csrf
-                                            </form>
-                                        </div>
-                                    </li>
-                                @endguest
                             </div>
                         </form>
                     </div>
