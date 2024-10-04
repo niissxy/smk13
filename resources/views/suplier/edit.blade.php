@@ -69,6 +69,8 @@
                                                 <input type="text" class="form-control" value="{{ old('telepon_suplier',$suplier->telepon_suplier) }}" name="telepon_suplier" required autofocus>
                                             </div>
                                         </div>
+
+                                        <button type="submit" class="btn btn-success" style="font-size: 16x"><span class="bi bi-pencil-square green-color"> Update </span></button>
                                         </form> 
                                     </div>
                                 </div>
