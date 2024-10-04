@@ -1,7 +1,7 @@
 @extends('admin.admin')
 @section('title', 'Data Jenis Barang')
 @section('content')
-<main id="main" class="main mx-5 mt-2">
+<main id="main" class=" ">
     <div class="pagetitle">
         <nav>
             <ol class="breadcrumb">
