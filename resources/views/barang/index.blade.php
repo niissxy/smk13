@@ -32,8 +32,7 @@
                                           <td><h5 class="card-title">Data Barang</span></h5></td>
                                           <td> 
                                             <div align="right">   
-                                              <a href="{{ url('barang/show')}}"  class="btn btn-warning btn-sm"  role="button" aria-disabled="true">
-                                                <span class="bi bi-printer" style="font-size:16px"> Print Data</span> </a>  
+                                              
                                               
                                                  <a href="{{ url('barang/create')}}" class="btn btn-warning btn-sm">
                                                 <span class="bi bi-plus-circle" style="font-size:16px"> New</span></a> 
