@@ -9,7 +9,7 @@
                         </div>
 
                     <div class="card-body mx_auto">
-                        <form action="{{ route('login') }}" method="POST">
+                        <form action="{{ url('login') }}" method="POST">
                             @csrf
 
                             <div class="row mb-3 mx-auto" style="max-width: 420px">
@@ -19,7 +19,7 @@
                                 <div class="col-md-12">
                                     <input autocomplete="name" autofocus
                                         class="form-control @error('name') is-invalid @enderror" id="name"
-                                        name="name" required type="name" value="{{ old('name') }}">
+                                        name="name" type="name" value="{{ old('name') }}">
 
                                     @error('name')
                                         <span class="invalid-feedback" role="alert">
@@ -36,7 +36,7 @@
                                 <div class="col-md-12">
                                     <input autocomplete="password" autofocus
                                         class="form-control @error('password') is-invalid @enderror" id="password"
-                                        password="password" required type="password" value="{{ old('password') }}">
+                                        name="password" type="password" value="{{ old('password') }}">
 
                                     @error('password')
                                         <span class="invalid-feedback" role="alert">
@@ -60,7 +60,7 @@
                             </div>
 
                             <div class="row mb-3 mx-auto" style="max-width: 400px">
-                                    <a href="{{ __('Login') }}" type="submit" class="btn btn-primary mb-1 mt-1">Login</a>
+                                    <button class="btn btn-primary" type="submit">{{ __('Login') }}</button>
                                 @guest
                                     @if (Route::has('register'))
                                         <a class="btn btn-secondary mb-1 mt-1"
