@@ -56,3 +56,4 @@ Route::get('jenis', [JenisController::class, 'index'])->name('jenis.index')->mid
 Route::delete('jenis/{id_jenis}', [JenisController::class])->middleware('auth');
 Route::get('jenis/create', [JenisController::class, 'create'])->name('jenis.create')->middleware('auth');
 Route::post('jenis', [JenisController::class, 'store'])->name('jenis.store')->middleware('auth');
+Route::get('jenis/{id_jenis}/edit', [JenisController::class, 'edit'])->name('jenis.edit')->middleware('auth');
