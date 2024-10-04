@@ -1,6 +1,5 @@
-@extends('main')
-@section('title', 'Data Suplier')
-@section('breadcrumbs')
+@extends('admin.admin')
+@section('content')
 <main class="main" id="main">
     <div class="pagetitle">
         <nav>
@@ -79,7 +78,7 @@
                                                     </div>
                                                 </div>
                                                 <button class="btn btn-success" style="font-size: 16px"
-                                                type="submit"><span class="bi bi-save2 green-color">Save</span></button>
+                                                type="submit"><span class="bi bi-save2 green-color"> Save</span></button>
                                             </p>
                                         </form>
                                     </div>

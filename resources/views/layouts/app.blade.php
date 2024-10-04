@@ -16,14 +16,23 @@
 
         <!-- Scripts -->
         @vite(['resources/sass/app.scss', 'resources/js/app.js'])
-        <link rel="stylesheet" href="{{ asset('lte/src/css/adminlte.css') }}">
-
+        <link href="{{ asset('lte/src/css/adminlte.css') }}" rel="stylesheet">
+        <style>
+            .main {
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                min-height: 100vh;
+                background: rgb(2, 0, 36);
+                background: linear-gradient(137deg, rgba(2, 0, 36, 1) 0%, rgba(0, 10, 16, 1) 21%, rgba(255, 255, 255, 1) 100%);
+            }
+        </style>
     </head>
 
     <body>
         <div id="app">
 
-            <main class="py-4">
+            <main class=" main">
                 @yield('content')
             </main>
         </div>

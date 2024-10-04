@@ -1,6 +1,6 @@
-@extends('main') 
+@extends('admin.admin') 
 @section('title','Data Jenis Barang')
-@section('breadcrumbs') 
+@section('content') 
 <main id="main" class="main">  
     <div class="pagetitle"> 
         <nav>

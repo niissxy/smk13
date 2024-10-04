@@ -1,6 +1,6 @@
-@extends('main')
+@extends('admin.admin')
 @section('title', 'Data Jenis Barang')
-@section('breadcrumbs')
+@section('content')
 <main id="main" class="main">
     <div class="pagetitle">
         <nav>
@@ -37,7 +37,7 @@
                                                 <span class="bi bi-printer" style="font-size:16px"> Print Data</span> </a>
 
                                                 <a class="btn btn-success btn-sm" href="{{ url('jenis/create') }}">
-                                                        <span class="bi bi-plus-circle" style="font-size:16px">New</span></a>
+                                                        <span class="bi bi-plus-circle" style="font-size:16px"> New</span></a>
                                             </div>
 
                                     </tr>
