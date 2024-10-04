@@ -8,7 +8,6 @@ use App\Http\Controllers\SuplierController;
 use App\Http\Controllers\BarangController;
 
 use Illuminate\Support\Facades\Auth;
-use App\Http\Controllers\SuplierController;
 
 Route::get('login', [LoginController::class, 'showLoginForm'])->name('login');
 Route::post('login', [LoginController::class, 'login']);
@@ -35,6 +34,12 @@ Route::get('/home', [App\Http\Controllers\HomeController::class, 'index'])->name
 
 //data suplier
 Route::get('suplier', [SuplierController::class, 'index'])->name('suplier.index')->middleware('auth');
+Route::delete('suplier/{id_suplier}', [SuplierController::class, 'destroy'])->name('suplier.destroy')->middleware('auth');
+Route::get('suplier/create', [SuplierController::class, 'create'])->name('suplier.create')->middleware('auth');
+Route::post('suplier', [SuplierController::class, 'store'])->name('suplier.store')->middleware('auth');
+Route::get('suplier/{id_suplier}/edit', [SuplierController::class, 'edit'])->name('suplier.edit')->middleware('auth');
+Route::put('suplier/{id_suplier}', [SuplierController::class, 'update'])->name('suplier.update')->middleware('auth');
+Route::get('suplier/show', [SuplierController::class, 'show'])->name('suplier.show')->middleware('auth');
 
 //barang
 Route::get('barang', [BarangController::class, 'index'])->name('barang.index');
