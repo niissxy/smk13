@@ -25,4 +25,9 @@ class HomeController extends Controller
     {
         return view('admin/admin');
     }
+
+    public function contoh()
+    {
+        return view('contoh');
+    }
 }

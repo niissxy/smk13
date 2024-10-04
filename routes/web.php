@@ -30,6 +30,7 @@ Auth::routes();
 Route::post('/logout', [App\Http\Controllers\Auth\LoginController::class, 'logout']);
 
 Route::get('/home', [App\Http\Controllers\HomeController::class, 'index'])->name('home');
+Route::get('/contoh', [App\Http\Controllers\HomeController::class, 'contoh'])->name('contoh');
 
 
 //data suplier
