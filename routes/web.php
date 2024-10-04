@@ -5,6 +5,8 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\JenisController;
 use App\Http\Controllers\SuplierController;
+use App\Http\Controllers\BarangController;
+
 use Illuminate\Support\Facades\Auth;
 
 Route::get('login', [LoginController::class, 'showLoginForm'])->name('login');
@@ -31,10 +33,16 @@ Route::get('/home', [App\Http\Controllers\HomeController::class, 'index'])->name
 
 
 //data suplier
-Route::get('/suplier', [App\Http\Controllers\SuplierController::class, 'index'])->name('suplier.index');
+Route::get('suplier', [SuplierController::class, 'index'])->name('suplier.index');
 
 //barang
-Route::get('/barang', [App\Http\Controllers\BarangController::class, 'index'])->name('barang.index');
+Route::get('barang', [BarangController::class, 'index'])->name('barang.index');
+Route::delete('barang/{kode_barang}', [BarangController::class, 'destroy'])->name('barang.destroy');
+Route::get('barang/create', [BarangController::class, 'create'])->name('barang.create');
+Route::post('barang', [BarangController::class, 'store'])->name('barang.store');
+Route::get('barang/{kode_barang}/edit', [BarangController::class, 'edit'])->name('barang.edit');
+Route::put('barang/{kode_barang}', [BarangController::class, 'update'])->name('barang.update');
+Route::get('barang/show', [BarangController::class, 'show'])->name('barang.show');
 
 
 //jenis barang
