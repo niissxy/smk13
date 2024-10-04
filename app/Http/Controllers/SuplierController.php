@@ -23,7 +23,7 @@ class SuplierController extends Controller
      */
     public function create()
     {
-        return view('suplier.create');
+       
     }
 
     /**
@@ -31,36 +31,7 @@ class SuplierController extends Controller
      */
     public function store(Request $request)
     {
-        $request->validate(
-            [
-                'id_suplier' => 'required|unique:xtb_suplier',
-                'nama_suplier' => 'required',
-                'alamat_suplier' => 'required',
-                'telepon_suplier' => 'required',
-            ],
-            [
-                'id_suplier.required' => 'ID Suplier harus diisi',
-                'id_suplier.unique' => 'ID Suplier sudah ada',
-                'nama_suplier.required' => 'Nama Suplier harus diisi',
-                'alamat_suplier.required' => 'Alamat Suplier harus diisi',
-                'telepon_suplier.required' => 'Telepon Suplier harus diisi',
-            ]
-            );
-
-            $data = [
-                'id_suplier' => $request->id_suplier,
-                'nama_suplier' => $request->nama_suplier,
-                'alamat_suplier' => $request->alamat_suplier,
-                'telepon_suplier' => $request->telepon_suplier
-            ];
-
-            $data = Suplier::create($data);
-
-            if ($data) {
-                return redirect()->route('suplier.index')->with('succes', 'Data berhasil ditambahkan');
-            } else {
-                return redirect()->route('suplier.index')->with('error', 'Data gagal ditambahkan');
-            }
+       
     }
 
     /**
