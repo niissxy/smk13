@@ -30,7 +30,28 @@ class JenisController extends Controller
      */
     public function store(Request $request)
     {
-        //
+        $request->validate([
+            'id_jenis' => 'required|unique:xtb_jenis_barang',
+            'jenis_barang' => 'required',
+        ], [
+            'id_jenis.required' => 'ID Jenis harus diisi',
+            'id_jenis.unique' => 'ID Jenis sudah ada',
+            'jenis_barang.required' => 'Jenis Barang harus diisi',
+        ]
+        );
+
+        $data = [
+            'id_jenis' => $request->id_jenis,
+            'jenis_barang' => $request->jenis_barang
+        ];
+
+        $data = Jenis::create($data);
+
+        if ($data) {
+            return redirect()->route('jenis.index')->with('success', 'Data berhasil ditambahkan');
+        } else {
+            return redirect()->route('jenis.index')->with('error', 'Data gagal ditambahkan');
+        }
     }
 
     /**
