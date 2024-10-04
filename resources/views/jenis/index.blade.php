@@ -1,7 +1,7 @@
 @extends('admin.admin')
 @section('title', 'Data Jenis Barang')
 @section('content')
-<main id="main" class=" ">
+<main id="main" class=" mt-2 mx-5">
     <div class="pagetitle">
         <nav>
             <ol class="breadcrumb">
@@ -33,10 +33,10 @@
                                         </td>
                                         <td>
                                             <div align="right">
-                                                <a aria-disabled="true" class="btn btn-success btn-sm" href="{{ url('jenis/show') }}" role="button">
+                                                <a aria-disabled="true" class="btn btn-warning btn-sm" href="{{ url('jenis/show') }}" role="button">
                                                 <span class="bi bi-printer" style="font-size:16px"> Print Data</span> </a>
 
-                                                <a class="btn btn-success btn-sm" href="{{ url('jenis/create') }}">
+                                                <a class="btn btn-warning btn-sm" href="{{ url('jenis/create') }}">
                                                         <span class="bi bi-plus-circle" style="font-size:16px"> New</span></a>
                                             </div>
 
@@ -62,7 +62,7 @@
                                                     <td>{{ $loop->iteration }}</td>
                                                     <td>{{ $item->id_jenis }}</td>
                                                     <td>{{ $item->jenis_barang }}</td>
-                                                    <td><a class="btn btn-success btn-sm"
+                                                    <td><a class="btn btn-warning btn-sm"
                                                             href="{{ url('jenis/' . $item->id_jenis . '/edit') }}">
                                                             <span class="bi bi-pencil-square"
                                                                 style="font-size:12px"></span></a></td>
@@ -71,7 +71,7 @@
                                                             method="post" onsubmit="return confirm('Yakin Hapus Data')">
                                                             @method('delete')
                                                             @csrf
-                                                            <button class="btn btn-success btn-sm"><span
+                                                            <button class="btn btn-warning btn-sm"><span
                                                                     class="bi bi-trash"></span></button>
                                                         </form>
                                                     </td>
