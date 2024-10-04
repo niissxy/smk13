@@ -1,6 +1,6 @@
 @extends('admin.admin')
 @section('content')
-<main id="main" class="main">
+<main id="main" class="main mt-2 mx-5">
     <div class="pagetitle">
         <nav>
             <ol class="breadcrumb">
@@ -29,10 +29,10 @@
                                 <td><h5 class="card-title">Data Suplier</span></h5></td>
                                 <td>
                                     <div align="right">
-                                        <a href="{{ url('suplier/show')}}" class="btn btn-success btn-sm" role="button" arisa-disabled="true">
+                                        <a href="{{ url('suplier/show')}}" class="btn btn-warning btn-sm" role="button" arisa-disabled="true">
                                             <span class="bi bi-printer" style="font-size: 16px"> Print Data</span>  </a>
 
-                                        <a href="{{url('suplier/create')}}" class="btn btn-success btn-sm">
+                                        <a href="{{url('suplier/create')}}" class="btn btn-warning btn-sm">
                                             <span class="bi bi-plus-circle" style="font-size: 16px"> New</span> </a>
                                     </div>
                                 </td>
@@ -61,12 +61,12 @@
                                 <td>{{$item -> nama_suplier}}</td>
                                 <td>{{$item -> alamat_suplier}}</td>
                                 <td>{{$item -> telepon_suplier}}</td>
-                                <td> <a href="{{ url('suplier/' .$item->id_suplier.'/edit')}}" class="btn btn-success btn-sm">
+                                <td> <a href="{{ url('suplier/' .$item->id_suplier.'/edit')}}" class="btn btn-warning btn-sm">
                                 <span class="bi bi-pencil-square" style="font-size: 12px"></span></a></td>
                                 <td> <form action="{{ url('suplier/' .$item->id_suplier)}}" method="post" class="d-inline" onsubmit="return confirm('Yakin Hapus Data')">
                                     @method('delete')
                                     @csrf
-                                    <button class="btn btn-success btn-sm"><span class="bi bi-trash"></span></button>
+                                    <button class="btn btn-warning btn-sm"><span class="bi bi-trash"></span></button>
                                 </td>
                                 </form></td>
                             </tr>

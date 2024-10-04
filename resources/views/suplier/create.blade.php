@@ -23,7 +23,7 @@
         <div class="card card-warning card-outline mx-5"> <!--begin::Header-->
                                 <div class="card-header">
                                   <td>
-                                                  <div align="right"><a class="btn btn-success btn-sm"
+                                                  <div align="right"><a class="btn btn-warning btn-sm"
                                                           href="{{ url('./suplier') }}">
                                                           <span class="bi bi-arrow-left-circle-fill" style="font-size:16px">
                                                               Back</span></a>
