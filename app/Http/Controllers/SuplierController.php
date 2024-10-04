@@ -89,6 +89,7 @@ class SuplierController extends Controller
         try {
             $affected = DB::table('xtb_suplier')->where('id_suplier', $id_suplier)
             ->update([
+                'id_suplier' => $request->id_suplier,
                 'nama_suplier' => $request->nama_suplier,
                 'alamat_suplier' => $request->alamat_suplier,
                 'telepon_suplier' => $request->telepon_suplier
