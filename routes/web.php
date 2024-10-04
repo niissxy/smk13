@@ -31,10 +31,11 @@ Route::get('/home', [App\Http\Controllers\HomeController::class, 'index'])->name
 
 
 //data suplier
-Route::get('suplier', [SuplierController::class, 'index'])->name('suplier.index');
+Route::get('/suplier', [App\Http\Controllers\SuplierController::class, 'index'])->name('suplier.index');
 
 //barang
-Route::get('barang', [BarangController::class, 'index'])->name('barang.index')
+Route::get('/barang', [App\Http\Controllers\BarangController::class, 'index'])->name('barang.index');
+
 
 //jenis barang
 Route::get('jenis', [JenisController::class, 'index'])->name('jenis.index')->middleware('auth');
