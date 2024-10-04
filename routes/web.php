@@ -50,7 +50,6 @@ Route::get('barang/{kode_barang}/edit', [BarangController::class, 'edit'])->name
 Route::put('barang/{kode_barang}', [BarangController::class, 'update'])->name('barang.update');
 Route::get('barang/show', [BarangController::class, 'show'])->name('barang.show');
 
-
 //jenis barang
 Route::get('jenis', [JenisController::class, 'index'])->name('jenis.index')->middleware('auth');
 Route::delete('jenis/{id_jenis}', [JenisController::class])->middleware('auth');
