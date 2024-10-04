@@ -47,16 +47,16 @@ class SuplierController extends Controller
             ]
             );
 
-            $data = [
+            $suplier = [
                 'id_suplier' => $request->id_suplier,
                 'nama_suplier' => $request->nama_suplier,
                 'alamat_suplier' => $request->alamat_suplier,
                 'telepon_suplier' => $request->telepon_suplier
             ];
 
-            $data = Suplier::create($data);
+            $suplier = Suplier::create($suplier);
 
-            if ($data) {
+            if ($suplier) {
                 return redirect()->route('suplier.index')->with('succes', 'Data berhasil ditambahkan');
             } else {
                 return redirect()->route('suplier.index')->with('error', 'Data gagal ditambahkan');
