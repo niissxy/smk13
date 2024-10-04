@@ -104,6 +104,7 @@ class SuplierController extends Controller
      */
     public function destroy(string $id_suplier)
     {
-        //
+        $suplier = DB::table('xtb_suplier')->where('id_suplier', $id_suplier)->delete();
+        return redirect('suplier')->with('status', 'Data suplier berhasil dihapus..');
     }
 }
