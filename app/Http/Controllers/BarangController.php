@@ -62,9 +62,7 @@ class BarangController extends Controller
      */
     public function show()
     {
-        //
-        $barang = Barang::all();
-        return view('barang.show', compact('barang'));
+       
     }
 
     /**
