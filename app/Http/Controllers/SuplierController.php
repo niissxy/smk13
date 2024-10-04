@@ -77,7 +77,7 @@ class SuplierController extends Controller
      */
     public function edit(string $id_suplier)
     {
-        $suplier = DB::table('xtb_suplier')->get();
+        $suplier = DB::table('xtb_suplier')->where('id_suplier', $id_suplier)->first();
         return view('suplier/edit', compact('suplier'));
     }
 
