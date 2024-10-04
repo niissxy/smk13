@@ -1,6 +1,5 @@
-@extends('main')
-@section('title', 'Suplier')
-@section('breakcrumbs')
+@extends('admin.admin')
+@section('content')
 <main id="main" class="main">
     <div class="pagetitle">
         <nav>
@@ -30,10 +29,10 @@
                                 <td><h5 class="card-title">Data Suplier</span></h5></td>
                                 <td>
                                     <div align="right">
-                                        <a href="{{ url('suplier/show')}}" class="btn btn-succes btn-sm" role="button" arisa-disabled="true">
+                                        <a href="{{ url('suplier/show')}}" class="btn btn-success btn-sm" role="button" arisa-disabled="true">
                                             <span class="bi bi-printer" style="font-size: 16px"> Print Data</span>  </a>
 
-                                        <a href="{{url('suplier/create')}}" class="btn btn-succes btn-sm">
+                                        <a href="{{url('suplier/create')}}" class="btn btn-success btn-sm">
                                             <span class="bi bi-plus-circle" style="font-size: 16px"> New</span> </a>
                                     </div>
                                 </td>
