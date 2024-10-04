@@ -69,7 +69,8 @@ class SuplierController extends Controller
      */
     public function show()
     {
-        //
+        $suplier = Suplier::all();
+        return view('suplier.show', compact('suplier'));
     }
 
     /**
