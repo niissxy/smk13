@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Suplier;
+use GuzzleHttp\RetryMiddleware;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -76,7 +77,8 @@ class SuplierController extends Controller
      */
     public function edit(string $id_suplier)
     {
-        //
+        $suplier = DB::table('xtb_suplier')->get();
+        return view('suplier/edit', compact('suplier'));
     }
 
     /**
@@ -84,7 +86,18 @@ class SuplierController extends Controller
      */
     public function update(Request $request, string $id_suplier)
     {
-        //
+        try {
+            $affected = DB::table('xtb_suplier')->where('id_suplier', $id_suplier)
+            ->update([
+                'id_suplier' => $request->id_suplier,
+                'nama_suplier' => $request->nama_suplier,
+                'alamat_suplier' => $request->alamat_suplier,
+                'telepon_suplier' => $request->telepon_suplier
+            ]);
+            return redirect('suplier')->with('status', 'Data suplier berhasil diubah..');
+        } catch (\Illuminate\Database\QueryException $ex) {
+            return redirect('suplier')->with('status', 'Data suplier gagal diubah..');
+        }
     }
 
     /**
