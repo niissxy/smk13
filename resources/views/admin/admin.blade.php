@@ -23,7 +23,7 @@
         @include('admin/sidebar');
         <!--begin::App Main-->
         <main class="app-main"> <!--begin::App Content Header-->
-            @yield('content');
+            @yield('content')
         </main> <!--end::App Main--> 
         @include('admin/footer');
     </div> <!--end::App Wrapper--> <!--begin::Script--> <!--begin::Third Party Plugin(OverlayScrollbars)-->
