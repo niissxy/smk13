@@ -28,7 +28,7 @@
     <td> 
     <a href="#" onclick="printDiv('printableArea')" class="btn btn-success btn-sm">  
       <span class="bi bi-printer" style="font-size:16px"> Print Data</span> </a> 
-     <a href="{{ url('./jenis')}}" class="btn btn-success btn-sm" >
+     <a href="{{ url('./suplier')}}" class="btn btn-warning btn-sm" >
        <span class="bi bi-arrow-left-circle-fill" style="font-size:16px"> Back</span></a>  
     </td> 
     </tr>
@@ -42,14 +42,14 @@
                     <tr  bgcolor="gray">
                         <th>No</th>
                         <th>Id Suplier</th>
-						            <th>Nama Suplier</th>
+						<th>Nama Suplier</th>
                         <th>Alamat Suplier</th>
                         <th>Telepon Suplier</th>  		   		   		 
                     </tr>
                 </thead>
                 <tbody>
                     <?php $no = 1 ?>
-                    @foreach ($data as $item)
+                    @foreach ($suplier as $item)
                     <tr>
                     <td>{{$loop -> iteration}}</td>
                   	<td>{{$item -> id_suplier}}</td>
