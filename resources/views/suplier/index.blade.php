@@ -54,7 +54,7 @@
                             </tr>
                         </thead>
                         <tbody>
-                            @foreach ($data as $item)
+                            @foreach ($suplier as $item)
                             <tr>
                                 <td>{{$loop -> iteration}}</td>
                                 <td>{{$item -> id_suplier}}</td>
