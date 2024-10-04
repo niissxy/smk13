@@ -33,6 +33,9 @@ Route::get('/home', [App\Http\Controllers\HomeController::class, 'index'])->name
 //data suplier
 Route::get('suplier', [SuplierController::class, 'index'])->name('suplier.index');
 
+//barang
+Route::get('barang', [BarangController::class, 'index'])->name('barang.index')
+
 //jenis barang
 Route::get('jenis', [JenisController::class, 'index'])->name('jenis.index')->middleware('auth');
 Route::delete('jenis/{id_jenis}', [JenisController::class])->middleware('auth');
