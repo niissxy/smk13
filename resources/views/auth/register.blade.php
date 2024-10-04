@@ -77,7 +77,7 @@
                             </div>
 
                             <div class="row mb-3 mx-auto" style="max-width: 400px">
-                                    <button class="btn btn-primary" type="submit">
+                                    <button class="btn btn-warning mb-1" type="submit">
                                         {{ __('Register') }}
                                     </button>
                                     @if (Route::has('login'))
