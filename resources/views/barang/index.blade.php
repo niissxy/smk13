@@ -1,15 +1,23 @@
-@extends('main') 
-@section('title','Barang')
-@section('breadcrumbs') 
+@extends('admin.admin')
+@section('content')
 <main id="main" class="main">  
-    <div class="pagetitle"> 
-        <nav>
-          <ol class="breadcrumb">
-            <li class="breadcrumb-item"><a href="./barang">Master Data</a></li>
-            <li class="breadcrumb-item active">Data Barang</li>
-          </ol>
-        </nav>
-      </div>  
+<div class="app-content-header"> <!--begin::Container-->
+                <div class="container-fluid"> <!--begin::Row-->
+                    <div class="row">
+                        <div class="col-sm-6">
+                            <h3 class="mb-0">Master Data</h3>
+                        </div>
+                        <div class="col-sm-6">
+                            <ol class="breadcrumb float-sm-end">
+                                <li class="breadcrumb-item"><a href="#">Home</a></li>
+                                <li class="breadcrumb-item active" aria-current="page">
+                                    Data Barang
+                                </li>
+                            </ol>
+                        </div>
+                    </div> <!--end::Row-->
+                </div> <!--end::Container-->
+            </div>
 
       <section  class="section dashboard">
         <div class="col-12">
@@ -52,7 +60,7 @@
                                                  </tr>
                                               </thead>
                                               <tbody>
-                                                @foreach ($data as $item)
+                                                @foreach ($barang as $item)
                                                 <tr>
                                                     <td>{{$loop -> iteration}}</td>
                                                     <td>{{$item -> kode_barang}}</td> 
