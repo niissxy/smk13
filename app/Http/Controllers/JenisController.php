@@ -22,7 +22,7 @@ class JenisController extends Controller
      */
     public function create()
     {
-        //
+        return view('jenis.create');
     }
 
     /**
