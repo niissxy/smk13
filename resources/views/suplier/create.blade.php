@@ -1,94 +1,50 @@
 @extends('admin.admin')
 @section('content')
+
 <main class="main" id="main">
     <div class="pagetitle">
         <nav>
             <ol class="breadcrumb">
                 <li class="breadcrumb-item"><a href="./suplier">Master Data</a></li>
-                <li class="breadcrumb-item active">Suplier</li>
+                <li class="breadcrumb-item active">Data Suplier</li>
             </ol>
         </nav>
-    </div>
-    <section class="section dashboard">
-        <div class="col-12">
-            <div class="row">
-                <div class="card top-selling overflow-auto">
-                    <div class="content mt-3">
-                        <div class="animated fadeIn">
-                            <div class="card-header">
-                                <table aria-hidden="true" border="0" cellpading="0" cellspacing="0"
-                                class="fa fa-text-height" class="fa fa-align-center" width="100%">
-                                <tr>
-                                    <td>
-                                        <h5 class="card-title">Tambah Data Suplier</span></h5>
-                                    </td>
-                                    <td>
-                                        <div align="right"><a class="btn btn-success btn-sm"
-                                        href="{{ url('./suplier') }}">
-                                        <span class="bi bi-arrow-left-circle-fill" style="font-size: 16px">Back</span>
-                                    </a>
-                                    </div>
-                                    </td>
-                                </tr>
-                            </table>
-
-                            <div class="col-12">
-                                <div class="card recent-sales overflow-auto">
+        <div class="card card-warning card-outline mb-4"> <!--begin::Header-->
+                                <div class="card-header">
+                                    <div class="card-title">Horizontal Form</div>
+                                </div> <!--end::Header--> <!--begin::Form-->
+                                <form> <!--begin::Body-->
                                     <div class="card-body">
-                                        <form action="{{ url('suplier') }}" enctype="multipart/form-data" method="post">
-                                            {{ csrf_field() }}
-                                            <p>
-                                                <div class="row mb-3">
-                                                    <label class="col-sm-2 col-form-label" for="name">Id Suplier</label>
-                                                    <div class="col-sm-10">
-                                                        <input autofocus
-                                                        class="form-control @error('id_suplier') is-invalid @enderror"
-                                                        name="id_suplier" required type="text"
-                                                        value="{{ old('id_suplier') }}">
-                                                    </div>
-                                                </div>
-
-                                                <div class="row-mb-3">
-                                                    <label class="col-sm-2 col-form-label" for="name">Nama Suplier</label>
-                                                    <div class="col-sm-10">
-                                                        <input autofocus
-                                                        class="form-control @error('nama_suplier') is-invalid @enderror"
-                                                        name="nama_suplier" required type="text"
-                                                        value="{{ old('nama_suplier') }}">
-                                                    </div>
-                                                </div>
-
-                                                <div class="row-mb-3">
-                                                    <label class="col-sm-2 col-form-label" for="name">Alamat Suplier</label>
-                                                    <div class="col-sm-10">
-                                                        <input autofocus
-                                                        class="form-control @error('alamat_suplier') is-invalid @enderror"
-                                                        name="alamat_suplier" required type="text"
-                                                        value="{{ old('alamat_suplier') }}">
-                                                    </div>
-                                                </div>
-
-                                                <div class="row-mb-3">
-                                                    <label class="col-sm-2 col-form-label" for="name">Telepon Suplier</label>
-                                                    <div class="col-sm-10">
-                                                        <input autofocus
-                                                        class="form-control @error('telepon_suplier') is-invalid @enderror"
-                                                        name="telepon_suplier" required type="text"
-                                                        value="{{ old('telepon_suplier') }}">
-                                                    </div>
-                                                </div>
-                                                <button class="btn btn-success" style="font-size: 16px"
-                                                type="submit"><span class="bi bi-save2 green-color"> Save</span></button>
-                                            </p>
-                                        </form>
-                                    </div>
-                                </div>
-                            </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
+                                        <div class="row mb-3"> <label for="inputEmail3" class="col-sm-2 col-form-label">Email</label>
+                                            <div class="col-sm-10"> <input type="email" class="form-control" id="inputEmail3"> </div>
+                                        </div>
+                                        <div class="row mb-3"> <label for="inputPassword3" class="col-sm-2 col-form-label">Password</label>
+                                            <div class="col-sm-10"> <input type="password" class="form-control" id="inputPassword3"> </div>
+                                        </div>
+                                        <fieldset class="row mb-3">
+                                            <legend class="col-form-label col-sm-2 pt-0">Radios</legend>
+                                            <div class="col-sm-10">
+                                                <div class="form-check"> <input class="form-check-input" type="radio" name="gridRadios" id="gridRadios1" value="option1" checked> <label class="form-check-label" for="gridRadios1">
+                                                        First radio
+                                                    </label> </div>
+                                                <div class="form-check"> <input class="form-check-input" type="radio" name="gridRadios" id="gridRadios2" value="option2"> <label class="form-check-label" for="gridRadios2">
+                                                        Second radio
+                                                    </label> </div>
+                                                <div class="form-check disabled"> <input class="form-check-input" type="radio" name="gridRadios" id="gridRadios3" value="option3" disabled> <label class="form-check-label" for="gridRadios3">
+                                                        Third disabled radio
+                                                    </label> </div>
+                                            </div>
+                                        </fieldset>
+                                        <div class="row mb-3">
+                                            <div class="col-sm-10 offset-sm-2">
+                                                <div class="form-check"> <input class="form-check-input" type="checkbox" id="gridCheck1"> <label class="form-check-label" for="gridCheck1">
+                                                        Example checkbox
+                                                    </label> </div>
+                                            </div>
+                                        </div>
+                                    </div> <!--end::Body--> <!--begin::Footer-->
+                                    <div class="card-footer"> <button type="submit" class="btn btn-warning">Sign in</button> <button type="submit" class="btn float-end">Cancel</button> </div> <!--end::Footer-->
+                                </form> <!--end::Form-->
+                            </div> <!--end::Horizontal Form-->
+                        </div> <!--end::Col--> <!--begin::Col-->
 </main>

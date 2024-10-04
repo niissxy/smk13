@@ -23,7 +23,7 @@ class SuplierController extends Controller
      */
     public function create()
     {
-       
+       return view('suplier.create');
     }
 
     /**
