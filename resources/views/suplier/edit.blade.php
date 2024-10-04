@@ -33,8 +33,8 @@
                                 </div> <!--end::Header--> <!--begin::Form-->
 
 
-                                <form action="{{ url('suplier') }}" enctype="multipart/form-data"
-                                method="post"><!--begin::Body-->
+                                <form action="{{ url('suplier/' .$suplier->id_suplier) }}" method="post"  enctype="multipart/form-data">
+                                <!--begin::Body-->
                                     <!-- <div class="card-body">
                                         <div class="row mb-3"> <label for="name" class="col-sm-2 col-form-label">Kode Barang</label>
                                             <div class="col-sm-10"> 
@@ -49,7 +49,7 @@
                                             <div class="card-body">
 
                                             <form action="{{ url('suplier/' .$suplier->id_suplier) }}" method="post"  enctype="multipart/form-data">
-                                                @method('put')                             
+                                                    @method('put')                   
                                                     {{ csrf_field() }}
                                                     <p>
                                                     <div class="row mb-3">

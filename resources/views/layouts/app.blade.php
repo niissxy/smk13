@@ -23,8 +23,24 @@
                 justify-content: center;
                 align-items: center;
                 min-height: 100vh;
-                background: rgb(2, 0, 36);
-                background: linear-gradient(137deg, rgba(2, 0, 36, 1) 0%, rgba(0, 10, 16, 1) 21%, rgba(255, 255, 255, 1) 100%);
+                background: linear-gradient(-45deg, #ffc107, #000000, #ffc107);
+                background-size: 400% 400%;
+                animation: gradient 10s ease infinite;
+                height: 100vh;
+            }
+
+            @keyframes gradient {
+                0% {
+                    background-position: 0% 50%;
+                }
+
+                50% {
+                    background-position: 100% 50%;
+                }
+
+                100% {
+                    background-position: 0% 50%;
+                }
             }
         </style>
     </head>
@@ -32,7 +48,7 @@
     <body>
         <div id="app">
 
-            <main class=" main">
+            <main class="main">
                 @yield('content')
             </main>
         </div>
