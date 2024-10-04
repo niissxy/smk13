@@ -13,8 +13,8 @@ class JenisController extends Controller
      */
     public function index()
     {
-        $data = Jenis::all();
-        return view('jenis.index', ['data' => $data]);
+        $jenis = Jenis::all();
+        return view('jenis.index', ['jenis' => $jenis]);
     }
 
     /**
