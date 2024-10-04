@@ -63,7 +63,7 @@ class BarangController extends Controller
     public function show()
     {
         //
-        $barang = DB::table('xtb_barang')->get();
+        $barang = Barang::all();
         return view('barang.show', compact('barang'));
     }
 
@@ -73,10 +73,14 @@ class BarangController extends Controller
     public function edit(string $kode_barang)
     {
         // dd('edit');
-        $jenis = DB::table('xtb_jenis_barang')->get();
-        $pengguna = DB::table('xtb_userx')->get();
-        $barang = DB::table('xtb_barang')->where('kode_barang', $kode_barang)->first();
-        return  view('barang/edit', compact('barang', 'jenis', 'pengguna'));
+        $jenis = Jenis::all();
+        $pengguna = Pengguna::all();
+        $barang = Barang::where('kode_barang', $kode_barang)->first();
+        return  view('barang/edit', [
+            'jenis' => $jenis,
+            'pengguna' => $pengguna,
+            'barang' => $barang
+        ]);
     }
 
     /**
@@ -84,20 +88,22 @@ class BarangController extends Controller
      */
     public function update(Request $request, string $kode_barang)
     {
-        try {
-            $affected = DB::table('xtb_barang')->where('kode_barang', $kode_barang)
-                ->update([
-                    'kode_barang' => $request->kode_barang,
-                    'nama_barang' => $request->nama_barang,
-                    'satuan' => $request->satuan,
-                    'stok' => $request->stok,
-                    'harga_jual' => $request->harga_jual,
-                    'id_jenis' => $request->id_jenis,
-                    'user_id' => $request->user_id
-                ]);
-            return  redirect('barang')->with('status', 'barang berhasil diubah..');
-        } catch (\Illuminate\Database\QueryException $ex) {
-            return  redirect('barang')->with('status', 'barang gagal ditambah..');
+        $data = [
+            'kode_barang' => $request->kode_barang,
+            'nama_barang' => $request->nama_barang,
+            'satuan' => $request->satuan,
+            'stok' => $request->stok,
+            'harga_jual' => $request->harga_jual,
+            'id_jenis' => $request->id_jenis,
+            'user_id' => $request->user_id
+        ];
+
+        Barang::where('kode_barang', $kode_barang)->update($data);
+
+        if ($data) {
+            return redirect()->route('barang.index')->with('success', 'Data berhasil ditambahkan');
+        } else {
+            return redirect()->route('barang.index')->with('error', 'Data gagal ditambahkan');
         }
     }
 

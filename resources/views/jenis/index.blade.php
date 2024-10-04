@@ -11,7 +11,7 @@
         </nav>
     </div>
 
-    <section class="section dashboard">
+    <section class="section dashboard ">
         <div class="col-12">
             <div class="row">
                 <div class="card top-selling overflow-auto">

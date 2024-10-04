@@ -1,8 +1,8 @@
 @extends('admin.admin')
 @section('content')
 <main id="main" class="main">  
-<div class="app-content-header"> <!--begin::Container-->
-                <div class="container-fluid"> <!--begin::Row-->
+<div class="app-content-header"> 
+                <div class="container-fluid"> 
                     <div class="row">
                         <div class="col-sm-6">
                             <h3 class="mb-0">Master Data</h3>
@@ -15,12 +15,12 @@
                                 </li>
                             </ol>
                         </div>
-                    </div> <!--end::Row-->
-                </div> <!--end::Container-->
+                    </div> 
+                </div> 
             </div>
              
-        <section  class="section dashboard mx-5">
-        <div class="card card-warning card-outline mx-5"> <!--begin::Header-->
+        <section  class="section dashboard mx-5 mt-2">
+        <div class="card card-warning card-outline mx-5"> 
                                 <div class="card-header">
                                   <td>
                                                   <div align="right"><a class="btn btn-warning btn-sm"
@@ -30,19 +30,11 @@
                                                   </div>
                                   </td>
                                     <div class="card-title">Tambah Data Barang</div>
-                                </div> <!--end::Header--> <!--begin::Form-->
+                                </div> 
 
 
                                 <form action="{{ url('barang') }}" enctype="multipart/form-data"
-                                method="post"><!--begin::Body-->
-                                    <!-- <div class="card-body">
-                                        <div class="row mb-3"> <label for="name" class="col-sm-2 col-form-label">Kode Barang</label>
-                                            <div class="col-sm-10"> 
-                                            <input autofocus
-                                              class="form-control @error('kode_barang') is-invalid @enderror"
-                                              name="kode_barang" required type="text"
-                                              value="{{ old('kode_barang') }}"> </div>
-                                        </div> -->
+                                method="post">
 
                                         <div class="col-12">
                                         <div class="card recent-sales overflow-auto">
@@ -101,7 +93,7 @@
                                                         </div>
                                                     </div>
                                                     <div class="row mb-3">
-                                                        <label class="col-sm-2 col-form-label" for="name">jenis barang</label>
+                                                        <label class="col-sm-2 col-form-label" for="name">Jenis barang</label>
                                                         <div class="col-sm-10">
                                                         <select class="form-control" id="id_jenis"  
                                                           name="id_jenis">
@@ -127,10 +119,12 @@
 
 
                                         
-                                    </div> <!--end::Body--> <!--begin::Footer-->
-                                    <div class="card-footer"> <button type="submit" class="btn btn-warning">Save</button> <button type="submit" class="btn float-end">Cancel</button> </div> <!--end::Footer-->
-                                </form> <!--end::Form-->
-                            </div> <!--end::Horizontal Form-->
+                                    </div> 
+                                    <div class="card-footer"> 
+                                      <button type="submit" class="btn btn-warning">Save</button>
+                                    </div>
+                                </form> 
+                            </div> 
                         </div>
       </section> 
 </main> 

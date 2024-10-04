@@ -1,39 +1,44 @@
-@extends('main') 
-@section('title','Data Barang')
-@section('breadcrumbs') 
+@extends('admin.admin')
+@section('content')
 <main id="main" class="main">  
-    <div class="pagetitle"> 
-        <nav>
-          <ol class="breadcrumb">
-            <li class="breadcrumb-item"><a href="./anggotas">Master Data</a></li>
-            <li class="breadcrumb-item active">Data Barang</li>
-          </ol>
-        </nav>
-      </div>  
-        <section  class="section dashboard">
-          <div class="col-12">
-            <div class="row">  
-                <div class="card top-selling overflow-auto">  
-                    <div class="content mt-3">
-                        <div class="animated fadeIn">
+  <div class="app-content-header"> 
+    <div class="container-fluid"> 
+        <div class="row">
+            <div class="col-sm-6">
+                <h3 class="mb-0">Master Data</h3>
+            </div>
+            <div class="col-sm-6">
+                <ol class="breadcrumb float-sm-end">
+                    <li class="breadcrumb-item"><a href="#">Home</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">
+                        Ubah Data Barang
+                    </li>
+                </ol>
+            </div>
+        </div> 
+    </div> 
+</div>
+
+        <section  class="section dashboard mx-5 mt-2">
+          <div class="card card-warning card-outline mx-5"> 
+            <div class="card-header">
+              <td>
+                @if (session('status'))
+                    <div class="alert alert-warning">
+                        {{ session('status') }}
+                    </div>
+                @endif
+                              <div align="right"><a class="btn btn-warning btn-sm"
+                                      href="{{ url('./barang') }}">
+                                      <span class="bi bi-arrow-left-circle-fill" style="font-size:16px">
+                                          Back</span></a>
+                              </div>
+              </td>
+                <div class="card-title">Tambah Data Barang</div>
+            </div> 
                        
-                            @if (session('status'))
-                                <div class="alert alert-success">
-                                    {{ session('status') }}
-                                </div>
-                            @endif
                      
-                                <div class="card-header"> 
-                                 <table width="100%"  class="fa fa-text-height" aria-hidden="true"   border="0" cellpadding="0" cellspacing="0"   class="fa fa-align-center" > 
-                                 <tr>
-                                  <td><h5 class="card-title">Ubah Data Barang</span></h5></td>
-                                  <td> 
-                                     <div align="right"><a href="{{ url('./barang')}}" class="btn btn-success btn-sm" >
-                                      <span class="bi bi-arrow-left-circle-fill" style="font-size:16px"> Back</span></a> 
-                                    </div> 
-                                  </td> 
-                                   </tr>
-                                 </table>
+                                
 
                                  <div class="col-12">
                                     <div class="card recent-sales overflow-auto">
@@ -75,18 +80,31 @@
                                                 <div class="row mb-3">
                                                   <label for="nik" class="col-sm-2 col-form-label">Id Jenis</label>
                                                   <div class="col-sm-10">
-                                                      <input type="text" class="form-control"    value="{{ old('id_jenis',$barang->id_jenis) }}"  name="id_jenis"  required autofocus>
+                                                    <select class="form-control" id="id_jenis"  
+                                                    name="id_jenis">
+                                                    @foreach ($jenis as $item)
+                                                      <option value='{{$item -> id_jenis}}'>
+                                                      {{$item -> id_jenis}} - {{$item -> jenis_barang}}</option>
+                                                      @endforeach
+                                                      </select>
                                                     </div>
                                                 </div> 
                                                 <div class="row mb-3">
                                                   <label for="nik" class="col-sm-2 col-form-label">User ID</label>
                                                   <div class="col-sm-10">
-                                                      <input type="text" class="form-control"    value="{{ old('user_id',$barang->user_id) }}"  name="user_id"  required autofocus>
-                                                    </div>
+                                                    <select class="form-control" id="user"  
+                                                    name="user_id">
+                                                    @foreach ($pengguna as $item)
+                                                      <option value='{{$item -> user_id}}'>
+                                                      {{$item -> user_id}} - {{$item -> nm_user}}</option>
+                                                      @endforeach
+                                                      </select>
                                                 </div> 
                    
                              
-                                              <button type="submit" class="btn btn-success" style="font-size:16px"><span class="bi bi-pencil-square green-color"> Update </span></button>
+                                                <div class="card-footer"> 
+                                                  <button type="submit" class="btn btn-warning">Save</button> 
+                                                </div>
                              
                                            </form> 
                                             </div> 
