@@ -1,11 +1,23 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-<<<<<<< HEAD
-use App\Http\Controllers\SuplierController;
-=======
+use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\JenisController;
->>>>>>> 2257a6e61744d42d4912e33eed353099b9b61035
+use App\Http\Controllers\SuplierController;
+use Illuminate\Support\Facades\Auth;
+
+Route::get('login', [LoginController::class, 'showLoginForm'])->name('login');
+Route::post('login', [LoginController::class, 'login']);
+Route::get('logout', [LoginController::class, 'logout'])->name('logout');
+
+Route::get('register', [RegisterController::class, 'showRegistrationForm'])->name('register');
+Route::post('create', [RegisterController::class, 'create']);
+
+$user = Auth::user();
+
+Auth::routes();
+
 
 Route::get('/', function () {
     return view('auth/login');
@@ -17,11 +29,13 @@ Route::post('/logout', [App\Http\Controllers\Auth\LoginController::class, 'logou
 
 Route::get('/home', [App\Http\Controllers\HomeController::class, 'index'])->name('home');
 
-<<<<<<< HEAD
 
 //data suplier
 Route::get('suplier', [SuplierController::class, 'index'])->name('suplier.index');
-=======
+
+//barang
+Route::get('barang', [BarangController::class, 'index'])->name('barang.index')
+
 //jenis barang
 Route::get('jenis', [JenisController::class, 'index'])->name('jenis.index')->middleware('auth');
 Route::delete('jenis/{id_jenis}', [JenisController::class])->middleware('auth');
@@ -30,4 +44,3 @@ Route::post('jenis', [JenisController::class, 'store'])->name('jenis.store')->mi
 Route::get('jenis/{id_jenis}/edit', [JenisController::class, 'edit'])->name('jenis.edit')->middleware('auth');
 Route::put('jenis/{id_jenis}', [JenisController::class, 'update'])->name('jenis.update')->middleware('auth');
 Route::get('jenis/show', [JenisController::class, 'show'])->name('jenis.show')->middleware('auth');
->>>>>>> 2257a6e61744d42d4912e33eed353099b9b61035
