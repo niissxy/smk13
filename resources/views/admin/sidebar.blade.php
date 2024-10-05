@@ -29,7 +29,7 @@
                             @php
                                 $submenu = \App\Models\Submenu::where('id', '1')->first();
                             @endphp
-                            <a class="nav-link active" href="{{ url('jenis') }}">
+                            <a class="nav-link" href="{{ url('jenis') }}">
                                 <i class="nav-icon {{ $submenu->icon }}"></i>
                                 <p>{{ $submenu->name }}</p>
                             </a>
