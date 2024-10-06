@@ -17,7 +17,7 @@
                 @php
                     $menu = \App\Models\Menu::all()->first();
                 @endphp
-                <li class="nav-item menu-open"> <a class="nav-link active" href="#"> <i
+                <li class="nav-item menu-close"> <a class="nav-link" href="#"> <i
                             class="nav-icon {{ $menu->icon }}"></i>
                         <p>
                             {{ $menu->name }}
@@ -29,7 +29,7 @@
                             @php
                                 $submenu = \App\Models\Submenu::where('id', '1')->first();
                             @endphp
-                            <a class="nav-link active" href="{{ url('jenis') }}">
+                            <a class="nav-link" href="{{ url('jenis') }}">
                                 <i class="nav-icon {{ $submenu->icon }}"></i>
                                 <p>{{ $submenu->name }}</p>
                             </a>
