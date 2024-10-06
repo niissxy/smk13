@@ -17,7 +17,7 @@
                 @php
                     $menu = \App\Models\Menu::all()->first();
                 @endphp
-                <li class="nav-item menu-open"> <a class="nav-link active" href="#"> <i
+                <li class="nav-item menu-close"> <a class="nav-link" href="#"> <i
                             class="nav-icon {{ $menu->icon }}"></i>
                         <p>
                             {{ $menu->name }}
