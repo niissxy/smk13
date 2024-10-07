@@ -1,4 +1,5 @@
 @extends('admin.admin')
+@section('title', 'Ubah Data Barang')
 @section('content')
 <main id="main" class="main">  
   <div class="app-content-header"> 

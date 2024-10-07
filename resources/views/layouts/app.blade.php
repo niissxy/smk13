@@ -8,7 +8,7 @@
         <!-- CSRF Token -->
         <meta content="{{ csrf_token() }}" name="csrf-token">
 
-        <title>{{ config('app.name', 'Laravel') }}</title>
+        <title>@yield('title')</title>
 
         <!-- Fonts -->
         <link href="//fonts.bunny.net" rel="dns-prefetch">

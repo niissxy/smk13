@@ -1,4 +1,5 @@
 @extends('admin.admin')
+@section('title', 'Data Suplier')
 @section('content')
 <main id="main" class="main mt-2 mx-5">
     <div class="pagetitle">
