@@ -40,12 +40,18 @@ class JenisController extends Controller
             'id_jenis.required' => 'ID Jenis harus diisi',
             'id_jenis.unique' => 'ID Jenis sudah ada',
             'jenis_barang.required' => 'Jenis Barang harus diisi',
-        ]
-        );
+        ]);
+
+        // Mendapatkan informasi pengguna yang sedang login
+        $user = auth()->user(); // Mengambil user yang sedang login
 
         $data = [
             'id_jenis' => $request->id_jenis,
-            'jenis_barang' => $request->jenis_barang
+            'jenis_barang' => $request->jenis_barang,
+            'created_at' => now(), // Waktu dibuat saat ini
+            'created_id' => $user->name, // Nama pembuat
+            'updated_at' => now(), // Waktu diperbarui saat ini
+            'updated_id' => $user->name, // Nama yang memperbarui, bisa diisi sama pada saat pembuatan
         ];
 
         $data = Jenis::create($data);
@@ -93,8 +99,9 @@ class JenisController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(Jenis $jenis)
+    public function destroy(string $id_jenis)
     {
-        //
+        Jenis::where('id_jenis', $id_jenis)->delete();
+        return redirect('jenis.index')->with('succes', 'berhasil dihapus');
     }
 }
