@@ -103,49 +103,37 @@
                                                     <div class="row mb-3">
                                                         <label class="col-sm-2 col-form-label" for="name">Created At</label>
                                                         <div class="col-sm-10">
-                                                        <select class="form-control" id="created_at"  
-                                                          name="created_at">
-                                                          @foreach ($user as $item)
-                                                            <option value='{{$item -> created_at}}'>
-                                                            {{$item -> created_at}} - {{$item -> created_at}}</option>
-                                                            @endforeach
-                                                            </select>
+                                                            <input autofocus
+                                                                class="form-control @error('created_at') is-invalid @enderror"
+                                                                name="created_at" required type="text"
+                                                                value="{{ old('created_at') }}">
                                                         </div>
                                                     </div>
                                                     <div class="row mb-3">
                                                         <label class="col-sm-2 col-form-label" for="name">Created Id</label>
                                                         <div class="col-sm-10">
-                                                        <select class="form-control" id="created_id"  
-                                                          name="created_id">
-                                                          @foreach ($user as $item)
-                                                            <option value='{{$item -> created_id}}'>
-                                                            {{$item -> created_id}} - {{$item -> created_id}}</option>
-                                                            @endforeach
-                                                            </select>
+                                                            <input autofocus
+                                                                class="form-control @error('created_id') is-invalid @enderror"
+                                                                name="created_id" required type="text"
+                                                                value="{{ old('created_id') }}">
                                                         </div>
                                                     </div>
                                                     <div class="row mb-3">
                                                         <label class="col-sm-2 col-form-label" for="name">Updated At</label>
                                                         <div class="col-sm-10">
-                                                        <select class="form-control" id="updated_at"  
-                                                          name="updated_at">
-                                                          @foreach ($user as $item)
-                                                            <option value='{{$item -> updated_at}}'>
-                                                            {{$item -> updated_at}} - {{$item -> updated_at}}</option>
-                                                            @endforeach
-                                                            </select>
+                                                            <input autofocus
+                                                                class="form-control @error('updated_at') is-invalid @enderror"
+                                                                name="updated_at" required type="text"
+                                                                value="{{ old('updated_at') }}">
                                                         </div>
                                                     </div>
                                                     <div class="row mb-3">
                                                         <label class="col-sm-2 col-form-label" for="name">Updated Id</label>
                                                         <div class="col-sm-10">
-                                                        <select class="form-control" id="updated_id"  
-                                                          name="updated_id">
-                                                          @foreach ($user as $item)
-                                                            <option value='{{$item -> name}}'>
-                                                            {{$item -> id_jenis}} - {{$item -> jenis_barang}}</option>
-                                                            @endforeach
-                                                            </select>
+                                                            <input autofocus
+                                                                class="form-control @error('updated_id') is-invalid @enderror"
+                                                                name="updated_id" required type="text"
+                                                                value="{{ old('updated_id') }}">
                                                         </div>
                                                     </div>
                                                     
