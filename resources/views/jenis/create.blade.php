@@ -67,12 +67,24 @@
                                 </div> 
 
                                 <div class="row mb-3">
-                                    <label class="col-sm-2 col-form-label" for="name">Waktu </label>
+                                    <label class="col-sm-2 col-form-label" for="name">Created Time</label>
                                         <div class="col-sm-10">
                                             <input autofocus
                                                 class="form-control @error('created_time') is-invalid @enderror"
                                                 name="created_time" required type="text"
                                                 value="{{ old('created_time') }}">
+                                        </div>
+                                </div> 
+
+                                <div class="row mb-3">
+                                    <label class="col-sm-2 col-form-label" for="name">Created Id</label>
+                                        <div class="col-sm-10">
+                                            <select class="form-control" id="created_id" name="created_id">
+                                                @foreach ($jenis as $item)
+                                                <option value='{{$item -> created_id}}'>
+                                                {{$item -> created_id}} - {{$item -> created_id}}</option>
+                                                @endforeach
+                                            </select>
                                         </div>
                                 </div> 
 
