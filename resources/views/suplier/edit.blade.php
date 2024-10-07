@@ -90,7 +90,7 @@
                                                         <input type="text" class="form-control" value="{{ old('top',$suplier->top) }}"  name="top"  required autofocus>
                                                         </div>
                                                     </div>
-                                                   
+                                                    
                                                    
                                     </div> <!--end::Body--> <!--begin::Footer-->
                                     <div class="card-footer"> <button type="submit" class="btn btn-warning">Update</button> <button type="submit" class="btn float-end">Cancel</button> </div> <!--end::Footer-->
