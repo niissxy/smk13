@@ -13,6 +13,8 @@ class Menu extends Model
         'id',
         'name',
         'icon',
+        'url',
+        'urutan',
     ];
 
     protected $table = 'menu';

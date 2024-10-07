@@ -50,9 +50,9 @@
                                                 <th>No.</th>
                                                 <th>Id jenis</th>
                                                 <th>Jenis Barang</th>
-                                                <th> 
-                                                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                                                <th class="text-end"> 
                                                     Fungsi
+                                                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
                                                 </th>
                                             </tr>
                                         </thead>
@@ -62,7 +62,7 @@
                                                     <td>{{ $loop->iteration }}</td>
                                                     <td>{{ $item->id_jenis }}</td>
                                                     <td>{{ $item->jenis_barang }}</td>
-                                                    <td>
+                                                    <td align="end">
                                                         <a class="btn btn-outline-success"
                                                             href="{{ url('jenis/' . $item->id_jenis . '/edit') }}">
                                                             <span class="bi bi-pencil-square"

@@ -1,7 +1,7 @@
 <?php
 
 namespace App\Http\Controllers;
-
+use App\Models\Menu;
 use Illuminate\Http\Request;
 
 class HomeController extends Controller
@@ -23,7 +23,10 @@ class HomeController extends Controller
      */
     public function index()
     {
-        return view('admin/admin');
+        $data = [
+            'menu'  => Menu::all(),
+        ];
+        return view('admin/admin', $data);
     }
 
     public function contoh()

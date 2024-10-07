@@ -27,11 +27,10 @@ Route::get('/', function () {
 
 Auth::routes();
 
-Route::post('/logout', [App\Http\Controllers\Auth\LoginController::class, 'logout']);
 
+Route::post('/logout', [App\Http\Controllers\Auth\LoginController::class, 'logout']);
 Route::get('/home', [App\Http\Controllers\HomeController::class, 'index'])->name('home');
 Route::get('/contoh', [App\Http\Controllers\HomeController::class, 'contoh'])->name('contoh');
-
 
 //data suplier
 Route::get('suplier', [SuplierController::class, 'index'])->name('suplier.index')->middleware('auth');
