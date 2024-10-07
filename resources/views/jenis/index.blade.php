@@ -33,8 +33,6 @@
                                         </td>
                                         <td>
                                             <div align="right">
-                                                <a aria-disabled="true" class="btn btn-warning btn-sm" href="{{ url('jenis/show') }}" role="button">
-                                                <span class="bi bi-printer" style="font-size:16px"> Print Data</span> </a>
 
                                                 <a class="btn btn-warning btn-sm" href="{{ url('jenis/create') }}">
                                                         <span class="bi bi-plus-circle" style="font-size:16px"> New</span></a>
