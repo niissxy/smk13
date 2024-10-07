@@ -69,7 +69,6 @@
                             </div>
                             <div class="alert alert-danger" id="error" role="alert" style="display: none">
                                 <p>
-
                                     Username atau password salah
                                 </p>
                             </div>
@@ -80,26 +79,3 @@
         </div>
     </div>
 @endsection
-
-@push('scripts')
-    <script>
-        $("#formLogin").submit(function(e) {
-            e.preventDefault();
-            $.ajax({
-                type: "POST",
-                url: "{{ url('login') }}",
-                data: $(this).serialize(),
-                success: function(response) {
-                    if (response.success) {
-                        window.location.href = "{{ url('home') }}";
-                    } else {
-                        $("#error").show();
-                        setTimeout(function() {
-                            $("#error").hide();
-                        }, 3000);
-                    }
-                }
-            });
-        });
-    </script>
-@endpush
