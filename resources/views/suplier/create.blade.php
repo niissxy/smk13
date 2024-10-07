@@ -91,6 +91,51 @@
                                                                 value="{{ old('telepon_suplier') }}">
                                                         </div>
                                                     </div>
+                                                    <div class="row mb-3">
+                                                        <label class="col-sm-2 col-form-label" for="name">Term Of Payment</label>
+                                                        <div class="col-sm-10">
+                                                            <input autofocus
+                                                                class="form-control @error('top') is-invalid @enderror"
+                                                                name="top" required type="text"
+                                                                value="{{ old('top') }}">
+                                                        </div>
+                                                    </div>
+                                                    <div class="row mb-3">
+                                                        <label class="col-sm-2 col-form-label" for="name">Created At</label>
+                                                        <div class="col-sm-10">
+                                                            <input autofocus
+                                                                class="form-control @error('created_at') is-invalid @enderror"
+                                                                name="created_at" required type="text"
+                                                                value="{{ old('created_at') }}">
+                                                        </div>
+                                                    </div>
+                                                    <div class="row mb-3">
+                                                        <label class="col-sm-2 col-form-label" for="name">Created Id</label>
+                                                        <div class="col-sm-10">
+                                                            <input autofocus
+                                                                class="form-control @error('created_id') is-invalid @enderror"
+                                                                name="created_id" required type="text"
+                                                                value="{{ old('created_id') }}">
+                                                        </div>
+                                                    </div>
+                                                    <div class="row mb-3">
+                                                        <label class="col-sm-2 col-form-label" for="name">Updated At</label>
+                                                        <div class="col-sm-10">
+                                                            <input autofocus
+                                                                class="form-control @error('updated_at') is-invalid @enderror"
+                                                                name="updated_at" required type="text"
+                                                                value="{{ old('updated_at') }}">
+                                                        </div>
+                                                    </div>
+                                                    <div class="row mb-3">
+                                                        <label class="col-sm-2 col-form-label" for="name">Updated Id</label>
+                                                        <div class="col-sm-10">
+                                                            <input autofocus
+                                                                class="form-control @error('updated_id') is-invalid @enderror"
+                                                                name="updated_id" required type="text"
+                                                                value="{{ old('updated_id') }}">
+                                                        </div>
+                                                    </div>
                                                     
                                                    
                                                    

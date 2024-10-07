@@ -84,6 +84,36 @@
                                                         <input type="text" class="form-control" value="{{ old('telepon_suplier',$suplier->telepon_suplier) }}"  name="telepon_suplier"  required autofocus>
                                                         </div>
                                                     </div>
+                                                    <div class="row mb-3">
+                                                        <label class="col-sm-2 col-form-label" for="name">Term Of Payment</label>
+                                                        <div class="col-sm-10">
+                                                        <input type="text" class="form-control" value="{{ old('top',$suplier->top) }}"  name="top"  required autofocus>
+                                                        </div>
+                                                    </div>
+                                                    <div class="row mb-3">
+                                                        <label class="col-sm-2 col-form-label" for="name">Created At</label>
+                                                        <div class="col-sm-10">
+                                                        <input type="text" class="form-control" value="{{ old('created_at',$user->created_at) }}"  name="created_at"  required autofocus>
+                                                        </div>
+                                                    </div>
+                                                    <div class="row mb-3">
+                                                        <label class="col-sm-2 col-form-label" for="name">Created Id</label>
+                                                        <div class="col-sm-10">
+                                                        <input type="text" class="form-control" value="{{ old('created_id',$user->created_id) }}"  name="created_id"  required autofocus>
+                                                        </div>
+                                                    </div>
+                                                    <div class="row mb-3">
+                                                        <label class="col-sm-2 col-form-label" for="name">Updated At</label>
+                                                        <div class="col-sm-10">
+                                                        <input type="text" class="form-control" value="{{ old('updated_at',$user->updated_at) }}"  name="updated_at"  required autofocus>
+                                                        </div>
+                                                    </div>
+                                                    <div class="row mb-3">
+                                                        <label class="col-sm-2 col-form-label" for="name">Updated Id</label>
+                                                        <div class="col-sm-10">
+                                                        <input type="text" class="form-control" value="{{ old('updated_id',$user->updated_id) }}"  name="updated_id"  required autofocus>
+                                                        </div>
+                                                    </div>
                                                     
                                                    
                                                    
