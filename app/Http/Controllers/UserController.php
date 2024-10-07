@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 
@@ -60,19 +61,22 @@ class UserController extends Controller
     public function update(Request $request, string $id)
     {
         //
+        $request->validate([
+            'name' => 'required',
+            'email' => 'required|email',
+        ]);
         $data = [
             'id' => $request->id,
             'name' => $request->name,
             'email' => $request->email,
-            'password' => Hash::make($request->password),
         ];
 
         User::where('id', $id)->update($data);
 
         if ($data) {
-            return redirect()->route('user.index')->with('success', 'Data berhasil ditambahkan');
+            return redirect()->route('user.index')->with('success', 'Data berhasil diubah');
         } else {
-            return redirect()->route('user.index')->with('error', 'Data gagal ditambahkan');
+            return redirect()->route('user.index')->with('error', 'Data gagal diubah');
         }
     }
 
@@ -82,5 +86,12 @@ class UserController extends Controller
     public function destroy(string $id)
     {
         //
+        $user = User::where('id', $id)->first();
+        if ($user) {
+            $user->delete();
+            return response()->json(['status' => 'Data user berhasil dihapus..']);
+        } else {
+            return response()->json(['status' => 'Data user gagal dihapus..'], 422);
+        }
     }
 }

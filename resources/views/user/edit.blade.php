@@ -68,13 +68,6 @@
                                             value="{{ old('email', $users->email) }}">
                                     </div>
                                 </div>
-                                <div class="row mb-3">
-                                    <label class="col-sm-2 col-form-label" for="password">Password</label>
-                                    <div class="col-sm-10">
-                                        <input autofocus class="form-control" name="password" required type="password"
-                                            value="{{ old('password', $users->password) }}">
-                                    </div>
-                                </div>
 
 
                                 <div class="card-footer">
