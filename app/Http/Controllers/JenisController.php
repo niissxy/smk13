@@ -3,8 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Models\Jenis;
+use GuzzleHttp\RetryMiddleware;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 
 class JenisController extends Controller
 {
@@ -67,7 +70,8 @@ class JenisController extends Controller
      */
     public function edit(Jenis $jenis)
     {
-        //
+        $jenis = DB::table('xtb_jenis_barang')->where('id_jenis', $id_jenis)->first();
+        return  view('jenis/edit', compact('jenis'));
     }
 
     /**
