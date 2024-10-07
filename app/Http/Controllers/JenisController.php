@@ -67,7 +67,8 @@ class JenisController extends Controller
      */
     public function edit(Jenis $jenis)
     {
-        //
+        $jenis = DB::table('xtb_jenis_barang')->where('id_jenis', $id_jenis)->first();
+        return  view('jenis/edit', compact('jenis'));
     }
 
     /**
