@@ -64,6 +64,7 @@
                                 <td>{{$item -> top}}</td>
                                 <td align="end"> <a href="{{ url('suplier/' .$item->id_suplier.'/edit')}}" class="btn btn-outline-success">
                                 <span class="bi bi-pencil-square" style="font-size: 12px"></span></a>
+                                &nbsp;&nbsp;
                                 <form action="{{ url('suplier/' .$item->id_suplier)}}" method="post" class="d-inline" onsubmit="return confirm('Yakin Hapus Data')">
                                     @method('delete')
                                     @csrf
