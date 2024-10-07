@@ -66,12 +66,12 @@
                                         </div>
                                 </div> 
 
-                                <div class="row mb-3">
+                                {{-- <div class="row mb-3">
                                     <label class="col-sm-2 col-form-label" for="name">Created Time</label>
                                         <div class="col-sm-10">
                                             <input autofocus
                                                 class="form-control @error('created_time') is-invalid @enderror"
-                                                name="created_time" required type="text"
+                                                name="created_time" required type=""
                                                 value="{{ old('created_time') }}">
                                         </div>
                                 </div> 
@@ -84,7 +84,7 @@
                                                 name="created_id" required type="text"
                                                 value="{{ old('created_id') }}">
                                         </div>
-                                </div> 
+                                </div>  --}}
 
                             </div> <!--end::Body--> <!--begin::Footer-->
                         <div class="card-footer"> <button type="submit" class="btn btn-warning">Save</button> <button type="submit" class="btn float-end">Cancel</button> </div> <!--end::Footer-->

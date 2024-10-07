@@ -63,7 +63,7 @@
                                         </div>
                                 </div>       
                                 
-                                <div class="row mb-3">
+                                {{-- <div class="row mb-3">
                                     <label class="col-sm-2 col-form-label" for="name">Time Update</label>
                                         <div class="col-sm-10">
                                             <input type="text" class="form-control"  readonly  value="{{ old('update_time',$jenis->update_time) }}"  name="update_time"  required autofocus>
@@ -76,7 +76,7 @@
                                             <input type="text" class="form-control" value="{{ old('update_id',$jenis->update_id) }}"  name="update_id"  required autofocus>
                                         </div>
                                 </div>       
-                        </div> <!--end::Body--> <!--begin::Footer-->
+                        </div> <!--end::Body--> <!--begin::Footer--> --}}
 
                                 <div class="card-footer"> <button type="submit" class="btn btn-warning">Update</button> <button type="submit" class="btn float-end">Cancel</button> </div> <!--end::Footer-->
                             </form> <!--end::Form-->
