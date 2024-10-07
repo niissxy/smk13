@@ -1,6 +1,5 @@
-@extends('main') 
-@section('title','Data Suplier')
-@section('breadcrumbs') 
+@extends('admin.admin') 
+@section('content') 
 
 <main id="main" class="main">  
   <div class="pagetitle"> 
@@ -26,9 +25,9 @@
     <table width="100%"  class="fa fa-text-height" aria-hidden="true"   border="0" cellpadding="0" cellspacing="0"   class="fa fa-align-center" > 
   <tr   align="right"> 
     <td> 
-    <a href="#" onclick="printDiv('printableArea')" class="btn btn-success btn-sm">  
+    <a href="#" onclick="printDiv('printableArea')" class="btn btn-warning btn-sm">  
       <span class="bi bi-printer" style="font-size:16px"> Print Data</span> </a> 
-     <a href="{{ url('./jenis')}}" class="btn btn-success btn-sm" >
+     <a href="{{ url('./jenis')}}" class="btn btn-warning btn-sm" >
        <span class="bi bi-arrow-left-circle-fill" style="font-size:16px"> Back</span></a>  
     </td> 
     </tr>
@@ -44,7 +43,7 @@
                         <th>Id Suplier</th>
 						<th>Nama Suplier</th>
                         <th>Alamat Suplier</th>
-                        <th>Telepon Suplier</th>  		   		   		 
+                        <th>Telepon Suplier</th>	   		   		 
                     </tr>
                 </thead>
                 <tbody>
@@ -55,8 +54,8 @@
                   	<td>{{$item -> id_suplier}}</td>
 				    <td>{{$item -> nama_suplier}}</td>
                     <td>{{$item -> alamat_suplier}}</td>  
-                    <td>{{$item -> telepon_suplier}}</td>    
-		                  </tr>
+                    <td>{{$item -> telepon_suplier}}</td>
+		            </tr>
                 @endforeach
                 </tbody>
             </table> 

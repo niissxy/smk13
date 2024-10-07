@@ -56,7 +56,7 @@
                                               <div class="row mb-3">
                                                   <label for="nik" class="col-sm-2 col-form-label">Nama Barang</label>
                                                   <div class="col-sm-10">
-                                                      <input type="text" class="form-control"    value="{{ old('nama_barang',$barang->nama_barang) }}"  name="nama_suplier"  required autofocus>
+                                                      <input type="text" class="form-control"    value="{{ old('nama_barang',$barang->nama_barang) }}"  name="nama_barang"  required autofocus>
                                                     </div>
                                                 </div> 
                                                 <div class="row mb-3">

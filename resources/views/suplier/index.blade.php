@@ -29,9 +29,6 @@
                                 <td><h5 class="card-title">Data Suplier</span></h5></td>
                                 <td>
                                     <div align="right">
-                                        <a href="{{ url('suplier/show')}}" class="btn btn-warning btn-sm" role="button" arisa-disabled="true">
-                                            <span class="bi bi-printer" style="font-size: 16px"> Print Data</span>  </a>
-
                                         <a href="{{url('suplier/create')}}" class="btn btn-warning btn-sm">
                                             <span class="bi bi-plus-circle" style="font-size: 16px"> New</span> </a>
                                     </div>

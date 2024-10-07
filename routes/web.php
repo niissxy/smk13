@@ -40,7 +40,6 @@ Route::get('suplier/create', [SuplierController::class, 'create'])->name('suplie
 Route::post('suplier', [SuplierController::class, 'store'])->name('suplier.store')->middleware('auth');
 Route::get('suplier/{id_suplier}/edit', [SuplierController::class, 'edit'])->name('suplier.edit')->middleware('auth');
 Route::put('suplier/{id_suplier}', [SuplierController::class, 'update'])->name('suplier.update')->middleware('auth');
-Route::get('suplier/show', [SuplierController::class, 'show'])->name('suplier.show')->middleware('auth');
 
 //barang
 Route::get('barang', [BarangController::class, 'index'])->name('barang.index');
@@ -49,7 +48,6 @@ Route::get('barang/create', [BarangController::class, 'create'])->name('barang.c
 Route::post('barang', [BarangController::class, 'store'])->name('barang.store');
 Route::get('barang/{kode_barang}/edit', [BarangController::class, 'edit'])->name('barang.edit');
 Route::put('barang/{kode_barang}', [BarangController::class, 'update'])->name('barang.update');
-Route::get('barang/show',   [BarangController::class, 'show'])->name('barang.show');
 
 //jenis barang
 Route::get('jenis', [JenisController::class, 'index'])->name('jenis.index')->middleware('auth');
@@ -58,4 +56,3 @@ Route::get('jenis/create', [JenisController::class, 'create'])->name('jenis.crea
 Route::post('jenis', [JenisController::class, 'store'])->name('jenis.store')->middleware('auth');
 Route::get('jenis/{id_jenis}/edit', [JenisController::class, 'edit'])->name('jenis.edit')->middleware('auth');
 Route::put('jenis/{id_jenis}', [JenisController::class, 'update'])->name('jenis.update')->middleware('auth');
-Route::get('jenis/show', [JenisController::class, 'show'])->name('jenis.show')->middleware('auth');

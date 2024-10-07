@@ -23,6 +23,11 @@
         <div class="card card-warning card-outline mx-5"> <!--begin::Header-->
                                 <div class="card-header">
                                   <td>
+                                  @if (session('status'))
+                                  <div class="alert alert-success">
+                                    {{ session('status') }}
+                                </div>
+                                 @endif
                                                   <div align="right"><a class="btn btn-warning btn-sm"
                                                           href="{{ url('./suplier') }}">
                                                           <span class="bi bi-arrow-left-circle-fill" style="font-size:16px">
