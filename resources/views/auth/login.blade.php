@@ -10,12 +10,8 @@
                         <h2>{{ __('Login') }}</h2>
                     </div>
                     <div class="card-body mx_auto">
-                        @if (session('error'))
-                            <div class="alert alert-danger mx-auto" style="max-width: 400px" role="alert">
-                                {{ session('error') }}
-                            </div>
-                        @endif
-                        <form action="{{ url('login') }}" method="POST">
+
+                        <form action="{{ url('login') }}" id="formLogin" method="POST">
                             @csrf
                             <div class="row mb-3 mx-auto" style="max-width: 420px">
                                 <div class="col-md-12">
@@ -71,6 +67,12 @@
                                         href="{{ route('register') }}">{{ __('Register') }}</a>
                                 @endif
                             </div>
+                            <div class="alert alert-danger" id="error" role="alert" style="display: none">
+                                <p>
+
+                                    Username atau password salah
+                                </p>
+                            </div>
                         </form>
                     </div>
                 </div>
@@ -78,3 +80,26 @@
         </div>
     </div>
 @endsection
+
+@push('scripts')
+    <script>
+        $("#formLogin").submit(function(e) {
+            e.preventDefault();
+            $.ajax({
+                type: "POST",
+                url: "{{ url('login') }}",
+                data: $(this).serialize(),
+                success: function(response) {
+                    if (response.success) {
+                        window.location.href = "{{ url('home') }}";
+                    } else {
+                        $("#error").show();
+                        setTimeout(function() {
+                            $("#error").hide();
+                        }, 3000);
+                    }
+                }
+            });
+        });
+    </script>
+@endpush

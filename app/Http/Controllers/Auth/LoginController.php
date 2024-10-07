@@ -29,7 +29,7 @@ class LoginController extends Controller
             return redirect('home')->with('success', 'Login success');
         }
 
-        return redirect('login')->with('error', 'Login details are not valid');
+        return redirect('login')->with('error', 'Login failed');
     }
 
     public function logout()

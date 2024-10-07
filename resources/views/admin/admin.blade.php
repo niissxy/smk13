@@ -23,12 +23,6 @@
         <!--begin::App Main-->
         <main class="app-main"> <!--begin::App Content Header-->
             @yield('content')
-            @if (session('success'))
-                <div class="alert alert-success alert-dismissible fade show" role="alert">
-                    <strong>{{ session('success') }}</strong>
-                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                </div>
-            @endif
         </main> <!--end::App Main--> 
         @include('admin/footer')
     </div> <!--end::App Wrapper--> <!--begin::Script--> <!--begin::Third Party Plugin(OverlayScrollbars)-->
