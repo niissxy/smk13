@@ -18,15 +18,10 @@
                                     <label class="form-label " for="name">{{ __('Name') }}</label>
                                 </div>
                                 <div class="col-md-12">
-                                    <input autocomplete="name" autofocus
-                                        class="form-control @error('name') is-invalid @enderror" id="name"
-                                        name="name" type="name" value="{{ old('name') }}">
+                                    <input autocomplete="name" autofocus class="form-control" id="name" name="name"
+                                        type="name" value="{{ old('name') }}">
 
-                                    @error('name')
-                                        <span class="invalid-feedback" role="alert">
-                                            <strong>{{ $message }}</strong>
-                                        </span>
-                                    @enderror
+                                    <div class="invalid-feedback" id="errorName"></div>
                                 </div>
                             </div>
 
@@ -35,15 +30,10 @@
                                     <label class="form-label" for="password">{{ __('Password') }}</label>
                                 </div>
                                 <div class="col-md-12">
-                                    <input autocomplete="password" autofocus
-                                        class="form-control @error('password') is-invalid @enderror" id="password"
+                                    <input autocomplete="password" autofocus class="form-control" id="password"
                                         name="password" type="password" value="{{ old('password') }}">
 
-                                    @error('password')
-                                        <span class="invalid-feedback" role="alert">
-                                            <strong>{{ $message }}</strong>
-                                        </span>
-                                    @enderror
+                                    <div class="invalid-feedback" id="errorPassword"></div>
                                 </div>
                             </div>
 
@@ -67,11 +57,6 @@
                                         href="{{ route('register') }}">{{ __('Register') }}</a>
                                 @endif
                             </div>
-                            <div class="alert alert-danger" id="error" role="alert" style="display: none">
-                                <p>
-                                    Username atau password salah
-                                </p>
-                            </div>
                         </form>
                     </div>
                 </div>
@@ -79,3 +64,39 @@
         </div>
     </div>
 @endsection
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const form = document.getElementById('formLogin');
+        const nameInput = document.getElementById('name');
+        const passwordInput = document.getElementById('password');
+        const errorName = document.getElementById('errorName');
+        const errorPassword = document.getElementById('errorPassword');
+
+        form.addEventListener('submit', function(event) {
+            let valid = true;
+
+            errorName.textContent = '';
+            errorPassword.textContent = '';
+
+            if (nameInput.value.trim() === '') {
+                errorName.textContent = 'Name is required.';
+                nameInput.classList.add('is-invalid');
+                valid = false;
+            } else {
+                nameInput.classList.remove('is-invalid');
+            }
+
+            if (passwordInput.value.trim() === '') {
+                errorPassword.textContent = 'Password is required.';
+                passwordInput.classList.add('is-invalid');
+                valid = false; 
+            } else {
+                passwordInput.classList.remove('is-invalid');
+            }
+
+            if (!valid) {
+                event.preventDefault();
+            }
+        });
+    });
+</script>

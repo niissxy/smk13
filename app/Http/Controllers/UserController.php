@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
 
 class UserController extends Controller
 {
@@ -21,7 +22,7 @@ class UserController extends Controller
      */
     public function create()
     {
-        //
+        return view('user.create');
     }
 
     /**
@@ -29,7 +30,10 @@ class UserController extends Controller
      */
     public function store(Request $request)
     {
-        //
+        $request->validate([
+            'name' => 'required',
+            'email' => 'required|email|unique:users',
+        ]);
     }
 
     /**
@@ -46,6 +50,8 @@ class UserController extends Controller
     public function edit(string $id)
     {
         //
+        $users = User::where('id', $id)->first();
+        return view('user.edit', ['users' => $users]);
     }
 
     /**
@@ -54,6 +60,20 @@ class UserController extends Controller
     public function update(Request $request, string $id)
     {
         //
+        $data = [
+            'id' => $request->id,
+            'name' => $request->name,
+            'email' => $request->email,
+            'password' => Hash::make($request->password),
+        ];
+
+        User::where('id', $id)->update($data);
+
+        if ($data) {
+            return redirect()->route('user.index')->with('success', 'Data berhasil ditambahkan');
+        } else {
+            return redirect()->route('user.index')->with('error', 'Data gagal ditambahkan');
+        }
     }
 
     /**
