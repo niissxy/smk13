@@ -24,6 +24,7 @@ class SuplierController extends Controller
      */
     public function create()
     {
+        $suplier = Suplier::all();
         return view('suplier.create');
     }
 
@@ -31,41 +32,45 @@ class SuplierController extends Controller
      * Store a newly created resource in storage.
      */
     public function store(Request $request)
-    {
-        $request->validate(
-            [
-                'id_suplier' => 'required|unique:xtb_suplier',
-                'nama_suplier' => 'required',
-                'alamat_suplier' => 'required',
-                'telepon_suplier' => 'required',
-                'top' => 'required',
-            ],
-            [
-                'id_suplier.required' => 'ID Suplier harus diisi',
-                'id_suplier.unique' => 'ID Suplier sudah ada',
-                'nama_suplier.required' => 'Nama Suplier harus diisi',
-                'alamat_suplier.required' => 'Alamat Suplier harus diisi',
-                'telepon_suplier.required' => 'Telepon Suplier harus diisi',
-                'top.required' => 'Term Of Payment harus diisi',
-            ]
-            );
+{
+    $request->validate([
+        'id_suplier' => 'required|unique:xtb_suplier',
+        'nama_suplier' => 'required',
+        'alamat_suplier' => 'required',
+        'telepon_suplier' => 'required',
+        'top' => 'required',
+    ], [
+        'id_suplier.required' => 'ID Suplier harus diisi',
+        'id_suplier.unique' => 'ID Suplier sudah ada',
+        'nama_suplier.required' => 'Nama Suplier harus diisi',
+        'alamat_suplier.required' => 'Alamat Suplier harus diisi',
+        'telepon_suplier.required' => 'Telepon Suplier harus diisi',
+        'top.required' => 'Term Of Payment harus diisi', 
+    ]);
 
-            $suplier = [
-                'id_suplier' => $request->id_suplier,
-                'nama_suplier' => $request->nama_suplier,
-                'alamat_suplier' => $request->alamat_suplier,
-                'telepon_suplier' => $request->telepon_suplier,
-                'top' => $request->top
-            ];
+    // Mendapatkan informasi pengguna yang sedang login
+    $user = auth()->user(); // Mengambil user yang sedang login
 
-            $suplier = Suplier::create($suplier);
+    $suplier = [
+        'id_suplier' => $request->id_suplier,
+        'nama_suplier' => $request->nama_suplier,
+        'alamat_suplier' => $request->alamat_suplier,
+        'telepon_suplier' => $request->telepon_suplier,
+        'top' => $request->top,
+        'created_at' => now(), // Waktu dibuat saat ini
+        'update_at' => now(), // Waktu diperbarui saat ini
+        'created_id' => $user->name, // Nama pembuat
+        'update_id' => $user->name, // Nama yang memperbarui, bisa diisi sama pada saat pembuatan
+    ];
 
-            if ($suplier) {
-                return redirect()->route('suplier.index')->with('succes', 'Data berhasil ditambahkan');
-            } else {
-                return redirect()->route('suplier.index')->with('error', 'Data gagal ditambahkan');
-            }
+    $suplier = Suplier::create($suplier);
+
+    if ($suplier) {
+        return redirect()->route('suplier.index')->with('success', 'Data Suplier berhasil ditambahkan');
+    } else {
+        return redirect()->route('suplier.index')->with('error', 'Data Suplier gagal ditambahkan');
     }
+}
 
     /**
      * Display the specified resource.
