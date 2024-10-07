@@ -24,6 +24,7 @@ class SuplierController extends Controller
      */
     public function create()
     {
+        $suplier = Suplier::all();
         return view('suplier.create');
     }
 
