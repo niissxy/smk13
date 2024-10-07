@@ -1,4 +1,3 @@
-
 <!--begin::Sidebar-->
 <aside class="app-sidebar bg-body-secondary shadow" data-bs-theme="dark"> <!--begin::Sidebar Brand-->
     <div class="sidebar-brand"> <!--begin::Brand Link--> <a class="brand-link" href="./home"> <!--begin::Brand Image-->
@@ -10,23 +9,30 @@
     <div class="sidebar-wrapper">
         <nav class="mt-2"> <!--begin::Sidebar Menu-->
             <ul class="nav sidebar-menu flex-column" data-accordion="false" data-lte-toggle="treeview" role="menu">
-                @foreach ($menu as $item)
-                    <li class="nav-item menu-close"> <a class="nav-link" href="#">
-                        <i class="nav-icon {{ $item->icon }}"></i>
+                @php
+                    $menu = App\Models\Menu::all();
+                @endphp
+                @foreach ($menu->where('id', 1) as $item)
+                    <li class="nav-item menu-close">
+                        <a class="nav-link" href="#">
+                            <i class="nav-icon {{ $item->icon }}"></i>
                             <p>
                                 {{ $item->name }}
                                 <i class="nav-arrow bi bi-chevron-right"></i>
                             </p>
+                        </a>
+                        <ul class="nav nav-treeview">
+                            @foreach ($menu->whereBetween('id', [2, 5]) as $item)
+                                <li class="nav-item">
+                                    <a class="nav-link" href="{{ $item->url }}">
+                                        <i class="nav-icon {{ $item->icon }}"></i>
+                                        <p>{{ $item->name }}</p>
+                                    </a>
+                                </li>
+                            @endforeach
+                        </ul>
                     </li>
                 @endforeach
-                <ul class="nav nav-treeview">
-                    <li class="nav-item">
-                        <a class="nav-link" href="">
-                            <i class="nav-icon "></i>
-                            <p></p>
-                        </a>
-                    </li>
-                </ul>
             </ul> <!--end::Sidebar Menu-->
         </nav>
     </div> <!--end::Sidebar Wrapper-->

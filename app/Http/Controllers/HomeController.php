@@ -23,10 +23,10 @@ class HomeController extends Controller
      */
     public function index()
     {
-        $data = [
-            'menu'  => Menu::all(),
-        ];
-        return view('admin/admin', $data);
+        // $data = [
+        //     'menu'  => Menu::all(),
+        // ];
+        return view('admin/admin');
     }
 
     public function contoh()
