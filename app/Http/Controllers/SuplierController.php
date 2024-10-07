@@ -38,6 +38,7 @@ class SuplierController extends Controller
                 'nama_suplier' => 'required',
                 'alamat_suplier' => 'required',
                 'telepon_suplier' => 'required',
+                'top' => 'required',
             ],
             [
                 'id_suplier.required' => 'ID Suplier harus diisi',
@@ -45,6 +46,7 @@ class SuplierController extends Controller
                 'nama_suplier.required' => 'Nama Suplier harus diisi',
                 'alamat_suplier.required' => 'Alamat Suplier harus diisi',
                 'telepon_suplier.required' => 'Telepon Suplier harus diisi',
+                'top.required' => 'Term Of Payment harus diisi',
             ]
             );
 
@@ -52,7 +54,8 @@ class SuplierController extends Controller
                 'id_suplier' => $request->id_suplier,
                 'nama_suplier' => $request->nama_suplier,
                 'alamat_suplier' => $request->alamat_suplier,
-                'telepon_suplier' => $request->telepon_suplier
+                'telepon_suplier' => $request->telepon_suplier,
+                'top' => $request->top
             ];
 
             $suplier = Suplier::create($suplier);
@@ -91,7 +94,8 @@ class SuplierController extends Controller
             ->update([
                 'nama_suplier' => $request->nama_suplier,
                 'alamat_suplier' => $request->alamat_suplier,
-                'telepon_suplier' => $request->telepon_suplier
+                'telepon_suplier' => $request->telepon_suplier,
+                'top' => $request->top
             ]);
             return redirect('suplier')->with('status', 'Data suplier berhasil diubah..');
         } catch (\Illuminate\Database\QueryException $ex) {
