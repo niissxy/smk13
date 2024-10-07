@@ -29,13 +29,13 @@
                                 <table border="0" cellpadding="0" cellspacing="0" width="100%">
                                     <tr>
                                         <td>
-                                            <h5 class="card-title">Data Jenis Barang</span></h5>
+                                            <a class="btn btn-warning btn-sm" href="{{ url('jenis/create') }}">
+                                                <span class="bi bi-plus-circle" style="font-size:16px"> Tambah Data</span></a>
                                         </td>
                                         <td>
                                             <div align="right">
 
-                                                <a class="btn btn-warning btn-sm" href="{{ url('jenis/create') }}">
-                                                        <span class="bi bi-plus-circle" style="font-size:16px"> New</span></a>
+                                                <h5 class="text-end">Data Jenis Barang</span></h5>
                                             </div>
 
                                     </tr>
@@ -50,8 +50,10 @@
                                                 <th>No.</th>
                                                 <th>Id jenis</th>
                                                 <th>Jenis Barang</th>
-                                                <th>Ubah</th>
-                                                <th>Hapus</th>
+                                                <th> 
+                                                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                                                    Fungsi
+                                                </th>
                                             </tr>
                                         </thead>
                                         <tbody>
@@ -60,16 +62,17 @@
                                                     <td>{{ $loop->iteration }}</td>
                                                     <td>{{ $item->id_jenis }}</td>
                                                     <td>{{ $item->jenis_barang }}</td>
-                                                    <td><a class="btn btn-warning btn-sm"
+                                                    <td>
+                                                        <a class="btn btn-outline-success"
                                                             href="{{ url('jenis/' . $item->id_jenis . '/edit') }}">
                                                             <span class="bi bi-pencil-square"
-                                                                style="font-size:12px"></span></a></td>
-                                                    <td>
+                                                                style="font-size:12px"></span></a>
+                                                        &nbsp;&nbsp;
                                                         <form action="{{ url('jenis/' . $item->id_jenis) }}" class="d-inline"
                                                             method="post" onsubmit="return confirm('Yakin Hapus Data')">
                                                             @method('delete')
                                                             @csrf
-                                                            <button class="btn btn-warning btn-sm"><span
+                                                            <button class="btn btn-outline-danger"><span
                                                                     class="bi bi-trash"></span></button>
                                                         </form>
                                                     </td>
