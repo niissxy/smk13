@@ -48,7 +48,9 @@
                                 <th>Alamat Suplier</th>
                                 <th>Telepon Suplier</th>
                                 <th>Term Of Payment</th>
-                                <th class="text-end">Fungsi</th>
+                                <th class="text-end">Fungsi
+                                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                                </th>
                             </tr>
                         </thead>
                         <tbody>

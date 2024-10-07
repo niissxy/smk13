@@ -91,6 +91,63 @@
                                                                 value="{{ old('telepon_suplier') }}">
                                                         </div>
                                                     </div>
+                                                    <div class="row mb-3">
+                                                        <label class="col-sm-2 col-form-label" for="name">Term Of Payment</label>
+                                                        <div class="col-sm-10">
+                                                            <input autofocus
+                                                                class="form-control @error('top') is-invalid @enderror"
+                                                                name="top" required type="text"
+                                                                value="{{ old('top') }}">
+                                                        </div>
+                                                    </div>
+                                                    <div class="row mb-3">
+                                                        <label class="col-sm-2 col-form-label" for="name">Created At</label>
+                                                        <div class="col-sm-10">
+                                                        <select class="form-control" id="created_at"  
+                                                          name="created_at">
+                                                          @foreach ($user as $item)
+                                                            <option value='{{$item -> created_at}}'>
+                                                            {{$item -> created_at}} - {{$item -> created_at}}</option>
+                                                            @endforeach
+                                                            </select>
+                                                        </div>
+                                                    </div>
+                                                    <div class="row mb-3">
+                                                        <label class="col-sm-2 col-form-label" for="name">Created Id</label>
+                                                        <div class="col-sm-10">
+                                                        <select class="form-control" id="created_id"  
+                                                          name="created_id">
+                                                          @foreach ($user as $item)
+                                                            <option value='{{$item -> created_id}}'>
+                                                            {{$item -> created_id}} - {{$item -> created_id}}</option>
+                                                            @endforeach
+                                                            </select>
+                                                        </div>
+                                                    </div>
+                                                    <div class="row mb-3">
+                                                        <label class="col-sm-2 col-form-label" for="name">Updated At</label>
+                                                        <div class="col-sm-10">
+                                                        <select class="form-control" id="updated_at"  
+                                                          name="updated_at">
+                                                          @foreach ($user as $item)
+                                                            <option value='{{$item -> updated_at}}'>
+                                                            {{$item -> updated_at}} - {{$item -> updated_at}}</option>
+                                                            @endforeach
+                                                            </select>
+                                                        </div>
+                                                    </div>
+                                                    <div class="row mb-3">
+                                                        <label class="col-sm-2 col-form-label" for="name">Updated Id</label>
+                                                        <div class="col-sm-10">
+                                                        <select class="form-control" id="updated_id"  
+                                                          name="updated_id">
+                                                          @foreach ($user as $item)
+                                                            <option value='{{$item -> name}}'>
+                                                            {{$item -> id_jenis}} - {{$item -> jenis_barang}}</option>
+                                                            @endforeach
+                                                            </select>
+                                                        </div>
+                                                    </div>
                                                     
                                                    
                                                    
