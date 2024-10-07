@@ -3,8 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Models\Jenis;
+use GuzzleHttp\RetryMiddleware;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 
 class JenisController extends Controller
 {
