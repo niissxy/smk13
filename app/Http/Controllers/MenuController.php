@@ -12,8 +12,10 @@ class MenuController extends Controller
      */
     public function index()
     {
-        $menu = Menu::all();
-        return view('admin.sidebar', [$menu]);
+        $data = [
+            'menu'  => Menu::all(),
+        ];
+        return view('admin.admin', $data);
     }
 
     /**

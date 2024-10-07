@@ -17,8 +17,11 @@ class BarangController extends Controller
     public function index()
     {
         //dd('index');
-        $barang = Barang::all();
-        return view('barang.index', ['barang' => $barang]);  //passing parameter asosiasi
+        $data = [
+            'barang'    => Barang::all(),
+        ];
+        //$barang = Barang::all();
+        return view('barang.index', $data);  //passing parameter asosiasi
     }
 
     /**
