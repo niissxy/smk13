@@ -56,7 +56,6 @@ class SuplierController extends Controller
         ];
     
         $data = Suplier::create($data); // Menggunakan model Barang
-    
         if ($data) {
             return redirect()->route('suplier.index')->with('success', 'Data berhasil ditambahkan');
         } else {
