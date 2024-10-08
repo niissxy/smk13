@@ -95,7 +95,7 @@
                                                         <label for="top" class="col-sm-2 col-form-label">Term Of Payment</label>
                                                         <div class="col-sm-10">
                                                             <select class="form-control" id="top" name="top">
-                                                                <option value='{{ old('top') }}'>{{ old('top') }}</option>
+                                                                <option value=''>Pilih Term Of Payment</option>
                                                                 <option value='1'>1 Hari</option>
                                                                 <option value='2'>7 Hari</option>  
                                                                 <option value='3'>14 Hari</option>
