@@ -5,7 +5,7 @@
                 <div class="container-fluid"> <!--begin::Row-->
                     <div class="row">
                         <div class="col-sm-6">
-                            <h3 class="mb-0">Master Data</h3>
+                            <h3 class="mb-0">Data Barang</h3>
                         </div>
                         <div class="col-sm-6">
                             <ol class="breadcrumb float-sm-end">
@@ -14,6 +14,7 @@
                                     Data Barang
                                 </li>
                             </ol>
+                            
                         </div>
                     </div> <!--end::Row-->
                 </div> <!--end::Container-->
@@ -29,13 +30,12 @@
                       <div class="card-header"> 
                                     <table width="100%" border="0" cellpadding="0" cellspacing="0">
                                         <tr>
-                                          <td><h5 class="card-title">Data Barang</span></h5></td>
                                           <td> 
-                                            <div align="right">   
+                                            <div align="left">   
                                               
                                               
                                                  <a href="{{ url('barang/create')}}" class="btn btn-warning btn-sm">
-                                                <span class="bi bi-plus-circle" style="font-size:16px"> New</span></a> 
+                                                <span class="bi bi-plus-circle" style="font-size:16px"> Tambah Data</span></a> 
                                               </div> 
              
                                         </tr>
@@ -54,12 +54,11 @@
                                                   <th>Harga Jual</th>
                                                   <th>Id Jenis</th>
                                                   <th>User Id</th>
-                                                  <th>Ubah</th>
-                                                  <th>Hapus</th>
+                                                  <th></th>
                                                  </tr>
                                               </thead>
                                               <tbody>
-                                                @foreach ($barang as $item)
+                                                @foreach ($barang as $item) 
                                                 <tr>
                                                     <td>{{$loop -> iteration}}</td>
                                                     <td>{{$item -> kode_barang}}</td> 
@@ -68,15 +67,16 @@
                                                     <td>{{$item -> stok}}</td>
                                                     <td>{{$item -> harga_jual}}</td>
                                                     <td>{{$item -> id_jenis}}</td>
-                                                    <td>{{$item -> user_id}}</td>  
-                                                    <td> <a href="{{ url('barang/' .$item->kode_barang.'/edit')}}" class="btn btn-warning btn-sm" >
-                                                      <span class="bi bi-pencil-square" style="font-size:12px"></span></a></td>
-                                                    <td> <form action="{{ url('barang/' .$item->kode_barang)}}" method="post" class="d-inline" onsubmit="return confirm('Yakin Hapus Data')">
-                                                        @method('delete')
-                                                        @csrf
-                                                        <button class="btn btn-warning btn-sm"><span class="bi bi-trash"></span></button> 
-                                                         </td>
-                                                        </form></td>
+                                                    <td>{{$item -> user_name }}</td>  
+                                                    <td> <a href="{{ url('barang/' .$item->kode_barang.'/edit')}}" class="btn btn-outline-success" >
+                                                        <span class="bi bi-pencil" style="font-size:12px"></span></a>
+                                                        <form action="{{ url('barang/' .$item->kode_barang)}}" method="post" class="d-inline" onsubmit="return confirm('Yakin Hapus Data')">
+                                                            @method('delete')
+                                                            @csrf
+                                                            <button class="btn btn-outline-danger"><span class="bi bi-trash"></span></button> 
+                                                             </td>
+                                                            </form></td>
+                                                        <td> </td>
                                                 </tr>
                                                 @endforeach
                                               </tbody>

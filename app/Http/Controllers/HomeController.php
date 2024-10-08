@@ -30,4 +30,4 @@ class HomeController extends Controller
     {
         return view('contoh');
     }
-}
+}   

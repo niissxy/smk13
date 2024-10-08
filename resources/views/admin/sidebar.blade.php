@@ -9,16 +9,18 @@
     <div class="sidebar-wrapper">
         <nav class="mt-2"> <!--begin::Sidebar Menu-->
             <ul class="nav sidebar-menu flex-column" data-accordion="false" data-lte-toggle="treeview" role="menu">
-                <li class="nav-item"> <a class="nav-link" href="/contoh"> <i
+                <li class="nav-item"> 
+                    <a class="nav-link" href="/contoh"> <i
                             class="nav-icon bi bi-question-circle-fill"></i>
                         <p>Contoh</p>
                     </a>
                 </li>
-                @php
+                @php 
                     $menu = \App\Models\Menu::all()->first();
                 @endphp
-                <li class="nav-item menu-close"> <a class="nav-link" href="#"> <i
-                            class="nav-icon {{ $menu->icon }}"></i>
+                <li class="nav-item menu-close"> 
+                    <a class="nav-link" href="#"> 
+                        <i class="nav-icon {{ $menu->icon }}"></i>
                         <p>
                             {{ $menu->name }}
                             <i class="nav-arrow bi bi-chevron-right"></i>
@@ -26,7 +28,7 @@
                     </a>
                     <ul class="nav nav-treeview">
                         <li class="nav-item">
-                            @php
+                            @php 
                                 $submenu = \App\Models\Submenu::where('id', '1')->first();
                             @endphp
                             <a class="nav-link" href="{{ url('jenis') }}">

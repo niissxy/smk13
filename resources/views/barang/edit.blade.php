@@ -84,22 +84,18 @@
                                                     name="id_jenis">
                                                     @foreach ($jenis as $item)
                                                       <option value='{{$item -> id_jenis}}'>
-                                                      {{$item -> id_jenis}} - {{$item -> jenis_barang}}</option>
+                                                      {{$item -> jenis_barang}}</option>
                                                       @endforeach
                                                       </select>
                                                     </div>
                                                 </div> 
                                                 <div class="row mb-3">
-                                                  <label for="nik" class="col-sm-2 col-form-label">User ID</label>
+                                                  <label class="col-sm-2 col-form-label" for="name">Username</label>
                                                   <div class="col-sm-10">
-                                                    <select class="form-control" id="user"  
-                                                    name="user_id">
-                                                    @foreach ($pengguna as $item)
-                                                      <option value='{{$item -> user_id}}'>
-                                                      {{$item -> user_id}} - {{$item -> nm_user}}</option>
-                                                      @endforeach
-                                                      </select>
-                                                </div> 
+                                                      {{ Auth::user()->name }}
+                                                      
+                                                  </div>
+                                              </div> 
                    
                              
                                                 <div class="card-footer"> 
