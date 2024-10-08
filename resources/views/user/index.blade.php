@@ -96,7 +96,6 @@
                                 title: 'Berhasil!',
                                 text: 'Data berhasil dihapus',
                                 icon: 'success',
-                                confirmButtonText: 'OK'
                             })
                         }
                     })
