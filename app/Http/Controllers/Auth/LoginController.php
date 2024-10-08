@@ -22,14 +22,22 @@ class LoginController extends Controller
             'name.required' => 'Username harus diisi',
             'password.required' => 'Password harus diisi',
         ]);
-     //  dd($request ->password);
+        //  dd($request ->password);
         $credentials = $request->only('name', 'password'); 
 
         if (Auth::attempt($credentials)) {
-            return redirect('home')->with('success', 'Login success');
+            return response()->json([
+                'success' => true,
+                'message' => 'Berhasil Login'
+            ], 200);
+        } else {
+            return response()->json([
+                'success' => false,
+                'message' => 'Login Gagal!'
+            ], 201);
         }
 
-        return redirect('login')->with('error', 'Login failed');
+        //return redirect('login')->with('error', 'Login failed');
     }
 
     public function logout()
