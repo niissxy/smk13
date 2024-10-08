@@ -100,6 +100,15 @@
                         }
                     })
                 }
+
+                @if (session('success'))
+                    Swal.fire({
+                        title: 'Berhasil!',
+                        text: '{{ session('success') }}',
+                        icon: 'success',
+                    })
+                @endif
             </script>
     </main>
 @endsection
+
