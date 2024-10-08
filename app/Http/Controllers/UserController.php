@@ -15,10 +15,6 @@ class UserController extends Controller
     public function index()
     {
         $users = User::all();
-        
-        $title = 'Delete User!';
-        $text = "Are you sure you want to delete?";
-        confirmDelete($title, $text);
         return view('user.index', ['users' => $users]);
     }
 

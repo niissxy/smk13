@@ -56,10 +56,8 @@
                                                             <span class="bi bi-pencil-square"
                                                                 style="font-size:12px"></span></a>
                                                         &nbsp;&nbsp;
-                                                        @method('delete')
-                                                        @csrf
-                                                        <a class="btn btn-outline-danger bi bi-trash" data-confirm-delete="true"
-                                                            href="{{ route('user.destroy', $item->id) }}"></a>
+                                                        <button class="btn btn-outline-danger bi bi-trash"
+                                                            onclick="confirmDelete('{{ $item->id }}')"></button>
                                                     </td>
                                                 </tr>
                                             @endforeach
@@ -71,6 +69,33 @@
                     </div>
                 </div>
             </div>
-        </section>
+            <script src="https://unpkg.com/sweetalert/dist/sweetalert.min.js"></script>
+            <script src="https://code.jquery.com/jquery-3.6.0.min.js"
+                integrity="sha256-/xUj+3OJU5yExlq6GSYGSHk7tPXikynS7ogEvDej/m4=" crossorigin="anonymous"></script>
+            <script>
+                function confirmDelete(id) {
+                    Swal.fire({
+                        title: 'Yakin Hapus Data?',
+                        text: "Data yang dihapus tidak dapat dikembalikan!",
+                        icon: 'warning',
+                        showCancelButton: true,
+                        confirmButtonColor: '#3085d6',
+                        cancelButtonColor: '#d33',
+                        confirmButtonText: 'Ya, Hapus!'
+                    }).then((result) => {
+                        if (result.isConfirmed) {
+                            var form = document.createElement('form');
+                            form.action = "{{ route('user.destroy', ':id') }}".replace(':id', id);
+                            form.method = 'POST';
+                            form.innerHTML = `
+                                @csrf
+                                @method('DELETE')
+                                `;
+                            document.body.appendChild(form);
+                            form.submit();
+                        }
+                    })
+                }
+            </script>
     </main>
 @endsection
