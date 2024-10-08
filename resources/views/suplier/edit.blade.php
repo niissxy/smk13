@@ -1,4 +1,5 @@
 @extends('admin.admin')
+@section('title', 'Ubah Data Suplier')
 @section('content')
 <main id="main" class="main">  
 <div class="app-content-header"> <!--begin::Container-->
@@ -83,8 +84,13 @@
                                                         <input type="text" class="form-control" value="{{ old('telepon_suplier',$suplier->telepon_suplier) }}"  name="telepon_suplier"  required autofocus>
                                                         </div>
                                                     </div>
+                                                    <div class="row mb-3">
+                                                        <label class="col-sm-2 col-form-label" for="name">Term Of Payment</label>
+                                                        <div class="col-sm-10">
+                                                        <input type="text" class="form-control" value="{{ old('top',$suplier->top) }}"  name="top"  required autofocus>
+                                                        </div>
+                                                    </div>
                                                     
-                                                   
                                                    
                                     </div> <!--end::Body--> <!--begin::Footer-->
                                     <div class="card-footer"> <button type="submit" class="btn btn-warning">Update</button> <button type="submit" class="btn float-end">Cancel</button> </div> <!--end::Footer-->

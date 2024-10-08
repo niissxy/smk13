@@ -1,4 +1,5 @@
 @extends('admin.admin')
+@section('title', 'Data Suplier')
 @section('content')
 <main id="main" class="main mt-2 mx-5">
     <div class="pagetitle">
@@ -26,13 +27,13 @@
                     <div class="card-header">
                         <table width="100%" border="0" cellpading="0" cellspacing="0">
                             <tr>
-                                <td><h5 class="card-title">Data Suplier</span></h5></td>
-                                <td>
-                                    <div align="right">
+                            <td>
+                                    <div align="">
                                         <a href="{{url('suplier/create')}}" class="btn btn-warning btn-sm">
-                                            <span class="bi bi-plus-circle" style="font-size: 16px"> New</span> </a>
+                                            <span class="bi bi-plus-circle" style="font-size: 16px"> Tambah Data</span> </a>
                                     </div>
                                 </td>
+                                <td><h5 class="text-end">Data Suplier</span></h5></td>
                             </tr>
                         </table>
 
@@ -46,8 +47,10 @@
                                 <th>Nama Suplier</th>
                                 <th>Alamat Suplier</th>
                                 <th>Telepon Suplier</th>
-                                <th>Ubah</th>
-                                <th>Hapus</th>
+                                <th>Term Of Payment</th>
+                                <th class="text-end">Fungsi
+                                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                                </th>
                             </tr>
                         </thead>
                         <tbody>
@@ -58,12 +61,14 @@
                                 <td>{{$item -> nama_suplier}}</td>
                                 <td>{{$item -> alamat_suplier}}</td>
                                 <td>{{$item -> telepon_suplier}}</td>
-                                <td> <a href="{{ url('suplier/' .$item->id_suplier.'/edit')}}" class="btn btn-warning btn-sm">
-                                <span class="bi bi-pencil-square" style="font-size: 12px"></span></a></td>
-                                <td> <form action="{{ url('suplier/' .$item->id_suplier)}}" method="post" class="d-inline" onsubmit="return confirm('Yakin Hapus Data')">
+                                <td>{{$item -> top}}</td>
+                                <td align="end"> <a href="{{ url('suplier/' .$item->id_suplier.'/edit')}}" class="btn btn-outline-success">
+                                <span class="bi bi-pencil-square" style="font-size: 12px"></span></a>
+                                &nbsp;&nbsp;
+                                <form action="{{ url('suplier/' .$item->id_suplier)}}" method="post" class="d-inline" onsubmit="return confirm('Yakin Hapus Data')">
                                     @method('delete')
                                     @csrf
-                                    <button class="btn btn-warning btn-sm"><span class="bi bi-trash"></span></button>
+                                <button class="btn btn-outline-danger"><span class="bi bi-trash"></span></button>
                                 </td>
                                 </form></td>
                             </tr>

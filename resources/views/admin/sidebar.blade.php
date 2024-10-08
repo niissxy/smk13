@@ -9,6 +9,7 @@
     <div class="sidebar-wrapper">
         <nav class="mt-2"> <!--begin::Sidebar Menu-->
             <ul class="nav sidebar-menu flex-column" data-accordion="false" data-lte-toggle="treeview" role="menu">
+<<<<<<< HEAD
                 <li class="nav-item"> 
                     <a class="nav-link" href="/contoh"> <i
                             class="nav-icon bi bi-question-circle-fill"></i>
@@ -56,6 +57,32 @@
                         </li>
                     </ul>
                 </li>
+=======
+                @php
+                    $menu = App\Models\Menu::all();
+                @endphp
+                @foreach ($menu->where('id', 1) as $item)
+                    <li class="nav-item menu-close">
+                        <a class="nav-link" href="#">
+                            <i class="nav-icon {{ $item->icon }}"></i>
+                            <p>
+                                {{ $item->name }}
+                                <i class="nav-arrow bi bi-chevron-right"></i>
+                            </p>
+                        </a>
+                        <ul class="nav nav-treeview">
+                            @foreach ($menu->whereBetween('id', [2, 5]) as $item)
+                                <li class="nav-item">
+                                    <a class="nav-link" href="{{ $item->url }}">
+                                        <i class="nav-icon {{ $item->icon }}"></i>
+                                        <p>{{ $item->name }}</p>
+                                    </a>
+                                </li>
+                            @endforeach
+                        </ul>
+                    </li>
+                @endforeach
+>>>>>>> 1cfc4be3cab77faeb4078f31f2b485d2de91c5f7
             </ul> <!--end::Sidebar Menu-->
         </nav>
     </div> <!--end::Sidebar Wrapper-->

@@ -8,11 +8,12 @@
         <!-- CSRF Token -->
         <meta content="{{ csrf_token() }}" name="csrf-token">
 
-        <title>{{ config('app.name', 'Laravel') }}</title>
+        <title>@yield('title')</title>
 
         <!-- Fonts -->
         <link href="//fonts.bunny.net" rel="dns-prefetch">
         <link href="https://fonts.bunny.net/css?family=Nunito" rel="stylesheet">
+        <script src="//cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
         <!-- Scripts -->
         @vite(['resources/sass/app.scss', 'resources/js/app.js'])
@@ -23,24 +24,7 @@
                 justify-content: center;
                 align-items: center;
                 min-height: 100vh;
-                background: linear-gradient(-45deg, #ffc107, #000000, #ffc107);
-                background-size: 400% 400%;
-                animation: gradient 10s ease infinite;
-                height: 100vh;
-            }
-
-            @keyframes gradient {
-                0% {
-                    background-position: 0% 50%;
-                }
-
-                50% {
-                    background-position: 100% 50%;
-                }
-
-                100% {
-                    background-position: 0% 50%;
-                }
+                background: linear-gradient(-45deg, #ffc107, #000000);
             }
         </style>
     </head>
@@ -50,6 +34,7 @@
 
             <main class="main">
                 @yield('content')
+                
             </main>
         </div>
     </body>
