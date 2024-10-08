@@ -51,7 +51,7 @@ Route::put('barang/{kode_barang}', [BarangController::class, 'update'])->name('b
 
 //jenis barang
 Route::get('jenis', [JenisController::class, 'index'])->name('jenis.index')->middleware('auth');
-Route::delete('jenis/{id_jenis}', [JenisController::class, 'destroy'])->name('jenis.destroy');
+Route::delete('jenis/{id_jenis}', [JenisController::class, 'destroy'])->name('jenis.destroy')->middleware('auth');
 Route::get('jenis/create', [JenisController::class, 'create'])->name('jenis.create')->middleware('auth');
 Route::post('jenis', [JenisController::class, 'store'])->name('jenis.store')->middleware('auth');
 Route::get('jenis/{id_jenis}/edit', [JenisController::class, 'edit'])->name('jenis.edit')->middleware('auth');
