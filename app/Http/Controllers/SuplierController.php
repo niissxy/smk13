@@ -66,8 +66,6 @@ class SuplierController extends Controller
         'top' => $request->top,
         'created_at' => now(),
         'created_id' => $user->name,
-        'update_at' => now(),
-        'update_id' => $user->name,
         'user_id' => $user->id,
     ];
 
@@ -95,7 +93,7 @@ class SuplierController extends Controller
     {
         $user = User::all();
         $suplier = DB::table('xtb_suplier')->where('id_suplier', $id_suplier)->first();
-        return  view('suplier/edit', ['user' => $user]);
+        return  view('suplier/edit', compact('suplier'));
     }
 
     /**
@@ -111,8 +109,6 @@ class SuplierController extends Controller
             'alamat_suplier' => $request->alamat_suplier,
             'telepon_suplier' => $request->telepon_suplier,
             'top' => $request->top,
-            'created_at' => now(),
-            'created_id' => $user->name,
             'update_at' => now(),
             'update_id' => $user->name,
             'user_id' => $user->id,
