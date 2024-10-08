@@ -27,7 +27,7 @@ class BarangController extends Controller
         //dd('index');
         $barang = DB::table('xtb_barang')
     ->leftJoin('users', 'users.id', '=', 'xtb_barang.user_id')
-    ->leftJoin('xtb_stok', 'xtb_stok.kode_barang', '=', 'xtb_barang.kode_barang')
+    ->leftJoin('xtb_stok', DB::raw('xtb_stok.kode_barang COLLATE utf8mb4_unicode_ci'), '=', DB::raw('xtb_barang.kode_barang COLLATE utf8mb4_unicode_ci'))
     ->select('xtb_barang.*', 'users.name as user_name', 'xtb_stok.stok as stok_barang')
     ->get();
 
