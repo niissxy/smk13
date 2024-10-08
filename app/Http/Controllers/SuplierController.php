@@ -34,7 +34,7 @@ class SuplierController extends Controller
     {
         $suplier = Suplier::all();
         $user = User::all();
-        return view('suplier.create', ['suplier' => $suplier, 'user' => $user]);
+        return view('suplier.create', ['user' => $user]);
     }
 
     /**
@@ -45,7 +45,7 @@ class SuplierController extends Controller
         $user = User::all();
         $user = auth()->user();
     
-        $suplier = [
+        $data = [
             'id_suplier' => $request->id_suplier,
             'nama_suplier' => $request->nama_suplier,
             'alamat_suplier' => $request->alamat_suplier,
@@ -53,12 +53,11 @@ class SuplierController extends Controller
             'top' => $request->top,
             'created_at' => now(), // Waktu dibuat saat ini // Waktu diperbarui saat ini
             'created_id' => $user->name, // Nama pembuat // Nama yang memperbarui, bisa diisi sama pada saat pembuatan
-            'user_id' => $user->id // ID pengguna yang membuat
         ];
     
-        $suplier = Suplier::create($suplier); // Menggunakan model Barang
+        $data = Suplier::create($data); // Menggunakan model Barang
     
-        if ($suplier) {
+        if ($data) {
             return redirect()->route('suplier.index')->with('success', 'Data berhasil ditambahkan');
         } else {
             return redirect()->route('suplier.index')->with('error', 'Data gagal ditambahkan');
@@ -95,7 +94,7 @@ class SuplierController extends Controller
     {
 
         $user = auth()->user();
-        $suplier = [
+        $data = [
             'id_suplier' => $request->id_suplier,
             'nama_suplier' => $request->nama_suplier,
             'alamat_suplier' => $request->alamat_suplier,
@@ -103,15 +102,14 @@ class SuplierController extends Controller
             'top' => $request->top,
             'updated_at' => now(), // Waktu diperbarui saat ini/ Nama pembuat
             'updated_id' => $user->name, // Nama yang memperbarui, bisa diisi sama pada saat pembuatan
-            'user_id' => $user->id,
         ];
 
-        Suplier::where('id_suplier', $id_suplier)->update($suplier);
+        Suplier::where('id_suplier', $id_suplier)->update($data);
 
-        if ($suplier) {
-            return redirect()->route('suplier.index')->with('success', 'Data berhasil ditambahkan');
+        if ($data) {
+            return redirect()->route('suplier.index')->with('success', 'Data berhasil diubah');
         } else {
-            return redirect()->route('suplier.index')->with('error', 'Data gagal ditambahkan');
+            return redirect()->route('suplier.index')->with('error', 'Data gagal diubah');
         }
     }
 
