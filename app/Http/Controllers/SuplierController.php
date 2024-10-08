@@ -106,14 +106,10 @@ class SuplierController extends Controller
                 'alamat_suplier' => $request->alamat_suplier,
                 'telepon_suplier' => $request->telepon_suplier,
                 'top' => $request->top,
-                'created_at' => now(),
-                'update_at' => now(),
-                'update_id' => $user->name,
-                'user_id' => $user->id,
             ]);
-            return redirect('suplier')->with('success', 'Data suplier berhasil diubah..');
+            return redirect('suplier')->with('status', 'Data suplier berhasil diubah..');
         } catch (\Illuminate\Database\QueryException $ex) {
-            return redirect('suplier')->with('error', 'Data suplier gagal diubah..');
+            return redirect('suplier')->with('status', 'Data suplier gagal diubah..');
         }
     }
 
