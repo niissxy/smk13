@@ -16,14 +16,6 @@
         "vue": "^3.2.37"
     },
     "dependencies": {
-<<<<<<< HEAD
-<<<<<<< HEAD
         "sweetalert2": "^11.14.2"
-=======
-        "sweetalert2": "^11.14.1"
->>>>>>> 1cfc4be3cab77faeb4078f31f2b485d2de91c5f7
-=======
-        "sweetalert2": "^11.14.2"
->>>>>>> 9e5baf7a972daf611ea9ba941b80e8f4c2631959
     }
 }
