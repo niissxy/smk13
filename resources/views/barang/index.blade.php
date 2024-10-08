@@ -80,7 +80,7 @@
                                                     <td>
                                                         <form action="{{ url('barang/' . $item->kode_barang) }}"
                                                             class="d-inline" method="post"
-                                                            onsubmit="return confirm('Yakin Hapus Data')">
+                                                            onsubmit="confirmDelete('{{ $item->kode_barang }}')">
                                                             @method('delete')
                                                             @csrf
                                                             <button class="btn btn-warning btn-sm"><span
@@ -102,5 +102,46 @@
             </div>
         </section>
 
+        <script src="https://unpkg.com/sweetalert/dist/sweetalert.min.js"></script>
+            <script src="https://code.jquery.com/jquery-3.6.0.min.js"
+                integrity="sha256-/xUj+3OJU5yExlq6GSYGSHk7tPXikynS7ogEvDej/m4=" crossorigin="anonymous"></script>
+            <script>
+                function confirmDelete(id) {
+                    Swal.fire({
+                        title: 'Yakin Hapus Data?',
+                        text: "Data yang dihapus tidak dapat dikembalikan!",
+                        icon: 'warning',
+                        showCancelButton: true,
+                        confirmButtonColor: '#3085d6',
+                        cancelButtonColor: '#d33',
+                        confirmButtonText: 'Ya, Hapus!'
+                    }).then((result) => {
+                        if (result.isConfirmed) {
+                            var form = document.createElement('form');
+                            form.action = "{{ route('user.destroy', ':id') }}".replace(':id', id);
+                            form.method = 'POST';
+                            form.innerHTML = `
+                                @csrf
+                                @method('DELETE')
+                                `;
+                            document.body.appendChild(form);
+                            form.submit();
+                            Swal.fire({
+                                title: 'Berhasil!',
+                                text: 'Data berhasil dihapus',
+                                icon: 'success',
+                            })
+                        }
+                    })
+                }
+
+                @if (session('success'))
+                    Swal.fire({
+                        title: 'Berhasil!',
+                        text: '{{ session('success') }}',
+                        icon: 'success',
+                    })
+                @endif
+            </script>
     </main>
 @endsection
