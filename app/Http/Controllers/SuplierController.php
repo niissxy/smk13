@@ -95,7 +95,7 @@ class SuplierController extends Controller
     {
         $user = User::all();
         $suplier = DB::table('xtb_suplier')->where('id_suplier', $id_suplier)->first();
-        return  view('suplier/edit', compact('suplier'));
+        return  view('suplier/edit', ['user' => $user]);
     }
 
     /**
@@ -103,7 +103,6 @@ class SuplierController extends Controller
      */
     public function update(Request $request, string $id_suplier)
     {
-        $user = User::all();
         $user = auth()->user(); // Mengambil user yang sedang login
     
         $suplier = [
@@ -119,7 +118,7 @@ class SuplierController extends Controller
             'user_id' => $user->id,
         ];
     
-        $suplier = Suplier::create($suplier);
+        Suplier::where('id_suplier', $id_suplier)->update($suplier);
     
         if ($suplier) {
             return redirect()->route('suplier.index')->with('success', 'Data Suplier berhasil ditambahkan');
