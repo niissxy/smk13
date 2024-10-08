@@ -3,7 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
 
 class UserController extends Controller
 {
@@ -21,7 +23,7 @@ class UserController extends Controller
      */
     public function create()
     {
-        //
+        return view('user.create');
     }
 
     /**
@@ -29,7 +31,10 @@ class UserController extends Controller
      */
     public function store(Request $request)
     {
-        //
+        $request->validate([
+            'name' => 'required',
+            'email' => 'required|email|unique:users',
+        ]);
     }
 
     /**
@@ -46,6 +51,8 @@ class UserController extends Controller
     public function edit(string $id)
     {
         //
+        $users = User::where('id', $id)->first();
+        return view('user.edit', ['users' => $users]);
     }
 
     /**
@@ -54,6 +61,23 @@ class UserController extends Controller
     public function update(Request $request, string $id)
     {
         //
+        $request->validate([
+            'name' => 'required',
+            'email' => 'required|email',
+        ]);
+        $data = [
+            'id' => $request->id,
+            'name' => $request->name,
+            'email' => $request->email,
+        ];
+
+        User::where('id', $id)->update($data);
+
+        if ($data) {
+            return redirect()->route('user.index')->with('success', 'Data berhasil diubah');
+        } else {
+            return redirect()->route('user.index')->with('error', 'Data gagal diubah');
+        }
     }
 
     /**
@@ -62,5 +86,12 @@ class UserController extends Controller
     public function destroy(string $id)
     {
         //
+        $user = User::where('id', $id)->first();
+        if ($user) {
+            $user->delete();
+            return response()->json(['status' => 'Data user berhasil dihapus..']);
+        } else {
+            return response()->json(['status' => 'Data user gagal dihapus..'], 422);
+        }
     }
 }

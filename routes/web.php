@@ -6,6 +6,7 @@ use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\JenisController;
 use App\Http\Controllers\SuplierController;
 use App\Http\Controllers\BarangController;
+use App\Http\Controllers\UpdatePasswordController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Auth;
 
@@ -56,4 +57,12 @@ Route::post('jenis', [JenisController::class, 'store'])->name('jenis.store')->mi
 Route::get('jenis/{id_jenis}/edit', [JenisController::class, 'edit'])->name('jenis.edit')->middleware('auth');
 Route::put('jenis/{id_jenis}', [JenisController::class, 'update'])->name('jenis.update')->middleware('auth');
 
-Route::resource('user', UserController::class)->middleware('auth');
+Route::get('user', [UserController::class, 'index'])->name('user.index')->middleware('auth');
+Route::delete('user/{id}', [UserController::class, 'destroy'])->name('user.destroy');
+Route::get('user/create', [UserController::class, 'create'])->name('user.create')->middleware('auth');
+Route::post('user', [UserController::class, 'store'])->name('user.store')->middleware('auth');
+Route::get('user/{id}/edit', [UserController::class, 'edit'])->name('user.edit')->middleware('auth');
+Route::put('user/{id}', [UserController::class, 'update'])->name('user.update')->middleware('auth');
+
+Route::get('password/edit', [UpdatePasswordController::class, 'edit'])->name('password.edit')->middleware('auth');
+Route::put('password/edit', [UpdatePasswordController::class, 'update'])->middleware('auth');
