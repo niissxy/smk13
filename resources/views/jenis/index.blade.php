@@ -1,7 +1,7 @@
 @extends('admin.admin')
 @section('title', 'Data Jenis Barang')
 @section('content')
-<main id="main" class=" mt-2 mx-5">
+<main id="main" class="main mt-2 mx-5">
     <div class="pagetitle">
         <nav>
             <ol class="breadcrumb">
@@ -11,83 +11,85 @@
         </nav>
     </div>
 
-    <section class="section dashboard ">
+    <section class="section dashboard">
         <div class="col-12">
             <div class="row">
                 <div class="card top-selling overflow-auto">
                     <div class="content mt-3">
                         <div class="animated fadeIn">
-
-                            @if (session('status'))
-                                <div class="alert alert-warning alert-dismissible fade show" role="alert">
-                                    <strong>Proses...!</strong> {{ session('status') }}
-                                    <button aria-label="Close" class="btn-close" data-bs-dismiss="alert" type="button"></button>
-                                </div>
+                            @if (session('success'))
+                            <script>
+                                Swal.fire({
+                                    title: 'Success!',
+                                    text: "{{ session('success') }}",
+                                    icon: 'success',
+                                    confirmButtonText: 'Ok'
+                                });
+                            </script>
+                            @elseif (session('error'))
+                            <script>
+                                Swal.fire({
+                                    title: 'Error',
+                                    text: "{{ session('error') }}",
+                                    icon: 'error',
+                                    confirmButtonText:'Ok'
+                                });
+                            </script>
                             @endif
-
                             <div class="card-header">
-                                <table border="0" cellpadding="0" cellspacing="0" width="100%">
+                                <table width="100%" border="0" cellpading="0" cellspacing="0">
                                     <tr>
-                                        <td>
-                                            <a class="btn btn-warning btn-sm" href="{{ url('jenis/create') }}">
-                                                <span class="bi bi-plus-circle" style="font-size:16px"> Tambah Data</span></a>
-                                        </td>
-                                        <td>
-                                            <div align="right">
-
-                                                <h5 class="text-end">Data Jenis Barang</span></h5>
-                                            </div>
-
+                                    <td>
+                                        <div align="">
+                                            <a href="{{url('jenis/create')}}" class="btn btn-warning btn-sm">
+                                                <span class="bi bi-plus-circle" style="font-size: 16px"> Tambah Data</span> </a>
+                                        </div>
+                                    </td>
+                                    <td><h5 class="text-end">Data Jenis Barang</span></h5></td>
                                     </tr>
                                 </table>
-
                             </div>
 
-                            <div class="card-body table-responsive">
-                                    <table class="table table-borderless datatable">
-                                        <thead>
-                                            <tr>
-                                                <th>No.</th>
-                                                <th>Id jenis</th>
-                                                <th>Jenis Barang</th>
-                                                <th class="text-end"> 
-                                                    Fungsi
-                                                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-                                                </th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            @foreach ($jenis as $item)
-                                                <tr>
-                                                    <td>{{ $loop->iteration }}</td>
-                                                    <td>{{ $item->id_jenis }}</td>
-                                                    <td>{{ $item->jenis_barang }}</td>
-                                                    <td align="end">
-                                                        <a class="btn btn-outline-success"
-                                                            href="{{ url('jenis/' . $item->id_jenis . '/edit') }}">
-                                                            <span class="bi bi-pencil-square"
-                                                                style="font-size:12px"></span></a>
-                                                        &nbsp;&nbsp;
-                                                        <form action="{{ url('jenis/' . $item->id_jenis) }}" class="d-inline"
-                                                            method="post" onsubmit="return confirm('Yakin Hapus Data')">
-                                                            @method('delete')
-                                                            @csrf
-                                                            <button class="btn btn-outline-danger"><span
-                                                                    class="bi bi-trash"></span></button>
-                                                        </form>
-                                                    </td>
-                                                </tr>
-                                            @endforeach
-                                        </tbody>
-                                    </table>
-                                </div>
+                            <div class="card-body table=responsive">
+                                <table class="table table-borderless datatable">
+                                    <thead>
+                                        <tr>
+                                            <th>No.</th>
+                                            <th>Id jenis</th>
+                                            <th>Jenis Barang</th>
+                                            <th class="text-end">
+                                                Fungsi
+                                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                                            </th>
+                                        </tr>
+                                    </thead>
 
+                                    <tbody>
+                                        @foreach ($jenis as $item)
+                                        <tr>
+                                            <td>{{$loop -> iteration}}</td>
+                                            <td>{{$item -> id_jenis}}</td>
+                                            <td>{{$item -> jenis_barang}}</td>
+                                            <td align="end"> 
+                                                <a href="{{ url('jenis/' .$item->id_jenis.'/edit')}}" class="btn btn-outline-success">
+                                                <span class="bi bi-pencil-square" style="font-size: 12px"></span></a>
+                                                &nbsp;&nbsp;
+                                                <form action="{{ url('jenis/' .$item->id_jenis)}}" method="post" class="d-inline" onsubmit="return confirm('Yakin Hapus Data')">
+                                                @method('delete')
+                                                @csrf
+                                                <button class="btn btn-outline-danger"><span class="bi bi-trash"></span></button>
+                                                </form>
+                                            </td>
+                                        </tr>
+                                        @endforeach
+                                    </tbody>
+                                </table>
                             </div>
                         </div>
                     </div>
                 </div>
             </div>
-        </section>
-
-    </main>
+        </div>
+    </section>
+</main>
 @endsection

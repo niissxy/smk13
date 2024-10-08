@@ -1,29 +1,17 @@
 {
-    "private": true,
-    "type": "module",
+    "name": "project-name",
+    "version": "1.0.0",
+    "description": "Your project description",
+    "main": "index.js",
     "scripts": {
-        "dev": "vite",
-        "build": "vite build"
+        "start": "node index.js",
+        "test": "echo \"Error: no test specified\" && exit 1"
     },
-    "devDependencies": {
-        "@popperjs/core": "^2.11.6",
-        "@vitejs/plugin-vue": "^4.5.0",
-        "axios": "^1.7.4",
-        "bootstrap": "^5.2.3",
-        "laravel-vite-plugin": "^1.0.5",
-        "sass": "^1.56.1",
-        "vite": "^5.4.8",
-        "vue": "^3.2.37"
-    },
+    "author": "Your Name",
+    "license": "ISC",
     "dependencies": {
-<<<<<<< HEAD
-<<<<<<< HEAD
         "sweetalert2": "^11.14.2"
-=======
-        "sweetalert2": "^11.14.1"
->>>>>>> 1cfc4be3cab77faeb4078f31f2b485d2de91c5f7
-=======
-        "sweetalert2": "^11.14.2"
->>>>>>> 9e5baf7a972daf611ea9ba941b80e8f4c2631959
-    }
+    },
+    "private": true
 }
+

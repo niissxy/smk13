@@ -22,6 +22,29 @@
         <div class="card card-warning card-outline mx-5"> <!--begin::Header-->
             <div class="card-header">
                 <td>
+                    @if(session('success'))
+                        <script>
+                            Swal.fire({
+                                title: "success",
+                                text: "{{ session('success') }}",
+                                icon: "success"
+                            });
+                        </script>
+                    @elseif(session('error'))
+                        <script>
+                            Swal.fire({
+                                title: "Oops...",
+                                text: "{{ session('error') }}",
+                                icon: "error"
+                            });
+                        </script>
+                    @endif
+                    {{-- @if (session('status'))
+                    <div class="alert alert-warning">
+                        {{ session('status') }}
+                    </div>
+                    @endif --}}
+
                     <div align="right"><a class="btn btn-warning btn-sm" href="{{ url('./jenis') }}">
                         <span class="bi bi-arrow-left-circle-fill" style="font-size:16px">Back</span></a>
                     </div>
@@ -61,7 +84,14 @@
                                         <div class="col-sm-10">
                                             <input type="text" class="form-control" value="{{ old('jenis_barang',$jenis->jenis_barang) }}"  name="jenis_barang"  required autofocus>
                                         </div>
-                                </div>       
+                                </div> 
+                                
+                                <div class="row mb-3">
+                                    <label class="col-sm-2 col-form-label" for="name">User Id</label>
+                                        <div class="col-sm-10">
+                                            {{ Auth::user()->name }}
+                                        </div>
+                                </div> 
                                 
                                 {{-- <div class="row mb-3">
                                     <label class="col-sm-2 col-form-label" for="name">Time Update</label>

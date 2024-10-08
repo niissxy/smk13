@@ -66,6 +66,13 @@
                                         </div>
                                 </div> 
 
+                                <div class="row mb-3">
+                                    <label class="col-sm-2 col-form-label" for="name">User Id</label>
+                                        <div class="col-sm-10">
+                                            {{ Auth::user()->name }}
+                                        </div>
+                                </div> 
+
                                 {{-- <div class="row mb-3">
                                     <label class="col-sm-2 col-form-label" for="name">Created Time</label>
                                         <div class="col-sm-10">
