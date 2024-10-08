@@ -10,7 +10,6 @@
                         <h2>{{ __('Login') }}</h2>
                     </div>
                     <div class="card-body mx_auto">
-                        
                         <form action="{{ url('login') }}" id="formLogin" method="POST">
                             @csrf
                             <div class="row mb-3 mx-auto" style="max-width: 420px">

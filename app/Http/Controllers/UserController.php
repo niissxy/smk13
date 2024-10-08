@@ -15,6 +15,10 @@ class UserController extends Controller
     public function index()
     {
         $users = User::all();
+        
+        $title = 'Delete User!';
+        $text = "Are you sure you want to delete?";
+        confirmDelete($title, $text);
         return view('user.index', ['users' => $users]);
     }
 
@@ -89,9 +93,9 @@ class UserController extends Controller
         $user = User::where('id', $id)->first();
         if ($user) {
             $user->delete();
-            return response()->json(['status' => 'Data user berhasil dihapus..']);
+            return redirect('user')->withSuccess('Data user berhasil dihapus..');
         } else {
-            return response()->json(['status' => 'Data user gagal dihapus..'], 422);
+            return redirect('user')->with('error', 'Data user gagal dihapus..');
         }
     }
 }

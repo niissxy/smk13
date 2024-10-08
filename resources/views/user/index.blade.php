@@ -17,16 +17,7 @@
                     <div class="card top-selling overflow-auto">
                         <div class="content mt-3">
                             <div class="animated fadeIn">
-
-                                @if (session('success'))
-                                    <script>
-                                        Swal.fire({
-                                            title: "Success!",
-                                            text: "{{ session('success') }}",
-                                            icon: "success"
-                                        });
-                                    </script>
-                                @endif
+                                @include('sweetalert::alert')
                                 <div class="card-header">
                                     <table border="0" cellpading="0" cellspacing="0" width="100%">
                                         <tr>
@@ -65,15 +56,10 @@
                                                             <span class="bi bi-pencil-square"
                                                                 style="font-size:12px"></span></a>
                                                         &nbsp;&nbsp;
-                                                        <form action="{{ url('user/' . $item->id) }}" class="d-inline"
-                                                            method="post">
-                                                            @method('delete')
-                                                            @csrf
-                                                            <button class="btn btn-outline-danger delete"
-                                                                data-id="{{ $item->id }}">
-                                                                <span class="bi bi-trash"></span>
-                                                            </button>
-                                                        </form>
+                                                        @method('delete')
+                                                        @csrf
+                                                        <a class="btn btn-outline-danger bi bi-trash" data-confirm-delete="true"
+                                                            href="{{ route('user.destroy', $item->id) }}"></a>
                                                     </td>
                                                 </tr>
                                             @endforeach
@@ -86,56 +72,5 @@
                 </div>
             </div>
         </section>
-        <script src="https://code.jquery.com/jquery-3.7.1.js" integrity="sha256-eKhayi8LEQwp4NKxN+CfCh+3qOVUtJn3QNZ0TciWLP4="
-            crossorigin="anonymous"></script>
-        <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-        <script>
-            $(function() {
-                $(document).on('click', '.delete', function(e) {
-                    e.preventDefault();
-                    var id = $(this).data('id');
-                    var link = $(this).attr("href");
-
-                    Swal.fire({
-                        title: "Are you sure?",
-                        text: "You won't be able to revert this!",
-                        icon: "warning",
-                        showCancelButton: true,
-                        confirmButtonColor: "#3085d6",
-                        cancelButtonColor: "#d33",
-                        confirmButtonText: "Yes, delete it!"
-                    }).then((result) => {
-                        if (result.isConfirmed) {
-                            $.ajax({
-                                url: "{{ url('user') }}" + '/' + id,
-                                type: "DELETE",
-                                data: {
-                                    "_token": "{{ csrf_token() }}"
-                                },
-                                success: function(response) {
-                                    Swal.fire({
-                                        title: "Deleted!",
-                                        text: "Your file has been deleted.",
-                                        icon: "success"
-                                    });
-                                    setTimeout(function() {
-                                        window.location.reload();
-                                    }, 2000);
-                                },
-                                error: function(xhr, status, error) {
-                                    console.log(xhr.responseText);
-                                    Swal.fire({
-                                        title: "Error!",
-                                        text: "Something went wrong.",
-                                        icon: "error"
-                                    });
-                                }
-                            });
-                        }
-                    });
-                });
-            });
-        </script>
     </main>
 @endsection
-
