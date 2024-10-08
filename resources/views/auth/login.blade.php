@@ -7,10 +7,11 @@
             <div class="col-md-8">
                 <div class="card mx-auto" style="width: 30rem; border-radius: 15px">
                     <div class="card-title mt-5 mb-3 mx-auto ">
-                        <h2>{{ __('Login') }}</h2>
+                        <h2>{{ __('LoginXXXX') }}</h2>
                     </div>
                     <div class="card-body mx_auto">
-                        <form action="{{ url('login') }}" id="formLogin" method="POST">
+
+                        <!-- <form action="{{ url('login') }}" id="formLogin" method="POST"> -->
                             @csrf
                             <div class="row mb-3 mx-auto" style="max-width: 420px">
                                 <div class="col-md-12">
@@ -50,52 +51,47 @@
                             </div>
 
                             <div class="row mb-3 mx-auto" style="max-width: 400px">
-                                <button class="btn btn-warning mb-1" type="submit">{{ __('Login') }}</button>
+                                <button class="btn btn-warning mb-1" onclick="login();"></button>
                                 @if (Route::has('register'))
                                     <a class="btn btn-secondary mb-1 mt-1"
                                         href="{{ route('register') }}">{{ __('Register') }}</a>
                                 @endif
                             </div>
-                        </form>
+                            <div class="alert alert-danger" id="error" role="alert" style="display: none">
+                                <p>
+
+                                    Username atau password salah
+                                </p>
+                            </div>
+                        <!-- </form> -->
                     </div>
                 </div>
             </div>
         </div>
     </div>
+    
 @endsection
+<script src="https://code.jquery.com/jquery-3.7.1.js" integrity="sha256-eKhayi8LEQwp4NKxN+CfCh+3qOVUtJn3QNZ0TciWLP4=" crossorigin="anonymous"></script>
 <script>
-    document.addEventListener("DOMContentLoaded", function() {
-        const form = document.getElementById('formLogin');
-        const nameInput = document.getElementById('name');
-        const passwordInput = document.getElementById('password');
-        const errorName = document.getElementById('errorName');
-        const errorPassword = document.getElementById('errorPassword');
+        function login()
+            {
+                var username = $('#name').val();
+                var password = $('#password').val();
+                console.log(username);
+                console.log(password);
 
-        form.addEventListener('submit', function(event) {
-            let valid = true;
+                $.ajax({
+                    url : "{{url('login')}}",
+                        type: "POST",
+                        data:{"_token":"{{ csrf_token() }}", name:username, password:password},
+                        dataType:'json',
+                            success: function(data){
+                                alert(data.message);
+                            },error(){
+                                alert(data.message);
+                            }
+                        });
 
-            errorName.textContent = '';
-            errorPassword.textContent = '';
-
-            if (nameInput.value.trim() === '') {
-                errorName.textContent = 'Name is required.';
-                nameInput.classList.add('is-invalid');
-                valid = false;
-            } else {
-                nameInput.classList.remove('is-invalid');
             }
 
-            if (passwordInput.value.trim() === '') {
-                errorPassword.textContent = 'Password is required.';
-                passwordInput.classList.add('is-invalid');
-                valid = false;
-            } else {
-                passwordInput.classList.remove('is-invalid');
-            }
-
-            if (!valid) {
-                event.preventDefault();
-            }
-        });
-    });
-</script>
+    </script>

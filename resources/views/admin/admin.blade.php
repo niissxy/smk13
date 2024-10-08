@@ -147,6 +147,16 @@
                 },
             };
 
+<<<<<<< HEAD
+        const sparkline3 = new ApexCharts(
+            document.querySelector("#sparkline-3"),
+            option_sparkline3,
+        );
+        sparkline3.render();
+        
+    </script> <!--end::Script-->
+</body><!--end::Body-->
+=======
             const sales_chart = new ApexCharts(
                 document.querySelector("#revenue-chart"),
                 sales_chart_options,
@@ -171,6 +181,7 @@
                 GB: 320, // Great Britain
                 RU: 3000, // Russia
             };
+>>>>>>> 152299d827b09a2928c642ca417bd0d2a1e568ca
 
             // World map by jsVectorMap
             const map = new jsVectorMap({
