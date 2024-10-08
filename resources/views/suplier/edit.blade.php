@@ -24,10 +24,24 @@
         <div class="card card-warning card-outline mx-5"> <!--begin::Header-->
                                 <div class="card-header">
                                   <td>
-                                  @if (session('status'))
-                                  <div class="alert alert-success">
-                                    {{ session('status') }}
-                                </div>
+                                  @if (session('success'))
+                                  <script>
+                                    Swal.fire({
+                                        title: 'Success!',
+                                        text: "{{ session('success') }}",
+                                        icon: 'success',
+                                        confirmButtonText: 'Ok'
+                                    });
+                                  </script>
+                                  @elseif (session('error'))
+                                  <script>
+                                    Swal.fire({
+                                        title: 'Error',
+                                        text: "{{ session('error') }}",
+                                        icon: 'success',
+                                        confirmButtonText: 'Ok'
+                                    })
+                                  </script>
                                  @endif
                                                   <div align="right"><a class="btn btn-warning btn-sm"
                                                           href="{{ url('./suplier') }}">

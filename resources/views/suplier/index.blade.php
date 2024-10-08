@@ -18,11 +18,24 @@
                     <div class="content mt-3">
                         <div class="animated fadeIn">
 
-                        @if (session('status'))
-                        <div class="alert alert-warning alert-dismissible fade show" role="alert">
-                            <strong>Proses...! </strong> {{ session('status') }}
-                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="close"></button>
-                        </div>
+                        @if (session('success'))
+                        <script>
+                            Swal.fire({
+                                title: 'Success!',
+                                text: "{{ session('success') }}",
+                                icon: 'success',
+                                confirmButtonText: 'Ok'
+                            });
+                        </script>
+                         @elseif (session('error'))
+                         <script>
+                            Swal.fire({
+                                title: 'Error',
+                                text: "{{ session('error') }}",
+                                icon: 'error',
+                                confirmButtonText:'Ok'
+                            });
+                         </script>
                         @endif
                     <div class="card-header">
                         <table width="100%" border="0" cellpading="0" cellspacing="0">
