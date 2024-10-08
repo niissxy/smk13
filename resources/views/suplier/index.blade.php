@@ -24,9 +24,18 @@
                                 title: 'Success!',
                                 text: "{{ session('success') }}",
                                 icon: 'success',
-                                confirmButtonText: 'ok'
+                                confirmButtonText: 'Ok'
                             });
                         </script>
+                         @elseif (session('error'))
+                         <script>
+                            Swal.fire({
+                                title: 'Error',
+                                text: "{{ session('error') }}",
+                                icon: 'error',
+                                confirmButtonText:'Ok'
+                            });
+                         </script>
                         @endif
                     <div class="card-header">
                         <table width="100%" border="0" cellpading="0" cellspacing="0">
