@@ -22,7 +22,7 @@
         <div class="card card-warning card-outline mx-5"> <!--begin::Header-->
             <div class="card-header">
                 <td>
-                    {{-- @if(session('success'))
+                    @if(session('success'))
                         <script>
                             Swal.fire({
                                 title: "success",
@@ -38,13 +38,13 @@
                                 icon: "error"
                             });
                         </script>
-                    @endif --}}
-                    @if (session('status'))
+                    @endif
+                    {{-- @if (session('status'))
                     <div class="alert alert-warning">
                         {{ session('status') }}
                     </div>
-                    @endif
-                    
+                    @endif --}}
+
                     <div align="right"><a class="btn btn-warning btn-sm" href="{{ url('./jenis') }}">
                         <span class="bi bi-arrow-left-circle-fill" style="font-size:16px">Back</span></a>
                     </div>

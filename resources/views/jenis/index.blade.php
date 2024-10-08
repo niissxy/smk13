@@ -17,7 +17,7 @@
                 <div class="card top-selling overflow-auto">
                     <div class="content mt-3">
                         <div class="animated fadeIn">
-                            {{-- @if (session('status'))
+                            @if (session('status'))
                             <script>
                                 @if(session('success'))
                                     Swal.fire({
@@ -33,7 +33,7 @@
                                     });
                                 @endif
                             </script>
-                            @endif --}}
+                            @endif
 
                             <div class="card-header">
                                 <table border="0" cellpadding="0" cellspacing="0" width="100%">
