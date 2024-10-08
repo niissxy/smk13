@@ -14,27 +14,18 @@ class LoginController extends Controller
 
     public function login(Request $request)
     { 
-        $request->validate([
-            'name' => 'required',
-            'password' => 'required',
-        ],[
-            'name.required' => 'Username harus diisi',
-            'password.required' => 'Password harus diisi',
-        ]);
-        //  dd($request ->password);
-        $credentials = $request->only('name', 'password'); 
+        $name      = $request->input('name');
+        $password   = $request->input('password');
 
-        // Cek apakah autentikasi berhasil
-        if (Auth::attempt($credentials)) {
+        if(Auth::guard('web')->attempt(['name' => $name, 'password' => $password])) {
             return response()->json([
-                'success' => true,
-                'message' => 'Berhasil Login'
+                'success' => true
             ], 200);
         } else {
             return response()->json([
                 'success' => false,
                 'message' => 'Login Gagal!'
-            ], 201);
+            ], 401);
         }
 
         //return redirect('login')->with('error', 'Login failed');
