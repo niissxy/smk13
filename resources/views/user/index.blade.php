@@ -17,7 +17,6 @@
                     <div class="card top-selling overflow-auto">
                         <div class="content mt-3">
                             <div class="animated fadeIn">
-                                @include('sweetalert::alert')
                                 <div class="card-header">
                                     <table border="0" cellpading="0" cellspacing="0" width="100%">
                                         <tr>
@@ -93,6 +92,12 @@
                                 `;
                             document.body.appendChild(form);
                             form.submit();
+                            Swal.fire({
+                                title: 'Berhasil!',
+                                text: 'Data berhasil dihapus',
+                                icon: 'success',
+                                confirmButtonText: 'OK'
+                            })
                         }
                     })
                 }
