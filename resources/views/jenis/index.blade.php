@@ -17,13 +17,23 @@
                 <div class="card top-selling overflow-auto">
                     <div class="content mt-3">
                         <div class="animated fadeIn">
-
-                            @if (session('status'))
-                                <div class="alert alert-warning alert-dismissible fade show" role="alert">
-                                    <strong>Proses...!</strong> {{ session('status') }}
-                                    <button aria-label="Close" class="btn-close" data-bs-dismiss="alert" type="button"></button>
-                                </div>
-                            @endif
+                            {{-- @if (session('status'))
+                            <script>
+                                @if(session('success'))
+                                    Swal.fire({
+                                        title: "success",
+                                        text: "{{ session('success') }}",
+                                        icon: "success"
+                                    });
+                                @elseif(session('error'))
+                                    Swal.fire({
+                                        title: "Oops...",
+                                        text: "{{ session('error') }}",
+                                        icon: "error"
+                                    });
+                                @endif
+                            </script>
+                            @endif --}}
 
                             <div class="card-header">
                                 <table border="0" cellpadding="0" cellspacing="0" width="100%">
