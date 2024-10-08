@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Jenis;
+use App\Models\User;
 use GuzzleHttp\RetryMiddleware;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
@@ -14,8 +15,17 @@ class JenisController extends Controller
     /**
      * Display a listing of the resource.
      */
+    public function __construct()
+    {
+    $this->middleware('auth');
+    }
+    
     public function index()
     {
+        // $jenis = DB::table('xtb_jenis_barang')
+        // ->leftJoin('users', 'users.name', '=', 'xtb_jenis_barang.created_id')
+        // ->leftJoin('users', 'users.name', '=', 'xtb_jenis_barang.updated_id')
+        // ->get();
         $jenis = Jenis::all();
         return view('jenis.index', ['jenis' => $jenis]);
     }
@@ -25,7 +35,8 @@ class JenisController extends Controller
      */
     public function create()
     {
-        return view('jenis.create');
+        $user = User::all();
+        return view('jenis.create', ['user' => $user]);
     }
 
     /**
@@ -40,12 +51,19 @@ class JenisController extends Controller
             'id_jenis.required' => 'ID Jenis harus diisi',
             'id_jenis.unique' => 'ID Jenis sudah ada',
             'jenis_barang.required' => 'Jenis Barang harus diisi',
-        ]
-        );
+        ]);
+
+        // Mendapatkan informasi pengguna yang sedang login
+        $user = User::all();
+        $user = auth()->user(); // Mengambil user yang sedang login
 
         $data = [
             'id_jenis' => $request->id_jenis,
-            'jenis_barang' => $request->jenis_barang
+            'jenis_barang' => $request->jenis_barang,
+            'created_at' => now(), // Waktu dibuat saat ini
+            'created_id' => $user->name, // Nama pembuat
+            // 'updated_at' => now(), // Waktu diperbarui saat ini
+            // 'updated_id' => $user->name, // Nama yang memperbarui, bisa diisi sama pada saat pembuatan
         ];
 
         $data = Jenis::create($data);
@@ -70,8 +88,12 @@ class JenisController extends Controller
      */
     public function edit(string $id_jenis)
     {
+        $user = User::all();
         $jenis = DB::table('xtb_jenis_barang')->where('id_jenis', $id_jenis)->first();
-        return  view('jenis/edit', compact('jenis'));
+        return  view('jenis/edit', [
+            'user' => $user,
+            'jenis' => $jenis
+        ]);
     }
 
     /**
@@ -79,22 +101,40 @@ class JenisController extends Controller
      */
     public function update(Request $request, string $id_jenis)
     {
-        try {
-            $affected = DB::table('xtb_jenis_barang')->where('id_jenis', $id_jenis)
-            ->update([
-                'jenis_barang' => $request->jenis_barang
-            ]);
-            return redirect('jenis')->with('status', 'Data Jenis Barang berhasil diubah..');
-        } catch (\Illuminate\Database\QueryException $ex) {
-            return redirect('jenis')->with('status', 'Data Jenis Barang gagal diubah..');
+        $user = auth()->user();
+        $data = [
+            'id_jenis' => $request->id_jenis,
+            'jenis_barang' => $request->jenis_barang,
+            'updated_at' => now(), // Waktu diperbarui saat ini
+            'updated_id' => $user->name, // Nama yang memperbarui, bisa diisi sama pada saat pembuatan
+        ];
+
+        Jenis::where('id_jenis', $id_jenis)->update($data);
+
+        if ($data) {
+            return redirect()->route('jenis.index')->with('success', 'Data berhasil diubah');
+        } else {
+            return redirect()->route('jenis.index')->with('error', 'Data gagal diubah');
         }
+        // try {
+        //     $affected = DB::table('xtb_jenis_barang')->where('id_jenis', $id_jenis)
+        //     ->update([
+        //         'jenis_barang' => $request->jenis_barang
+        //     ]);
+        //     return redirect('jenis')->with('success', 'Data Jenis Barang berhasil diubah..');
+        // } catch (\Illuminate\Database\QueryException $ex) {
+        //     return redirect('jenis')->with('error', 'Data Jenis Barang gagal diubah..');
+        // }
     }
 
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(Jenis $jenis)
+    public function destroy(string $id_jenis)
     {
-        //
+        $jenis = DB::table('xtb_jenis_barang')->where('id_jenis', $id_jenis)->delete();
+        return  redirect('jenis')->with('status', 'Data jenis barang berhasil dihapus..');
+        // Jenis::where('id_jenis', $id_jenis)->delete();
+        // return redirect('jenis.index')->with('succes', 'berhasil dihapus');
     }
 }

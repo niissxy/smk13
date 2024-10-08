@@ -4,24 +4,35 @@ namespace App\Http\Controllers;
 
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use GuzzleHttp\RetryMiddleware;
+use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Barang;
 use App\Models\Jenis;
-use App\Models\Pengguna;
+use App\Models\User;
 
 class BarangController extends Controller
 {
     /**
      * Display a listing of the resource.
      */
+
+    public function __construct()
+{
+    $this->middleware('auth');
+}
+
     public function index()
     {
         //dd('index');
-        $data = [
-            'barang'    => Barang::all(),
-        ];
-        //$barang = Barang::all();
-        return view('barang.index', $data);  //passing parameter asosiasi
+        $barang = DB::table('xtb_barang')
+    ->leftJoin('users', 'users.id', '=', 'xtb_barang.user_id')
+    ->leftJoin('xtb_stok', DB::raw('xtb_stok.kode_barang COLLATE utf8mb4_unicode_ci'), '=', DB::raw('xtb_barang.kode_barang COLLATE utf8mb4_unicode_ci'))
+    ->select('xtb_barang.*', 'users.name as user_name', 'xtb_stok.stok as stok_barang')
+    ->get();
+
+
+        return view('barang.index', ['barang' => $barang]);  //passing parameter asosiasi
     }
 
     /**
@@ -30,8 +41,8 @@ class BarangController extends Controller
     public function create()
     {
         $jenis = Jenis::all();
-        $pengguna = Pengguna::all();
-        return view('barang.create', ['jenis' => $jenis, 'pengguna' => $pengguna]);
+        $user = User::all();
+        return view('barang.create', ['jenis' => $jenis, 'user' => $user]);
         // return view('barang/create');
     }
 
@@ -40,7 +51,9 @@ class BarangController extends Controller
      */
     public function store(Request $request)
     {
-        // dd('store');
+        $user = User::all();
+        $user = auth()->user();
+    
         $data = [
             'kode_barang' => $request->kode_barang,
             'nama_barang' => $request->nama_barang,
@@ -48,17 +61,21 @@ class BarangController extends Controller
             'stok' => $request->stok,
             'harga_jual' => $request->harga_jual,
             'id_jenis' => $request->id_jenis,
-            'user_id' => $request->user_id
+            'created_at' => now(), // Waktu dibuat saat ini // Waktu diperbarui saat ini
+            'created_id' => $user->name, // Nama pembuat // Nama yang memperbarui, bisa diisi sama pada saat pembuatan
+            'user_id' => $user->id // ID pengguna yang membuat
         ];
-
-        Barang::create($data);
-
+    
+        $data = Barang::create($data); // Menggunakan model Barang
+    
         if ($data) {
             return redirect()->route('barang.index')->with('success', 'Data berhasil ditambahkan');
         } else {
             return redirect()->route('barang.index')->with('error', 'Data gagal ditambahkan');
         }
     }
+    
+
 
     /**
      * Display the specified resource.
@@ -75,11 +92,11 @@ class BarangController extends Controller
     {
         // dd('edit');
         $jenis = Jenis::all();
-        $pengguna = Pengguna::all();
+        $user = User::all();
         $barang = Barang::where('kode_barang', $kode_barang)->first();
         return  view('barang/edit', [
             'jenis' => $jenis,
-            'pengguna' => $pengguna,
+            'user' => $user,
             'barang' => $barang
         ]);
     }
@@ -89,14 +106,18 @@ class BarangController extends Controller
      */
     public function update(Request $request, string $kode_barang)
     {
+
+        $user = auth()->user();
         $data = [
             'kode_barang' => $request->kode_barang,
             'nama_barang' => $request->nama_barang,
             'satuan' => $request->satuan,
             'stok' => $request->stok,
             'harga_jual' => $request->harga_jual,
-            'id_jenis' => $request->id_jenis,
-            'user_id' => $request->user_id
+            'id_jenis' => $request->id_jenis,// Waktu dibuat saat ini
+            'updated_at' => now(), // Waktu diperbarui saat ini/ Nama pembuat
+            'updated_id' => $user->name, // Nama yang memperbarui, bisa diisi sama pada saat pembuatan
+            'user_id' => $user->id,
         ];
 
         Barang::where('kode_barang', $kode_barang)->update($data);

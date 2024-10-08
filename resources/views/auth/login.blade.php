@@ -18,15 +18,10 @@
                                     <label class="form-label " for="name">{{ __('Name') }}</label>
                                 </div>
                                 <div class="col-md-12">
-                                    <input autocomplete="name" autofocus
-                                        class="form-control @error('name') is-invalid @enderror" id="name"
-                                        name="name" type="name" value="{{ old('name') }}">
+                                    <input autocomplete="name" autofocus class="form-control" id="name" name="name"
+                                        type="name" value="{{ old('name') }}">
 
-                                    @error('name')
-                                        <span class="invalid-feedback" role="alert">
-                                            <strong>{{ $message }}</strong>
-                                        </span>
-                                    @enderror
+                                    <div class="invalid-feedback" id="errorName"></div>
                                 </div>
                             </div>
 
@@ -35,15 +30,10 @@
                                     <label class="form-label" for="password">{{ __('Password') }}</label>
                                 </div>
                                 <div class="col-md-12">
-                                    <input autocomplete="password" autofocus
-                                        class="form-control @error('password') is-invalid @enderror" id="password"
+                                    <input autocomplete="password" autofocus class="form-control" id="password"
                                         name="password" type="password" value="{{ old('password') }}">
 
-                                    @error('password')
-                                        <span class="invalid-feedback" role="alert">
-                                            <strong>{{ $message }}</strong>
-                                        </span>
-                                    @enderror
+                                    <div class="invalid-feedback" id="errorPassword"></div>
                                 </div>
                             </div>
 

@@ -13,6 +13,7 @@
         <!-- Fonts -->
         <link href="//fonts.bunny.net" rel="dns-prefetch">
         <link href="https://fonts.bunny.net/css?family=Nunito" rel="stylesheet">
+        <script src="//cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
         <!-- Scripts -->
         @vite(['resources/sass/app.scss', 'resources/js/app.js'])
@@ -33,7 +34,6 @@
 
             <main class="main">
                 @yield('content')
-                
             </main>
         </div>
     </body>

@@ -2,17 +2,25 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Suplier;
-use GuzzleHttp\RetryMiddleware;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use GuzzleHttp\RetryMiddleware;
+use App\Http\Controllers\Controller;
+use Illuminate\Http\Request;
+use App\Models\Suplier;
+use App\Models\User;
 
 class SuplierController extends Controller
 {
     /**
      * Display a listing of the resource.
      */
+
+    public function __construct()
+{
+    $this->middleware('auth');
+}
+
     public function index()
     {
         $suplier = Suplier::all();
@@ -24,7 +32,9 @@ class SuplierController extends Controller
      */
     public function create()
     {
-        return view('suplier.create');
+        $suplier = Suplier::all();
+        $user = User::all();
+        return view('suplier.create', ['suplier' => $suplier, 'user' => $user]);
     }
 
     /**
@@ -32,47 +42,37 @@ class SuplierController extends Controller
      */
     public function store(Request $request)
     {
-        $request->validate(
-            [
-                'id_suplier' => 'required|unique:xtb_suplier',
-                'nama_suplier' => 'required',
-                'alamat_suplier' => 'required',
-                'telepon_suplier' => 'required',
-                'top' => 'required',
-            ],
-            [
-                'id_suplier.required' => 'ID Suplier harus diisi',
-                'id_suplier.unique' => 'ID Suplier sudah ada',
-                'nama_suplier.required' => 'Nama Suplier harus diisi',
-                'alamat_suplier.required' => 'Alamat Suplier harus diisi',
-                'telepon_suplier.required' => 'Telepon Suplier harus diisi',
-                'top.required' => 'Term Of Payment harus diisi',
-            ]
-            );
-
-            $suplier = [
-                'id_suplier' => $request->id_suplier,
-                'nama_suplier' => $request->nama_suplier,
-                'alamat_suplier' => $request->alamat_suplier,
-                'telepon_suplier' => $request->telepon_suplier,
-                'top' => $request->top
-            ];
-
-            $suplier = Suplier::create($suplier);
-
-            if ($suplier) {
-                return redirect()->route('suplier.index')->with('succes', 'Data berhasil ditambahkan');
-            } else {
-                return redirect()->route('suplier.index')->with('error', 'Data gagal ditambahkan');
-            }
+        $user = User::all();
+        $user = auth()->user();
+    
+        $suplier = [
+            'id_suplier' => $request->id_suplier,
+            'nama_suplier' => $request->nama_suplier,
+            'alamat_suplier' => $request->alamat_suplier,
+            'telepon_suplier' => $request->telepon_suplier,
+            'top' => $request->top,
+            'created_at' => now(), // Waktu dibuat saat ini // Waktu diperbarui saat ini
+            'created_id' => $user->name, // Nama pembuat // Nama yang memperbarui, bisa diisi sama pada saat pembuatan
+            'user_id' => $user->id // ID pengguna yang membuat
+        ];
+    
+        $suplier = Suplier::create($suplier); // Menggunakan model Barang
+    
+        if ($suplier) {
+            return redirect()->route('suplier.index')->with('success', 'Data berhasil ditambahkan');
+        } else {
+            return redirect()->route('suplier.index')->with('error', 'Data gagal ditambahkan');
+        }
     }
+    
+
 
     /**
      * Display the specified resource.
      */
     public function show()
     {
-        
+       
     }
 
     /**
@@ -80,8 +80,12 @@ class SuplierController extends Controller
      */
     public function edit(string $id_suplier)
     {
-        $suplier = DB::table('xtb_suplier')->where('id_suplier', $id_suplier)->first();
-        return  view('suplier/edit', compact('suplier'));
+        $user = User::all();
+        $suplier = Suplier::where('id_suplier', $id_suplier)->first();
+        return  view('suplier/edit', [
+            'user' => $user,
+            'suplier' => $suplier
+        ]);
     }
 
     /**
@@ -89,17 +93,25 @@ class SuplierController extends Controller
      */
     public function update(Request $request, string $id_suplier)
     {
-        try {
-            $affected = DB::table('xtb_suplier')->where('id_suplier', $id_suplier)
-            ->update([
-                'nama_suplier' => $request->nama_suplier,
-                'alamat_suplier' => $request->alamat_suplier,
-                'telepon_suplier' => $request->telepon_suplier,
-                'top' => $request->top
-            ]);
-            return redirect('suplier')->with('status', 'Data suplier berhasil diubah..');
-        } catch (\Illuminate\Database\QueryException $ex) {
-            return redirect('suplier')->with('status', 'Data suplier gagal diubah..');
+
+        $user = auth()->user();
+        $suplier = [
+            'id_suplier' => $request->id_suplier,
+            'nama_suplier' => $request->nama_suplier,
+            'alamat_suplier' => $request->alamat_suplier,
+            'telepon_suplier' => $request->telepon_suplier,
+            'top' => $request->top,
+            'updated_at' => now(), // Waktu diperbarui saat ini/ Nama pembuat
+            'updated_id' => $user->name, // Nama yang memperbarui, bisa diisi sama pada saat pembuatan
+            'user_id' => $user->id,
+        ];
+
+        Suplier::where('id_suplier', $id_suplier)->update($suplier);
+
+        if ($suplier) {
+            return redirect()->route('suplier.index')->with('success', 'Data berhasil ditambahkan');
+        } else {
+            return redirect()->route('suplier.index')->with('error', 'Data gagal ditambahkan');
         }
     }
 
@@ -109,6 +121,6 @@ class SuplierController extends Controller
     public function destroy(string $id_suplier)
     {
         $suplier = DB::table('xtb_suplier')->where('id_suplier', $id_suplier)->delete();
-        return redirect('suplier')->with('status', 'Data suplier berhasil dihapus..');
+        return  redirect('suplier')->with('status', 'Data Suplier berhasil dihapus..');
     }
 }

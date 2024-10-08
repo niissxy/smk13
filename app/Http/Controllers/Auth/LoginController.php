@@ -2,7 +2,6 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Contracts\Session\Session;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -25,6 +24,7 @@ class LoginController extends Controller
         //  dd($request ->password);
         $credentials = $request->only('name', 'password'); 
 
+        // Cek apakah autentikasi berhasil
         if (Auth::attempt($credentials)) {
             return response()->json([
                 'success' => true,
@@ -42,8 +42,9 @@ class LoginController extends Controller
 
     public function logout()
     {
+        // Logout user
         Auth::logout();
-        return redirect('login');
+        // Redirect ke halaman login setelah logout
+        return redirect('login')->with('success', 'Logout berhasil');
     }
-
 }

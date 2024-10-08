@@ -91,8 +91,22 @@
                                                                 value="{{ old('telepon_suplier') }}">
                                                         </div>
                                                     </div>
-                                                    
-                                                   
+                                                    <div class="row mb-3">
+                                                        <label class="col-sm-2 col-form-label" for="name">Term Of Payment</label>
+                                                        <div class="col-sm-10">
+                                                            <input autofocus
+                                                                class="form-control @error('top') is-invalid @enderror"
+                                                                name="top" required type="text"
+                                                                value="{{ old('top') }}">
+                                                        </div>
+                                                    </div>
+                                                    <div class="row mb-3">
+                                                        <label class="col-sm-2 col-form-label" for="name">Username</label>
+                                                        <div class="col-sm-10">
+                                                            {{ Auth::user()->name }}
+                                                            
+                                                        </div>
+                                                    </div>
                                                    
                                     </div> <!--end::Body--> <!--begin::Footer-->
                                     <div class="card-footer"> <button type="submit" class="btn btn-warning">Save</button> <button type="submit" class="btn float-end">Cancel</button> </div> <!--end::Footer-->

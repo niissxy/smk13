@@ -2,20 +2,18 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Menu;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\ValidationException;
 
-class MenuController extends Controller
+class UpdatePasswordController extends Controller
 {
     /**
      * Display a listing of the resource.
      */
     public function index()
     {
-        $data = [
-            'menu'  => Menu::all(),
-        ];
-        return view('admin.admin', $data);
+        //
     }
 
     /**
@@ -45,17 +43,30 @@ class MenuController extends Controller
     /**
      * Show the form for editing the specified resource.
      */
-    public function edit(string $id)
+    public function edit()
     {
         //
+        return view('auth.edit');
     }
 
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, string $id)
+    public function update(Request $request)
     {
         //
+        $request->validate([
+            'currentPassword' => 'required',
+            'password' => 'required | min:8 | confirmed',
+        ]);
+
+        if (Hash::check($request->currentPassword, auth()->user()->password)) {
+            auth()->user()->update(['password' => Hash::make($request->password)]);
+            return redirect('login')->with('success', 'Password anda berhasil diubah');
+        }
+        throw ValidationException::withMessages([
+            'currentPassword' => ['The password you entered is incorrect.'],
+        ]);
     }
 
     /**
