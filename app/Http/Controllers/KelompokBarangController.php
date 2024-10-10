@@ -23,8 +23,8 @@ class KelompokBarangController extends Controller
 
     public function index()
     {
-        $kelompok = KelompokBarang::all();
-        return view('kelompok.index', ['kelompok' => $kelompok]);
+        $kelompokBarang = KelompokBarang::all();
+        return view('kelompokBarang.index', ['kelompokBarang' => $kelompokBarang]);
     }
 
     /**
@@ -34,7 +34,7 @@ class KelompokBarangController extends Controller
     {
         // $kelompok = KelompokBarang::all();
         $user = User::all();
-        return view('kelompok.create', ['user' => $user]);
+        return view('kelompokBarang.create', ['user' => $user]);
     }
 
     /**
@@ -45,7 +45,7 @@ class KelompokBarangController extends Controller
         $user = User::all();
         $user = auth()->user();
 
-        $data = [
+        $kelompokBarang = [
             'id_kelompok' => $request->id_kelompok,
             'id_golongan' => $request->id_golongan,
             'nama_kelompok' => $request->nama_kelompok,
@@ -54,11 +54,11 @@ class KelompokBarangController extends Controller
             'created_id' => $user->name,
         ];
 
-        $data = KelompokBarang::create($data);
-        if ($data) {
-            return redirect()->route('kelompok.index')->with('success', 'Data berhasil ditambahkan');
+        $kelompokBarang = KelompokBarang::create($kelompokBarang);
+        if ($kelompokBarang) {
+            return redirect()->route('kelompokBarang.index')->with('success', 'Data berhasil ditambahkan');
         } else {
-            return redirect()->route('kelompok.index')->with('error', 'Data gagal ditambahkan');
+            return redirect()->route('kelompokBarang.index')->with('error', 'Data gagal ditambahkan');
         }
     }
 
@@ -76,10 +76,10 @@ class KelompokBarangController extends Controller
     public function edit(string $id_kelompok)
     {
         $user = User::all();
-        $kelompok = KelompokBarang::where('id_kelompok', $id_kelompok)->first();
-        return view('kelompok/edit', [
+        $kelompokBarang = KelompokBarang::where('id_kelompok', $id_kelompok)->first();
+        return view('kelompokBarang/edit', [
             'user' => $user,
-            'kelompok' => $kelompok
+            'kelompokBarang' => $kelompokBarang
         ]);
     }
 
@@ -89,7 +89,7 @@ class KelompokBarangController extends Controller
     public function update(Request $request, string $id_kelompok)
     {
         $user = auth()->user();
-        $data = [
+        $kelompokBarang = [
             'id_kelompok' => $request->id_kelompok,
             'id_golongan' => $request->id_golongan,
             'nama_kelompok' => $request->nama_kelompok,
@@ -98,12 +98,12 @@ class KelompokBarangController extends Controller
             'updated_id' => $user->name,
         ];
 
-        KelompokBarang::where('id_kelompok', $id_kelompok)->update($data);
+        KelompokBarang::where('id_kelompok', $id_kelompok)->update($kelompokBarang);
 
-        if ($data) {
-            return redirect()->route('kelompok.index')->with('success', 'Data berhasil diubah');
+        if ($kelompokBarang) {
+            return redirect()->route('kelompokBarang.index')->with('success', 'Data berhasil diubah');
         } else {
-            return redirect()->route('kelompok.index')->with('error', 'Data gagal diubah');
+            return redirect()->route('kelompokBarang.index')->with('error', 'Data gagal diubah');
         }
     }
 
@@ -112,7 +112,7 @@ class KelompokBarangController extends Controller
      */
     public function destroy(string $id_kelompok)
     {
-        $kelompok = DB::table('kelompok_barang')->where('id_kelompok', $id_kelompok)->delete();
-        return redirect('kelompok')->with('status', 'Data Kelompok Barang berhasil dihapus..');
+        $kelompokBarang = DB::table('kelompok_barang')->where('id_kelompok', $id_kelompok)->delete();
+        return redirect('kelompokBarang')->with('status', 'Data Kelompok Barang berhasil dihapus..');
     }
 }
