@@ -23,8 +23,8 @@ class KelompokBarangController extends Controller
 
     public function index()
     {
-        $kelompokBarang = KelompokBarang::all();
-        return view('kelompokBarang.index', ['kelompokBarang' => $kelompokBarang]);
+        $kelompok = KelompokBarang::all();
+        return view('kelompok.index', ['kelompok' => $kelompok]);
     }
 
     /**
@@ -32,9 +32,9 @@ class KelompokBarangController extends Controller
      */
     public function create()
     {
-        $kelompokBarang = KelompokBarang::all();
+        // $kelompok = KelompokBarang::all();
         $user = User::all();
-        return view('kelompokBarang.create', ['user' => $user]);
+        return view('kelompok.create', ['user' => $user]);
     }
 
     /**
@@ -56,9 +56,9 @@ class KelompokBarangController extends Controller
 
         $data = KelompokBarang::create($data);
         if ($data) {
-            return redirect()->route('kelompokBarang.index')->with('success', 'Data berhasil ditambahkan');
+            return redirect()->route('kelompok.index')->with('success', 'Data berhasil ditambahkan');
         } else {
-            return redirect()->route('kelompokBarang.index')->with('error', 'Data gagal ditambahkan');
+            return redirect()->route('kelompok.index')->with('error', 'Data gagal ditambahkan');
         }
     }
 
@@ -76,10 +76,10 @@ class KelompokBarangController extends Controller
     public function edit(string $id_kelompok)
     {
         $user = User::all();
-        $kelompokBarang = KelompokBarang::where('id_kelompok', $id_kelompok)->first();
-        return view('kelompokBarang/edit', [
+        $kelompok = KelompokBarang::where('id_kelompok', $id_kelompok)->first();
+        return view('kelompok/edit', [
             'user' => $user,
-            'kelompokBarang' => $kelompokBarang
+            'kelompok' => $kelompok
         ]);
     }
 
@@ -101,9 +101,9 @@ class KelompokBarangController extends Controller
         KelompokBarang::where('id_kelompok', $id_kelompok)->update($data);
 
         if ($data) {
-            return redirect()->route('kelompokBarang.index')->with('success', 'Data berhasil diubah');
+            return redirect()->route('kelompok.index')->with('success', 'Data berhasil diubah');
         } else {
-            return redirect()->route('kelompokBarang.index')->with('error', 'Data gagal diubah');
+            return redirect()->route('kelompok.index')->with('error', 'Data gagal diubah');
         }
     }
 
@@ -112,7 +112,7 @@ class KelompokBarangController extends Controller
      */
     public function destroy(string $id_kelompok)
     {
-        $kelompokBarang = DB::table('kelompok_barang')->where('id_kelompok', $id_kelompok)->delete();
-        return redirect('kelompokBarang')->with('status', 'Data Kelompok Barang berhasil dihapus..');
+        $kelompok = DB::table('kelompok_barang')->where('id_kelompok', $id_kelompok)->delete();
+        return redirect('kelompok')->with('status', 'Data Kelompok Barang berhasil dihapus..');
     }
 }
