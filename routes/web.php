@@ -6,6 +6,7 @@ use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\JenisController;
 use App\Http\Controllers\SuplierController;
 use App\Http\Controllers\BarangController;
+use App\Http\Controllers\KelompokBarangController;
 use App\Http\Controllers\UpdatePasswordController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Auth;
@@ -48,6 +49,9 @@ Route::get('barang/create', [BarangController::class, 'create'])->name('barang.c
 Route::post('barang', [BarangController::class, 'store'])->name('barang.store');
 Route::get('barang/{kode_barang}/edit', [BarangController::class, 'edit'])->name('barang.edit');
 Route::put('barang/{kode_barang}', [BarangController::class, 'update'])->name('barang.update');
+
+//kelompok barang
+Route::get('kelompokBarang', [KelompokBarangController::class, 'index'])->name('kelompokBarang.index');
 
 //jenis barang
 Route::get('jenis', [JenisController::class, 'index'])->name('jenis.index')->middleware('auth');
