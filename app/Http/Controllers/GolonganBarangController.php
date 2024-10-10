@@ -22,7 +22,8 @@ class GolonganBarangController extends Controller
      */
     public function create()
     {
-        //
+        $user = User::all();
+        return view('golongan.create', ['user' => $user]);
     }
 
     /**
@@ -30,7 +31,35 @@ class GolonganBarangController extends Controller
      */
     public function store(Request $request)
     {
-        //
+        $request->validate([
+            'id_golongan' => 'required|unique:xtb_golongan_barang',
+            'nama_golongan' => 'required',
+        ], [
+            'id_golongan.required' => 'ID Golongan harus diisi',
+            'id_golongan.unique' => 'ID Golongan sudah ada',
+            'nama_golongan.required' => 'Golongan Barang harus diisi',
+        ]);
+
+        // Mendapatkan informasi pengguna yang sedang login
+        $user = User::all();
+        $user = auth()->user(); // Mengambil user yang sedang login
+
+        $data = [
+            'id_golongan' => $request->id_golongan,
+            'nama_golongan' => $request->nama_golongan,
+            'created_at' => now(), // Waktu dibuat saat ini
+            'created_id' => $user->name, // Nama pembuat
+            // 'updated_at' => now(), // Waktu diperbarui saat ini
+            // 'updated_id' => $user->name, // Nama yang memperbarui, bisa diisi sama pada saat pembuatan
+        ];
+
+        $data = GolonganBarang::create($data);
+
+        if ($data) {
+            return redirect()->route('golongan.index')->with('success', 'Data berhasil ditambahkan');
+        } else {
+            return redirect()->route('golongan.index')->with('error', 'Data gagal ditambahkan');
+        }
     }
 
     /**
