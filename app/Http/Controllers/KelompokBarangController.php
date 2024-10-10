@@ -24,7 +24,7 @@ class KelompokBarangController extends Controller
     public function index()
     {
         $kelompokBarang = KelompokBarang::all();
-        return view('kelompokBarang.index', [$kelompokBarang]);
+        return view('kelompokBarang.index', ['kelompokBarang' => $kelompokBarang]);
     }
 
     /**
@@ -32,7 +32,9 @@ class KelompokBarangController extends Controller
      */
     public function create()
     {
-        //
+        $kelompokBarang = KelompokBarang::all();
+        $user = User::all();
+        return view('kelompokBarang.create', ['user' => $user]);
     }
 
     /**
@@ -40,13 +42,30 @@ class KelompokBarangController extends Controller
      */
     public function store(Request $request)
     {
-        //
+        $user = User::all();
+        $user = auth()->user();
+
+        $data = [
+            'id_kelompok' => $request->id_kelompok,
+            'id_golongan' => $request->id_golongan,
+            'nama_kelompok' => $request->nama_kelompok,
+            'deskripsi' => $request->deskripsi,
+            'created_at' =>  now(),
+            'created_id' => $user->name,
+        ];
+
+        $data = KelompokBarang::create($data);
+        if ($data) {
+            return redirect()->route('kelompokBarang.index')->with('success', 'Data berhasil ditambahkan');
+        } else {
+            return redirect()->route('kelompokBarang.index')->with('error', 'Data gagal ditambahkan');
+        }
     }
 
     /**
      * Display the specified resource.
      */
-    public function show(KelompokBarang $kelompokBarang)
+    public function show()
     {
         //
     }
@@ -54,24 +73,46 @@ class KelompokBarangController extends Controller
     /**
      * Show the form for editing the specified resource.
      */
-    public function edit(KelompokBarang $kelompokBarang)
+    public function edit(string $id_kelompok)
     {
-        //
+        $user = User::all();
+        $kelompokBarang = KelompokBarang::where('id_kelompok', $id_kelompok)->first();
+        return view('kelompokBarang/edit', [
+            'user' => $user,
+            'kelompokBarang' => $kelompokBarang
+        ]);
     }
 
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, KelompokBarang $kelompokBarang)
+    public function update(Request $request, string $id_kelompok)
     {
-        //
+        $user = auth()->user();
+        $data = [
+            'id_kelompok' => $request->id_kelompok,
+            'id_golongan' => $request->id_golongan,
+            'nama_kelompok' => $request->nama_kelompok,
+            'deskripsi' => $request->deskripsi,
+            'updated_at' => now(),
+            'updated_id' => $user->name,
+        ];
+
+        KelompokBarang::where('id_kelompok', $id_kelompok)->update($data);
+
+        if ($data) {
+            return redirect()->route('kelompokBarang.index')->with('success', 'Data berhasil diubah');
+        } else {
+            return redirect()->route('kelompokBarang.index')->with('error', 'Data gagal diubah');
+        }
     }
 
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(KelompokBarang $kelompokBarang)
+    public function destroy(string $id_kelompok)
     {
-        //
+        $kelompokBarang = DB::table('kelompok_barang')->where('id_kelompok', $id_kelompok)->delete();
+        return redirect('kelompokBarang')->with('status', 'Data Kelompok Barang berhasil dihapus..');
     }
 }
