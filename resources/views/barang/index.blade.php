@@ -58,8 +58,9 @@
                                                 <th>Harga Jual</th>
                                                 <th>Id Jenis</th>
                                                 <th>User Id</th>
-                                                <th>Ubah</th>
-                                                <th>Hapus</th>
+                                                <th class="text-end">Fungsi
+                                                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                                                </th>
                                             </tr>
                                         </thead>
                                         <tbody>
@@ -73,20 +74,14 @@
                                                     <td>{{ $item->harga_jual }}</td>
                                                     <td>{{ $item->id_jenis }}</td>
                                                     <td>{{ $item->user_id }}</td>
-                                                    <td> <a class="btn btn-warning btn-sm"
+                                                    <td align="end">
+                                                        <a class="btn btn-outline-success"
                                                             href="{{ url('barang/' . $item->kode_barang . '/edit') }}">
                                                             <span class="bi bi-pencil-square"
-                                                                style="font-size:12px"></span></a></td>
-                                                    <td>
-                                                        <form action="{{ url('barang/' . $item->kode_barang) }}"
-                                                            class="d-inline" method="post"
-                                                            onsubmit="confirmDelete('{{ $item->kode_barang }}')">
-                                                            @method('delete')
-                                                            @csrf
-                                                            <button class="btn btn-warning btn-sm"><span
-                                                                    class="bi bi-trash"></span></button>
-                                                    </td>
-                                                    </form>
+                                                                style="font-size:12px"></span></a>
+                                                        &nbsp;&nbsp;
+                                                        <button class="btn btn-outline-danger bi bi-trash"
+                                                            onclick="confirmDelete('{{ $item->kode_barang }}')"></button>
                                                     </td>
                                                 </tr>
                                             @endforeach
@@ -101,47 +96,39 @@
                 </div>
             </div>
         </section>
-
         <script src="https://unpkg.com/sweetalert/dist/sweetalert.min.js"></script>
-            <script src="https://code.jquery.com/jquery-3.6.0.min.js"
-                integrity="sha256-/xUj+3OJU5yExlq6GSYGSHk7tPXikynS7ogEvDej/m4=" crossorigin="anonymous"></script>
-            <script>
-                function confirmDelete(id) {
-                    Swal.fire({
-                        title: 'Yakin Hapus Data?',
-                        text: "Data yang dihapus tidak dapat dikembalikan!",
-                        icon: 'warning',
-                        showCancelButton: true,
-                        confirmButtonColor: '#3085d6',
-                        cancelButtonColor: '#d33',
-                        confirmButtonText: 'Ya, Hapus!'
-                    }).then((result) => {
-                        if (result.isConfirmed) {
-                            var form = document.createElement('form');
-                            form.action = "{{ route('user.destroy', ':id') }}".replace(':id', id);
-                            form.method = 'POST';
-                            form.innerHTML = `
-                                @csrf
-                                @method('DELETE')
-                                `;
-                            document.body.appendChild(form);
-                            form.submit();
-                            Swal.fire({
-                                title: 'Berhasil!',
-                                text: 'Data berhasil dihapus',
-                                icon: 'success',
-                            })
-                        }
-                    })
-                }
-
-                @if (session('success'))
-                    Swal.fire({
-                        title: 'Berhasil!',
-                        text: '{{ session('success') }}',
-                        icon: 'success',
-                    })
-                @endif
-            </script>
+        <script src="https://code.jquery.com/jquery-3.6.0.min.js"
+            integrity="sha256-/xUj+3OJU5yExlq6GSYGSHk7tPXikynS7ogEvDej/m4=" crossorigin="anonymous"></script>
+        <script>
+            function confirmDelete(kode_barang) {
+                Swal.fire({
+                    title: 'Yakin Hapus Data?',
+                    text: "Data yang dihapus tidak dapat dikembalikan!",
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#3085d6',
+                    cancelButtonColor: '#d33',
+                    confirmButtonText: 'Ya, Hapus!'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        var form = document.createElement('form');
+                        form.action = "{{ route('barang.destroy', ':kode_barang') }}".replace(':kode_barang', kode_barang);
+                        form.method = 'POST';
+                        form.innerHTML = `
+                            @csrf
+                            @method('DELETE')
+                            `;
+                        document.body.appendChild(form);
+                        form.submit();
+                        Swal.fire({
+                            title: 'Berhasil!',
+                            text: 'Data berhasil dihapus',
+                            icon: 'success',
+                        })
+                    }
+                })
+            }
+        </script>
     </main>
 @endsection
+

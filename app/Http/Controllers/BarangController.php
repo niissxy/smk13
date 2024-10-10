@@ -135,7 +135,11 @@ class BarangController extends Controller
     public function destroy(string $kode_barang)
     {
         // dd('delete');
-        $barang = DB::table('xtb_barang')->where('kode_barang', $kode_barang)->delete();
-        return  redirect('barang')->with('status', 'Data barang berhasil dihapus..');
+        $barang = Barang::where('kode_barang', $kode_barang)->delete();
+        if ($barang) {
+            return redirect('barang')->withSuccess('Data barang berhasil dihapus..');
+        } else {
+            return redirect('barang')->with('error', 'Data barang gagal dihapus..');
+        }
     }
 }
