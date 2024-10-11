@@ -49,7 +49,7 @@
                                                               Back</span></a>
                                                   </div>
                                   </td>
-                                    <div class="card-title">Ubah Data Suplier</div>
+                                    <div class="card-title">Ubah Data Kelompok Barang</div>
                                 </div> <!--end::Header--> <!--begin::Form-->
 
 

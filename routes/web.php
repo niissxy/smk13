@@ -55,7 +55,7 @@ Route::get('kelompokBarang', [KelompokBarangController::class, 'index'])->name('
 Route::delete('kelompokBarang/{id_kelompok}', [KelompokBarangController::class, 'destroy'])->name('kelompokBarang.destroy')->middleware('auth');
 Route::get('kelompokBarang/create', [KelompokBarangController::class, 'create'])->name('kelompokBarang.create')->middleware('auth');
 Route::post('kelompokBarang', [KelompokBarangController::class, 'store'])->name('kelompokBarang.store')->middleware('auth');
-Route::get('kelompokBarang/{id_kelompok}', [KelompokBarangController::class, 'edit'])->name('kelompokBarang.edit')->middleware('auth');
+Route::get('kelompokBarang/{id_kelompok}/edit', [KelompokBarangController::class, 'edit'])->name('kelompokBarang.edit')->middleware('auth');
 Route::put('kelompokBarang/{id_kelompok}', [KelompokBarangController::class, 'update'])->name('kelompokBarang.update');
 
 //jenis barang

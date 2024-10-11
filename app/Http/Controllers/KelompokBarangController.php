@@ -89,7 +89,7 @@ class KelompokBarangController extends Controller
     public function update(Request $request, string $id_kelompok)
     {
         $user = auth()->user();
-        $kelompokBarang = [
+        $data = [
             'id_kelompok' => $request->id_kelompok,
             'id_golongan' => $request->id_golongan,
             'nama_kelompok' => $request->nama_kelompok,
@@ -98,9 +98,9 @@ class KelompokBarangController extends Controller
             'updated_id' => $user->name,
         ];
 
-        KelompokBarang::where('id_kelompok', $id_kelompok)->update($kelompokBarang);
+        KelompokBarang::where('id_kelompok', $id_kelompok)->update($data);
 
-        if ($kelompokBarang) {
+        if ($data) {
             return redirect()->route('kelompokBarang.index')->with('success', 'Data berhasil diubah');
         } else {
             return redirect()->route('kelompokBarang.index')->with('error', 'Data gagal diubah');
