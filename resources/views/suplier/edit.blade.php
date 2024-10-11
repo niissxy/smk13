@@ -30,7 +30,7 @@
                                         title: 'Success!',
                                         text: "{{ session('success') }}",
                                         icon: 'success',
-                                        confirmButtonText: 'Ok'
+                                        confirmButtonText: 'OK'
                                     });
                                   </script>
                                   @elseif (session('error'))
@@ -39,7 +39,7 @@
                                         title: 'Error',
                                         text: "{{ session('error') }}",
                                         icon: 'success',
-                                        confirmButtonText: 'Ok'
+                                        confirmButtonText: 'OK'
                                     })
                                   </script>
                                  @endif
