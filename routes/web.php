@@ -51,12 +51,7 @@ Route::get('barang/{kode_barang}/edit', [BarangController::class, 'edit'])->name
 Route::put('barang/{kode_barang}', [BarangController::class, 'update'])->name('barang.update');
 
 //kelompok barang
-Route::get('kelompokBarang', [KelompokBarangController::class, 'index'])->name('kelompokBarang.index')->middleware('auth');
-Route::delete('kelompokBarang/{id_kelompok}', [KelompokBarangController::class, 'destroy'])->name('kelompokBarang.destroy')->middleware('auth');
-Route::get('kelompokBarang/create', [KelompokBarangController::class, 'create'])->name('kelompokBarang.create')->middleware('auth');
-Route::post('kelompokBarang', [KelompokBarangController::class, 'store'])->name('kelompokBarang.store')->middleware('auth');
-Route::get('kelompokBarang/{id_kelompok}/edit', [KelompokBarangController::class, 'edit'])->name('kelompokBarang.edit')->middleware('auth');
-Route::put('kelompokBarang/{id_kelompok}', [KelompokBarangController::class, 'update'])->name('kelompokBarang.update');
+Route::get('kelompok', [KelompokBarangController::class, 'index'])->name('kelompok.index')->middleware('auth');
 
 //jenis barang
 Route::get('jenis', [JenisController::class, 'index'])->name('jenis.index')->middleware('auth');
