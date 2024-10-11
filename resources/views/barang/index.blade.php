@@ -53,14 +53,12 @@
                                                 <th>No.</th>
                                                 <th>Kode Barang</th>
                                                 <th>Nama Barang</th>
-                                                <th>Satuan</th>
+                                                <th>Satuan</th> 
                                                 <th>Stok</th>
                                                 <th>Harga Jual</th>
                                                 <th>Id Jenis</th>
                                                 <th>User Id</th>
-                                                <th class="text-end">Fungsi
-                                                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-                                                </th>
+                                                <th class="text-end">Fungsi&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</th>
                                             </tr>
                                         </thead>
                                         <tbody>
@@ -69,7 +67,7 @@
                                                     <td>{{ $loop->iteration }}</td>
                                                     <td>{{ $item->kode_barang }}</td>
                                                     <td>{{ $item->nama_barang }}</td>
-                                                    <td>{{ $item->satuan }}</td>
+                                                    <td>{{ $item->satuan_barang }}</td>
                                                     <td>{{ $item->stok }}</td>
                                                     <td>{{ $item->harga_jual }}</td>
                                                     <td>{{ $item->id_jenis }}</td>
@@ -77,8 +75,7 @@
                                                     <td align="end">
                                                         <a class="btn btn-outline-success"
                                                             href="{{ url('barang/' . $item->kode_barang . '/edit') }}">
-                                                            <span class="bi bi-pencil-square"
-                                                                style="font-size:12px"></span></a>
+                                                            <span class="bi bi-pencil-square" style="font-size:12px"></span></a>
                                                         &nbsp;&nbsp;
                                                         <button class="btn btn-outline-danger bi bi-trash"
                                                             onclick="confirmDelete('{{ $item->kode_barang }}')"></button>
@@ -86,6 +83,7 @@
                                                 </tr>
                                             @endforeach
                                         </tbody>
+                                        
 
                                     </table>
                                 </div>
