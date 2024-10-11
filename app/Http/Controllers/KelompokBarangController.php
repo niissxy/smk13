@@ -111,7 +111,12 @@ class KelompokBarangController extends Controller
      */
     public function destroy(string $id_kelompok)
     {
-        $kelompok = DB::table('kelompok_barang')->where('id_kelompok', $id_kelompok)->delete();
-        return  redirect('kelompok')->with('status', 'Data Kelompok Barang berhasil dihapus..');
+        $kelompok = KelompokBarang::where('id_kelompok', $id_kelompok)->delete();
+
+        if ($kelompok) {
+            return redirect('kelompok')->withSuccess('Data Kelompok Barang berhasil dihapus.');
+        } else {
+            return redirect('kelompok')->with('error', 'Data Kelompok Barang gagal dihapus.');
+        }
     }
 }
