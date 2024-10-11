@@ -9,8 +9,6 @@ class KelompokBarang extends Model
 {
     use HasFactory;
 
-    protected $table = 'kelompok_barang';
-
     protected $fillable = [
         'id_kelompok',
         'id_golongan',
@@ -18,5 +16,7 @@ class KelompokBarang extends Model
         'deskripsi'
     ];
 
-    public $timestamps = false;
+    public $timestamp = false;
+
+    protected $table = 'kelompok_barang';
 }
