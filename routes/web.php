@@ -7,6 +7,8 @@ use App\Http\Controllers\JenisController;
 use App\Http\Controllers\SuplierController;
 use App\Http\Controllers\BarangController;
 use App\Http\Controllers\KelompokBarangController;
+use App\Http\Controllers\SatuanBarangController;
+use App\Http\Controllers\SatuanController;
 use App\Http\Controllers\UpdatePasswordController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Auth;
@@ -51,7 +53,12 @@ Route::get('barang/{kode_barang}/edit', [BarangController::class, 'edit'])->name
 Route::put('barang/{kode_barang}', [BarangController::class, 'update'])->name('barang.update');
 
 //kelompok barang
-Route::get('kelompokBarang', [KelompokBarangController::class, 'index'])->name('kelompokBarang.index');
+Route::get('kelompok', [KelompokBarangController::class, 'index'])->name('kelompok.index')->middleware('auth');
+Route::delete('kelompok/{id_kelompok}', [KelompokBarangController::class, 'destroy'])->name('kelompok.destroy')->middleware('auth');
+Route::get('kelompok/create', [KelompokBarangController::class, 'create'])->name('kelompok.create')->middleware('auth');
+Route::post('kelompok', [KelompokBarangController::class, 'store'])->name('kelompok.store')->middleware('auth');
+Route::get('kelompok/{id_kelompok}/edit', [KelompokBarangController::class, 'edit'])->name('kelompok.edit')->middleware('auth');
+Route::put('kelompok/{id_kelompok}', [KelompokBarangController::class, 'update'])->name('kelompok.update')->middleware('auth');
 
 //jenis barang
 Route::get('jenis', [JenisController::class, 'index'])->name('jenis.index')->middleware('auth');
@@ -67,6 +74,14 @@ Route::get('user/create', [UserController::class, 'create'])->name('user.create'
 Route::post('user', [UserController::class, 'store'])->name('user.store')->middleware('auth');
 Route::get('user/{id}/edit', [UserController::class, 'edit'])->name('user.edit')->middleware('auth');
 Route::put('user/{id}', [UserController::class, 'update'])->name('user.update')->middleware('auth');
+
+Route::get('satuan', [SatuanController::class, 'index'])->name('satuan.index')->middleware('auth');
+Route::delete('satuan/{id}', [SatuanController::class, 'destroy'])->name('satuan.destroy');
+Route::get('satuan/create', [SatuanController::class, 'create'])->name('satuan.create')->middleware('auth');
+Route::post('satuan', [SatuanController::class, 'store'])->name('satuan.store')->middleware('auth');
+Route::get('satuan/{id}/edit', [SatuanController::class, 'edit'])->name('satuan.edit')->middleware('auth');
+Route::put('satuan/{id}', [SatuanController::class, 'update'])->name('satuan.update')->middleware('auth');
+
 
 Route::get('password/edit', [UpdatePasswordController::class, 'edit'])->name('password.edit')->middleware('auth');
 Route::put('password/edit', [UpdatePasswordController::class, 'update'])->middleware('auth');

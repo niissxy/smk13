@@ -5,7 +5,7 @@
     <div class="pagetitle">
         <nav>
             <ol class="breadcrumb">
-                <li class="breadcrumb-item"><a href="./kelompokBarang">Master Data</a></li>
+                <li class="breadcrumb-item"><a href="./kelompok">Master Data</a></li>
                 <li class="breadcrumb-item active">Data Kelompok Barang</li>
             </ol>
         </nav>
@@ -24,7 +24,7 @@
                                 title: 'Success!',
                                 text: "{{ session('success') }}",
                                 icon: 'success',
-                                confirmButtonText: 'Ok'
+                                confirmButtonText: 'OK'
                             });
                         </script>
                          @elseif (session('error'))
@@ -33,7 +33,7 @@
                                 title: 'Error',
                                 text: "{{ session('error') }}",
                                 icon: 'error',
-                                confirmButtonText:'Ok'
+                                confirmButtonText:'OK'
                             });
                          </script>
                         @endif
@@ -42,7 +42,7 @@
                             <tr>
                             <td>
                                     <div align="">
-                                        <a href="{{url('kelompokBarang/create')}}" class="btn btn-warning btn-sm">
+                                        <a href="{{url('kelompok/create')}}" class="btn btn-warning btn-sm">
                                             <span class="bi bi-plus-circle" style="font-size: 16px"> Tambah Data</span> </a>
                                     </div>
                                 </td>
@@ -66,17 +66,17 @@
                             </tr>
                         </thead>
                         <tbody>
-                            @foreach ($kelompokBarang as $item)
+                            @foreach ($kelompok as $item)
                             <tr>
                                 <td>{{$loop -> iteration}}</td>
                                 <td>{{$item -> id_kelompok}}</td>
                                 <td>{{$item -> id_golongan}}</td>
                                 <td>{{$item -> nama_kelompok}}</td>
                                 <td>{{$item -> deskripsi}}</td>
-                                <td align="end"> <a href="{{ url('kelompokBarang/' .$item->id_kelompok.'/edit')}}" class="btn btn-outline-success">
+                                <td align="end"> <a href="{{ url('kelompok/' .$item->id_kelompok.'/edit')}}" class="btn btn-outline-success">
                                 <span class="bi bi-pencil-square" style="font-size: 12px"></span></a>
                                 &nbsp;&nbsp;
-                                <form action="{{ url('kelompokBarang/' .$item->id_kelompok)}}" method="post" class="d-inline" onsubmit="return confirm('Yakin Hapus Data')">
+                                <form action="{{ url('kelompok/' .$item->id_kelompok)}}" method="post" class="d-inline" onsubmit="return confirm('Yakin Hapus Data')">
                                     @method('delete')
                                     @csrf
                                 <button class="btn btn-outline-danger"><span class="bi bi-trash"></span></button>
@@ -93,5 +93,38 @@
             </div>
         </div>
     </section>
+    <script src="https://unpkg.com/sweetalert/dist/sweetalert.min.js"></script>
+        <script src="https://code.jquery.com/jquery-3.6.0.min.js"
+            integrity="sha256-/xUj+3OJU5yExlq6GSYGSHk7tPXikynS7ogEvDej/m4=" crossorigin="anonymous"></script>
+    <script>
+            function confirmDelete(id_kelompok) {
+                Swal.fire({
+                    title: 'Yakin Hapus Data?',
+                    text: "Data yang dihapus tidak dapat dikembalikan!",
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#3085d6',
+                    cancelButtonColor: '#d33',
+                    confirmButtonText: 'Ya, Hapus!'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        var form = document.createElement('form');
+                        form.action = "{{ route('kelompok.destroy', ':id_kelompok') }}".replace(':id_kelompok', id_kelompok);
+                        form.method = 'POST';
+                        form.innerHTML = `
+                            @csrf
+                            @method('DELETE')
+                            `;
+                        document.body.appendChild(form);
+                        form.submit();
+                        Swal.fire({
+                            title: 'Berhasil!',
+                            text: 'Data berhasil dihapus',
+                            icon: 'success',
+                        })
+                    }
+                })
+            }
+        </script>
 </main>
 @endsection

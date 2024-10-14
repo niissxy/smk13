@@ -3,8 +3,6 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Hash;
-use GuzzleHttp\RetryMiddleware;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Barang;
@@ -13,129 +11,138 @@ use App\Models\User;
 
 class BarangController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
-
     public function __construct()
-{
-    $this->middleware('auth');
-}
+    {
+        $this->middleware('auth');
+    }
 
     public function index()
     {
-        //dd('index');
         $barang = DB::table('xtb_barang')
-    ->leftJoin('users', 'users.id', '=', 'xtb_barang.user_id')
-    ->leftJoin('xtb_stok', DB::raw('xtb_stok.kode_barang COLLATE utf8mb4_unicode_ci'), '=', DB::raw('xtb_barang.kode_barang COLLATE utf8mb4_unicode_ci'))
-    ->select('xtb_barang.*', 'users.name as user_name', 'xtb_stok.stok as stok_barang')
-    ->get();
+            ->leftJoin('users as creator', 'creator.id', '=', 'xtb_barang.user_id')
+            ->leftJoin('users as updater', 'updater.id', '=', 'xtb_barang.updated_id')
+            ->leftJoin('xtb_stok', 'xtb_stok.kode_barang', '=', 'xtb_barang.kode_barang')
+            ->leftJoin('xtb_satuan', 'xtb_satuan.id_satuan', '=', 'xtb_barang.satuan')
+            ->select(
+                'xtb_barang.*',
+                'creator.name as user_name',
+                'updater.name as updated_by',
+                'xtb_stok.stok as stok_barang',
+                'xtb_satuan.satuan as satuan_barang'
+            )
+            ->get();
 
-
-        return view('barang.index', ['barang' => $barang]);  //passing parameter asosiasi
+        return view('barang.index', ['barang' => $barang]);
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
     public function create()
     {
         $jenis = Jenis::all();
         $user = User::all();
-        return view('barang.create', ['jenis' => $jenis, 'user' => $user]);
-        // return view('barang/create');
+        $satuan = DB::table('xtb_satuan')->get();
+        return view('barang.create', ['jenis' => $jenis, 'user' => $user, 'satuan' => $satuan]);
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
     public function store(Request $request)
     {
-        $user = User::all();
         $user = auth()->user();
-    
-        $data = [
+
+        $barangData = [
             'kode_barang' => $request->kode_barang,
             'nama_barang' => $request->nama_barang,
             'satuan' => $request->satuan,
-            'stok' => $request->stok,
+            'stok' => 0,
             'harga_jual' => $request->harga_jual,
             'id_jenis' => $request->id_jenis,
-            'created_at' => now(), // Waktu dibuat saat ini // Waktu diperbarui saat ini
-            'created_id' => $user->name, // Nama pembuat // Nama yang memperbarui, bisa diisi sama pada saat pembuatan
-            'user_id' => $user->id // ID pengguna yang membuat
-        ];
-    
-        $data = Barang::create($data); // Menggunakan model Barang
-    
-        if ($data) {
-            return redirect()->route('barang.index')->with('success', 'Data berhasil ditambahkan');
-        } else {
-            return redirect()->route('barang.index')->with('error', 'Data gagal ditambahkan');
-        }
-    }
-    
-
-
-    /**
-     * Display the specified resource.
-     */
-    public function show()
-    {
-       
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(string $kode_barang)
-    {
-        // dd('edit');
-        $jenis = Jenis::all();
-        $user = User::all();
-        $barang = Barang::where('kode_barang', $kode_barang)->first();
-        return  view('barang/edit', [
-            'jenis' => $jenis,
-            'user' => $user,
-            'barang' => $barang
-        ]);
-    }
-
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, string $kode_barang)
-    {
-
-        $user = auth()->user();
-        $data = [
-            'kode_barang' => $request->kode_barang,
-            'nama_barang' => $request->nama_barang,
-            'satuan' => $request->satuan,
-            'stok' => $request->stok,
-            'harga_jual' => $request->harga_jual,
-            'id_jenis' => $request->id_jenis,// Waktu dibuat saat ini
-            'updated_at' => now(), // Waktu diperbarui saat ini/ Nama pembuat
-            'updated_id' => $user->name, // Nama yang memperbarui, bisa diisi sama pada saat pembuatan
+            'created_at' => now(),
+            'created_id' => $user->name,
             'user_id' => $user->id,
         ];
 
-        Barang::where('kode_barang', $kode_barang)->update($data);
+        $barang = Barang::create($barangData);
 
-        if ($data) {
+        $stokData = [
+            'kode_barang' => $request->kode_barang,
+            'stok' => $request->stok,
+            'created_at' => now(),
+            // 'updated_at' => now(), // Tidak mengisi kolom updated_at
+            // 'user_id' => $user->id, // Tidak mengisi kolom user_id
+        ];
+
+        DB::table('xtb_stok')->insert($stokData);
+
+        if ($barang) {
             return redirect()->route('barang.index')->with('success', 'Data berhasil ditambahkan');
         } else {
             return redirect()->route('barang.index')->with('error', 'Data gagal ditambahkan');
         }
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
+    public function edit(string $kode_barang)
+    {
+        $jenis = Jenis::all();
+        $user = User::all();
+        $satuan = DB::table('xtb_satuan')->get();
+        $barang = Barang::where('kode_barang', $kode_barang)->first();
+        return view('barang.edit', [
+            'jenis' => $jenis,
+            'user' => $user,
+            'barang' => $barang,
+            'satuan' => $satuan
+        ]);
+    }
+
+    public function update(Request $request, string $kode_barang)
+    {
+        $user = auth()->user();
+
+        if (!$user) {
+            return redirect()->route('login')->with('error', 'Anda harus login terlebih dahulu.');
+        }
+
+        $barangData = [
+            'kode_barang' => $request->kode_barang,
+            'nama_barang' => $request->nama_barang,
+            'satuan' => $request->satuan,
+            'harga_jual' => $request->harga_jual,
+            'id_jenis' => $request->id_jenis,
+            'updated_at' => now(),
+            'updated_id' => $user->name,
+            'user_id' => $user->id,
+        ];
+
+        $barang = Barang::where('kode_barang', $kode_barang)->update($barangData);
+
+        $stokData = [
+            'kode_barang' => $request->kode_barang,
+            'stok' => $request->stok,
+            // 'updated_at' => now(), // Tidak mengisi kolom updated_at
+        ];
+
+        $existingStok = DB::table('xtb_stok')->where('kode_barang', $request->kode_barang)->first();
+        if ($existingStok) {
+            DB::table('xtb_stok')->where('kode_barang', $request->kode_barang)->update($stokData);
+        } else {
+            DB::table('xtb_stok')->insert($stokData);
+        }
+
+        if ($barang) {
+            return redirect()->route('barang.index')->with('success', 'Data berhasil diperbarui');
+        } else {
+            return redirect()->route('barang.index')->with('error', 'Data gagal diperbarui');
+        }
+    }
+
     public function destroy(string $kode_barang)
     {
-        // dd('delete');
-        $barang = DB::table('xtb_barang')->where('kode_barang', $kode_barang)->delete();
-        return  redirect('barang')->with('status', 'Data barang berhasil dihapus..');
+        $barang = Barang::where('kode_barang', $kode_barang)->delete();
+
+        $stok = DB::table('xtb_stok')->where('kode_barang', $kode_barang)->delete();
+
+        if ($barang && $stok) {
+            return redirect('barang')->withSuccess('Data barang berhasil dihapus.');
+        } else {
+            return redirect('barang')->with('error', 'Data barang gagal dihapus.');
+        }
     }
 }
