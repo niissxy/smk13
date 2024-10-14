@@ -75,7 +75,19 @@ class GolonganBarangController extends Controller
      */
     public function edit(GolonganBarang $golonganBarang)
     {
-        //
+        // $user = User::all();
+        // $jenis = DB::table('xtb_jenis_barang')->where('id_jenis', $id_jenis)->first();
+        // return  view('jenis/edit', [
+        //     'user' => $user,
+        //     'jenis' => $jenis
+        // ]);
+
+        $user = User::all();
+        $golongan = DB::table('xrt_golongan_barang')->where('id_golongan', $id_golongan)->first();
+        return view('golongan/edit', [
+            'user' => $user,
+            'golongan' => $golongan
+        ]);
     }
 
     /**
@@ -83,7 +95,23 @@ class GolonganBarangController extends Controller
      */
     public function update(Request $request, GolonganBarang $golonganBarang)
     {
-        //
+        // $user = auth()->user();
+        // $data = [
+        //     'id_jenis' => $request->id_jenis,
+        //     'jenis_barang' => $request->jenis_barang,
+        //     'updated_at' => now(), // Waktu diperbarui saat ini
+        //     'updated_id' => $user->name, // Nama yang memperbarui, bisa diisi sama pada saat pembuatan
+        // ];
+
+        // Jenis::where('id_jenis', $id_jenis)->update($data);
+
+        // if ($data) {
+        //     return redirect()->route('jenis.index')->with('success', 'Data berhasil diubah');
+        // } else {
+        //     return redirect()->route('jenis.index')->with('error', 'Data gagal diubah');
+        // }
+
+        
     }
 
     /**
