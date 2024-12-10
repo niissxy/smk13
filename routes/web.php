@@ -13,6 +13,7 @@ use App\Http\Controllers\UpdatePasswordController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Auth;
 
+
 Route::get('login', [LoginController::class, 'showLoginForm'])->name('login');
 Route::post('login', [LoginController::class, 'login']);
 Route::get('logout', [LoginController::class, 'logout'])->name('logout');
@@ -69,12 +70,14 @@ Route::post('jenis', [JenisController::class, 'store'])->name('jenis.store')->mi
 Route::get('jenis/{id_jenis}/edit', [JenisController::class, 'edit'])->name('jenis.edit')->middleware('auth');
 Route::put('jenis/{id_jenis}', [JenisController::class, 'update'])->name('jenis.update')->middleware('auth');
 
-Route::get('user', [UserController::class, 'index'])->name('user.index')->middleware('auth');
-Route::delete('user/{id}', [UserController::class, 'destroy'])->name('user.destroy');
-Route::get('user/create', [UserController::class, 'create'])->name('user.create')->middleware('auth');
-Route::post('user', [UserController::class, 'store'])->name('user.store')->middleware('auth');
-Route::get('user/{id}/edit', [UserController::class, 'edit'])->name('user.edit')->middleware('auth');
-Route::put('user/{id}', [UserController::class, 'update'])->name('user.update')->middleware('auth');
+Route::middleware(['level_akses:2'])->group(function () {
+    Route::get('user', [UserController::class, 'index'])->name('user.index');
+    Route::delete('user/{id}', [UserController::class, 'destroy'])->name('user.destroy');
+    Route::get('user/create', [UserController::class, 'create'])->name('user.create');
+    Route::post('user', [UserController::class, 'store'])->name('user.store');
+    Route::get('user/{id}/edit', [UserController::class, 'edit'])->name('user.edit');
+    Route::put('user/{id}', [UserController::class, 'update'])->name('user.update');
+});
 
 Route::get('satuan', [SatuanController::class, 'index'])->name('satuan.index')->middleware('auth');
 Route::delete('satuan/{id}', [SatuanController::class, 'destroy'])->name('satuan.destroy');

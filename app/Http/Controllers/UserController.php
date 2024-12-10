@@ -64,11 +64,13 @@ class UserController extends Controller
         $request->validate([
             'name' => 'required',
             'email' => 'required|email',
+            'level_akses' => 'required',
         ]);
         $data = [
             'id' => $request->id,
             'name' => $request->name,
             'email' => $request->email,
+            'level_akses' => $request->level_akses
         ];
 
         User::where('id', $id)->update($data);
