@@ -102,11 +102,11 @@
                                                         <label for="top" class="col-sm-2 col-form-label">Term Of Payment</label>
                                                         <div class="col-sm-10">
                                                             <select class="form-control" id="top" name="top">
-                                                                <!-- <option value="{{ old('top') }}">{{ old('top') }}</option> -->
-                                                                <option value='1'>1 Hari</option>
-                                                                <option value='2'>7 Hari</option>  
-                                                                <option value='3'>14 Hari</option>
-                                                                <option value='4'>30 Hari</option>  
+                                                                <!-- <option value="{{ old('top',$suplier->top) }}" >{{ old('top') }}</option> -->
+                                                                <option value='1 Hari' {{ old('top', $suplier->top) == '1 Hari' ? 'selected' : '' }}>1 Hari</option>
+                                                                <option value='7 Hari' {{ old('top', $suplier->top) == '7 Hari' ? 'selected' : '' }}>7 Hari</option>  
+                                                                <option value='14 Hari' {{ old('top', $suplier->top) == '14 Hari' ? 'selected' : '' }}>14 Hari</option>
+                                                                <option value='30 Hari' {{ old('top', $suplier->top) == '30 Hari' ? 'selected' : '' }}>30 Hari</option>     
                                                             </select>    
                                                         </div>
                                                     </div>  

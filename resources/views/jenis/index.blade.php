@@ -74,11 +74,16 @@
                                                 <a href="{{ url('jenis/' .$item->id_jenis.'/edit')}}" class="btn btn-outline-success">
                                                 <span class="bi bi-pencil-square" style="font-size: 12px"></span></a>
                                                 &nbsp;&nbsp;
-                                                <form action="{{ url('jenis/' .$item->id_jenis)}}" method="post" class="d-inline" onsubmit="return confirm('Yakin Hapus Data')">
+                                                {{-- <form action="{{ url('jenis/' .$item->id_jenis)}}" method="post" class="d-inline" onsubmit="return confirm('Yakin Hapus Data')">
                                                 @method('delete')
                                                 @csrf
                                                 <button class="btn btn-outline-danger"><span class="bi bi-trash"></span></button>
-                                                </form>
+                                                </form> --}}
+                                                <form action="{{ route('jenis.destroy', $item->id_jenis) }}" method="POST" class="d-inline" onsubmit="return confirm('Yakin Hapus Data?')">
+                                                    @method('DELETE')
+                                                    @csrf
+                                                    <button class="btn btn-outline-danger"><span class="bi bi-trash"></span></button>
+                                                </form>                                                                                                                      
                                             </td>
                                         </tr>
                                         @endforeach
