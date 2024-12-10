@@ -55,9 +55,9 @@
                                 </div>
                             </div>
                             <div class="row mb-3">
-                                <label class="col-sm-2 col-form-label" for="id_satuan">Satuan</label>
+                                <label class="col-sm-2 col-form-label" for="satuan">Satuan</label>
                                 <div class="col-sm-10">
-                                    <select class="form-control" id="id_satuan" name="satuan" required>
+                                    <select class="form-control" id="satuan" name="satuan" required>
                                         <option value="">Pilih Satuan</option>
                                         @foreach ($satuan as $item)
                                             <option value="{{ $item->id_satuan }}">

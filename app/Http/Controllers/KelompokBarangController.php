@@ -2,12 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\KelompokBarang;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use GuzzleHttp\RetryMiddleware;
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
-use App\Models\KelompokBarang;
 use App\Models\User;
 
 class KelompokBarangController extends Controller
@@ -15,11 +15,10 @@ class KelompokBarangController extends Controller
     /**
      * Display a listing of the resource.
      */
-
     public function __construct()
-    {
-        $this->middleware('auth');
-    }
+{
+    $this->middleware('auth');
+}
 
     public function index()
     {
@@ -32,7 +31,7 @@ class KelompokBarangController extends Controller
      */
     public function create()
     {
-        // $kelompok = KelompokBarang::all();
+        $kelompok = KelompokBarang::all();
         $user = User::all();
         return view('kelompok.create', ['user' => $user]);
     }
@@ -45,18 +44,18 @@ class KelompokBarangController extends Controller
         $user = User::all();
         $user = auth()->user();
 
-        $data = [
+        $kelompok = [
             'id_kelompok' => $request->id_kelompok,
             'id_golongan' => $request->id_golongan,
             'nama_kelompok' => $request->nama_kelompok,
             'deskripsi' => $request->deskripsi,
-            'created_at' =>  now(),
+            'created_at' => now(),
             'created_id' => $user->name,
         ];
 
-        $data = KelompokBarang::create($data);
-        if ($data) {
-            return redirect()->route('kelompok.index')->with('success', 'Data berhasil ditambahkan');
+        $kelompok = KelompokBarang::create($kelompok);
+        if ($kelompok) {
+            return redirect()->route('kelompok.index')->with('success','Data berhasil ditambahkan');
         } else {
             return redirect()->route('kelompok.index')->with('error', 'Data gagal ditambahkan');
         }
@@ -94,8 +93,8 @@ class KelompokBarangController extends Controller
             'id_golongan' => $request->id_golongan,
             'nama_kelompok' => $request->nama_kelompok,
             'deskripsi' => $request->deskripsi,
-            'updated_at' => now(),
-            'updated_id' => $user->name,
+            'updated_at' => now(), // Waktu diperbarui saat ini/ Nama pembuat
+            'updated_id' => $user->name, // Nama yang memperbarui, bisa diisi sama pada saat pembuatan
         ];
 
         KelompokBarang::where('id_kelompok', $id_kelompok)->update($data);
@@ -112,7 +111,12 @@ class KelompokBarangController extends Controller
      */
     public function destroy(string $id_kelompok)
     {
-        $kelompok = DB::table('kelompok_barang')->where('id_kelompok', $id_kelompok)->delete();
-        return redirect('kelompok')->with('status', 'Data Kelompok Barang berhasil dihapus..');
+        $kelompok = KelompokBarang::where('id_kelompok', $id_kelompok)->delete();
+
+        if ($kelompok) {
+            return redirect('kelompok')->withSuccess('Data Kelompok Barang berhasil dihapus.');
+        } else {
+            return redirect('kelompok')->with('error', 'Data Kelompok Barang gagal dihapus.');
+        }
     }
 }

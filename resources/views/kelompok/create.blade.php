@@ -64,7 +64,7 @@
                                                         </div>
                                                     </div>
                                                     <div class="row mb-3">
-                                                        <label class="col-sm-2 col-form-label" for="name">Id
+                                                        <label class="col-sm-2 col-form-label" for="name">Id 
                                                             Golongan</label>
                                                         <div class="col-sm-10">
                                                             <input autofocus
@@ -91,7 +91,7 @@
                                                                 value="{{ old('deskripsi') }}">
                                                         </div>
                                                     </div>
-
+                                                
                                                     <div class="row mb-3">
                                                         <label class="col-sm-2 col-form-label" for="name">Username</label>
                                                         <div class="col-sm-10">

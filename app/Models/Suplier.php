@@ -16,7 +16,8 @@ class Suplier extends Model
         'nama_suplier',
         'alamat_suplier',
         'telepon_suplier',
-        'top'
+        'top',
+        'created_id'
     ];
 
     public $timestamps = false;

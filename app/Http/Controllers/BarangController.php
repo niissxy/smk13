@@ -137,7 +137,9 @@ class BarangController extends Controller
     {
         $barang = Barang::where('kode_barang', $kode_barang)->delete();
 
-        if ($barang) {
+        $stok = DB::table('xtb_stok')->where('kode_barang', $kode_barang)->delete();
+
+        if ($barang && $stok) {
             return redirect('barang')->withSuccess('Data barang berhasil dihapus.');
         } else {
             return redirect('barang')->with('error', 'Data barang gagal dihapus.');

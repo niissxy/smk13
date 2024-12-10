@@ -30,7 +30,7 @@
                                         title: 'Success!',
                                         text: "{{ session('success') }}",
                                         icon: 'success',
-                                        confirmButtonText: 'Ok'
+                                        confirmButtonText: 'OK'
                                     });
                                   </script>
                                   @elseif (session('error'))
@@ -39,7 +39,7 @@
                                         title: 'Error',
                                         text: "{{ session('error') }}",
                                         icon: 'success',
-                                        confirmButtonText: 'Ok'
+                                        confirmButtonText: 'OK'
                                     })
                                   </script>
                                  @endif
@@ -49,7 +49,7 @@
                                                               Back</span></a>
                                                   </div>
                                   </td>
-                                    <div class="card-title">Ubah Data Suplier</div>
+                                    <div class="card-title">Ubah Data Kelompok Barang</div>
                                 </div> <!--end::Header--> <!--begin::Form-->
 
 
