@@ -42,7 +42,7 @@
                     <tr  bgcolor="gray">
                         <th>No</th>
                         <th>Id Suplier</th>
-						<th>Nama Suplier</th>
+						            <th>Nama Suplier</th>
                         <th>Alamat Suplier</th>
                         <th>Telepon Suplier</th>	   		   		 
                     </tr>
@@ -53,7 +53,7 @@
                     <tr>
                     <td>{{$loop -> iteration}}</td>
                   	<td>{{$item -> id_suplier}}</td>
-				    <td>{{$item -> nama_suplier}}</td>
+				            <td>{{$item -> nama_suplier}}</td>
                     <td>{{$item -> alamat_suplier}}</td>  
                     <td>{{$item -> telepon_suplier}}</td>
 		            </tr>
