@@ -40,10 +40,14 @@
                                 <table width="100%" border="0" cellpading="0" cellspacing="0">
                                     <tr>
                                     <td>
-                                        <div align="">
-                                            <a href="{{url('jenis/create')}}" class="btn btn-warning btn-sm">
-                                                <span class="bi bi-plus-circle" style="font-size: 16px"> Tambah Data</span> </a>
-                                        </div>
+                                        @auth
+                                            @if (Auth::user()->level_akses >=2)
+                                                <div align="">
+                                                    <a href="{{url('jenis/create')}}" class="btn btn-warning btn-sm">
+                                                        <span class="bi bi-plus-circle" style="font-size: 16px"> Tambah Data</span> </a>
+                                                </div>
+                                            @endif
+                                        @endauth
                                     </td>
                                     <td><h5 class="text-end">Data Jenis Barang</span></h5></td>
                                     </tr>
@@ -74,11 +78,16 @@
                                                 <a href="{{ url('jenis/' .$item->id_jenis.'/edit')}}" class="btn btn-outline-success">
                                                 <span class="bi bi-pencil-square" style="font-size: 12px"></span></a>
                                                 &nbsp;&nbsp;
-                                                <form action="{{ url('jenis/' .$item->id_jenis)}}" method="post" class="d-inline" onsubmit="return confirm('Yakin Hapus Data')">
+                                                {{-- <form action="{{ url('jenis/' .$item->id_jenis)}}" method="post" class="d-inline" onsubmit="return confirm('Yakin Hapus Data')">
                                                 @method('delete')
                                                 @csrf
                                                 <button class="btn btn-outline-danger"><span class="bi bi-trash"></span></button>
-                                                </form>
+                                                </form> --}}
+                                                <form action="{{ route('jenis.destroy', $item->id_jenis) }}" method="POST" class="d-inline" onsubmit="return confirm('Yakin Hapus Data?')">
+                                                    @method('DELETE')
+                                                    @csrf
+                                                    <button class="btn btn-outline-danger"><span class="bi bi-trash"></span></button>
+                                                </form>                                                                                                                      
                                             </td>
                                         </tr>
                                         @endforeach

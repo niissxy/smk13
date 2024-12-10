@@ -74,10 +74,14 @@
                         <table width="100%" border="0" cellpading="0" cellspacing="0">
                             <tr>
                             <td>
+                                @auth
+                                    @if (Auth::user()->level_akses >=2)
                                     <div align="">
                                         <a href="{{url('suplier/create')}}" class="btn btn-warning btn-sm">
                                             <span class="bi bi-plus-circle" style="font-size: 16px"> Tambah Data</span> </a>
                                     </div>
+                                    @endif
+                                @endauth
                                 </td>
                                 <td><h5 class="text-end">Data Suplier</span></h5></td>
                             </tr>
