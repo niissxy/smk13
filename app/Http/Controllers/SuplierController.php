@@ -106,9 +106,9 @@ class SuplierController extends Controller
         Suplier::where('id_suplier', $id_suplier)->update($data);
 
         if ($data) {
-            return redirect()->route('suplier.index')->with('success', 'Data berhasil diubah');
+            return redirect()->route('suplier.index')->with('success', 'Data berhasil diperbarui');
         } else {
-            return redirect()->route('suplier.index')->with('error', 'Data gagal diubah');
+            return redirect()->route('suplier.index')->with('error', 'Data gagal diperbarui');
         }
     }
 
@@ -118,6 +118,10 @@ class SuplierController extends Controller
     public function destroy(string $id_suplier)
     {
         $suplier = DB::table('xtb_suplier')->where('id_suplier', $id_suplier)->delete();
-        return  redirect('suplier')->with('status', 'Data Suplier berhasil dihapus..');
+        if ($suplier) {
+            return redirect('suplier')->withSuccess('Data suplier berhasil dihapus.');
+        } else {
+            return redirect('suplier')->with('error', 'Data suplier gagal dihapus.');
+        }
     }
 }

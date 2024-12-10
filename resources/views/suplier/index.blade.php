@@ -17,6 +17,9 @@
                 <div class="card top-selling overflow-auto">
                     <div class="content mt-3">
                         <div class="animated fadeIn">
+                        <script src="https://unpkg.com/sweetalert/dist/sweetalert.min.js"></script>
+        <script src="https://code.jquery.com/jquery-3.6.0.min.js"
+            integrity="sha256-/xUj+3OJU5yExlq6GSYGSHk7tPXikynS7ogEvDej/m4=" crossorigin="anonymous"></script>
 
                         @if (session('success'))
                         <script>
@@ -37,6 +40,36 @@
                             });
                          </script>
                         @endif
+                        <script>
+            function confirmDelete(id_suplier) {
+                Swal.fire({
+                    title: 'Yakin Hapus Data?',
+                    text: "Data yang dihapus tidak dapat dikembalikan!",
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#3085d6',
+                    cancelButtonColor: '#d33',
+                    confirmButtonText: 'Ya, Hapus!'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        var form = document.createElement('form');
+                        form.action = "{{ route('suplier.destroy', ':id_suplier') }}".replace(':id_suplier', id_suplier);
+                        form.method = 'POST';
+                        form.innerHTML = `
+                            @csrf
+                            @method('DELETE')
+                            `;
+                        document.body.appendChild(form);
+                        form.submit();
+                        Swal.fire({
+                            title: 'Berhasil!',
+                            text: 'Data berhasil dihapus',
+                            icon: 'success',
+                        })
+                    }
+                })
+            }
+        </script>
                     <div class="card-header">
                         <table width="100%" border="0" cellpading="0" cellspacing="0">
                             <tr>
@@ -78,12 +111,11 @@
                                 <td align="end"> <a href="{{ url('suplier/' .$item->id_suplier.'/edit')}}" class="btn btn-outline-success">
                                 <span class="bi bi-pencil-square" style="font-size: 12px"></span></a>
                                 &nbsp;&nbsp;
-                                <form action="{{ url('suplier/' .$item->id_suplier)}}" method="post" class="d-inline" onsubmit="return confirm('Yakin Hapus Data')">
-                                    @method('delete')
                                     @csrf
-                                <button class="btn btn-outline-danger"><span class="bi bi-trash"></span></button>
+                                    <button class="btn btn-outline-danger bi bi-trash"
+                                    onclick="confirmDelete('{{ $item->id_suplier }}')"></button>
                                 </td>
-                                </form></td>
+                                </td>
                             </tr>
                             @endforeach
                         </tbody>
