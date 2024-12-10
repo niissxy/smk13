@@ -61,6 +61,7 @@ Route::get('kelompok/{id_kelompok}/edit', [KelompokBarangController::class, 'edi
 Route::put('kelompok/{id_kelompok}', [KelompokBarangController::class, 'update'])->name('kelompok.update')->middleware('auth');
 
 //jenis barang
+// Route::delete('jenis/{id_jenis}', [JenisController::class, 'destroy'])->name('jenis.destroy')->middleware('auth');
 Route::get('jenis', [JenisController::class, 'index'])->name('jenis.index')->middleware('auth');
 Route::delete('jenis/{id_jenis}', [JenisController::class, 'destroy'])->name('jenis.destroy')->middleware('auth');
 Route::get('jenis/create', [JenisController::class, 'create'])->name('jenis.create')->middleware('auth');
