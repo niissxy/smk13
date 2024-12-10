@@ -12,7 +12,8 @@ class Jenis extends Model
 
     protected $fillable = [
         'id_jenis',
-        'jenis_barang'
+        'jenis_barang',
+        'created_id',
     ];
 
     public $timestamp = false;
