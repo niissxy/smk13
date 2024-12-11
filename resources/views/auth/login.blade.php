@@ -6,16 +6,15 @@
         <div class="row justify-content-center">
             <div class="col-md-8">
                 <div class="card mx-auto" style="width: 30rem; border-radius: 15px">
-                    <div class="card-title mt-5 mb-3 mx-auto ">
+                    <div class="card-title mt-5 mb-3 mx-auto">
                         <h2>{{ __('Login') }}</h2>
                     </div>
                     <div class="card-body mx_auto">
 
-                        <!-- <form action="{{ url('login') }}" id="formLogin" method="POST"> -->
                         @csrf
                         <div class="row mb-3 mx-auto" style="max-width: 420px">
                             <div class="col-md-12">
-                                <label class="form-label " for="name">{{ __('Name') }}</label>
+                                <label class="form-label" for="name">{{ __('Name') }}</label>
                             </div>
                             <div class="col-md-12">
                                 <input autocomplete="name" autofocus class="form-control" id="name" name="name"
@@ -33,7 +32,7 @@
                                 <input autocomplete="password" autofocus class="form-control" id="password" name="password"
                                     type="password" value="{{ old('password') }}">
 
-                                <div class="invalid-feedback" id="assworpd"></div>
+                                <div class="invalid-feedback" id="password"></div>
                             </div>
                         </div>
 
@@ -50,14 +49,19 @@
                             </div>
                         </div>
 
+                        <div class="row mb-3 mx-auto" style="max-width: 420px">
+                            <div class="col-md-12 ">
+                                <a href="{{ route('password.request') }}">{{ __('Reset Password') }}</a>
+                            </div>
+                        </div>
+
                         <div class="row mb-3 mx-auto" style="max-width: 400px">
-                            <button class="btn btn-warning mb-1 btn-login" >{{ __('Login') }}</button>
+                            <button class="btn btn-warning mb-1 btn-login">{{ __('Login') }}</button>
                             @if (Route::has('register'))
                                 <a class="btn btn-secondary mb-1 mt-1"
-                                    href="{{ route('register') }}">{{ __('Register') }}</a>
+                                    href="{{ url('register') }}">{{ __('Register') }}</a>
                             @endif
                         </div>
-                        <!-- </form> -->
                     </div>
                 </div>
             </div>
@@ -81,7 +85,7 @@
                 Swal.fire({
                     type: 'warning',
                     title: 'Oops...',
-                    text: 'name Wajib Diisi !'
+                    text: 'Name Wajib Diisi!'
                 });
 
             } else if (password.length == "") {
@@ -89,7 +93,7 @@
                 Swal.fire({
                     type: 'warning',
                     title: 'Oops...',
-                    text: 'Password Wajib Diisi !'
+                    text: 'Password Wajib Diisi!'
                 });
 
             } else {
@@ -113,7 +117,7 @@
                             Swal.fire({
                                     type: 'success',
                                     title: 'Login Berhasil!',
-                                    text: 'Anda akan di arahkan dalam 3 Detik',
+                                    text: 'Anda akan diarahkan dalam 3 Detik',
                                     icon: 'success',
                                     timer: 3000,
                                     showCancelButton: false,
@@ -147,3 +151,4 @@
 
     });
 </script>
+
