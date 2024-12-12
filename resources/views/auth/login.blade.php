@@ -6,9 +6,10 @@
         <div class="row justify-content-center">
             <div class="col-md-8">
                 <div class="card mx-auto" style="width: 30rem; border-radius: 15px">
-                    <div class="card-title mt-5 mb-3 mx-auto">
-                        <h2>{{ __('Login') }}</h2>
+                    <div class="card-title mt-5 mx-auto">
+                        <img src="{{ asset('lte/src/assets/img/AdminLTELogo.png') }}" alt="" class="mb-2" style="max-width: 150px">
                     </div>
+                    <h3 class="text-center mt-3" style="margin-bottom: -8px">{{ __('Login') }}</h3>
                     <div class="card-body mx_auto">
 
                         @csrf
@@ -36,7 +37,7 @@
                             </div>
                         </div>
 
-                        <div class="row mb-3 mx-auto" style="max-width: 420px">
+                        {{-- <div class="row mb-3 mx-auto" style="max-width: 420px">
                             <div class="col-md-12">
                                 <div class="form-check">
                                     <input {{ old('remember') ? 'checked' : '' }} class="form-check-input" id="remember"
@@ -47,7 +48,7 @@
                                     </label>
                                 </div>
                             </div>
-                        </div>
+                        </div> --}}
 
                         <div class="row mb-3 mx-auto" style="max-width: 420px">
                             <div class="col-md-12 ">

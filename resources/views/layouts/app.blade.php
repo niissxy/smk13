@@ -21,9 +21,9 @@
         <style>
             .main {
                 display: flex;
-                justify-content: center;
                 align-items: center;
-                min-height: 100vh;
+                justify-content: center;
+                height: 100vh;
                 background: linear-gradient(-45deg, #ffc107, #000000);
             }
         </style>
@@ -32,7 +32,7 @@
     <body>
         <div id="app">
 
-            <main class="main">
+            <main class="main ">
                 @yield('content')
             </main>
         </div>
