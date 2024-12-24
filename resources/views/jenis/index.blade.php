@@ -74,11 +74,14 @@
                                                 <a href="{{ url('jenis/' .$item->id_jenis.'/edit')}}" class="btn btn-outline-success">
                                                 <span class="bi bi-pencil-square" style="font-size: 12px"></span></a>
                                                 &nbsp;&nbsp;
-                                                <form action="{{ url('jenis/' .$item->id_jenis)}}" method="post" class="d-inline" onsubmit="return confirm('Yakin Hapus Data')">
+                                                {{-- <form action="{{ url('jenis/' .$item->id_jenis)}}" method="post" class="d-inline" onsubmit="return confirm('Yakin Hapus Data')">
                                                 @method('delete')
                                                 @csrf
                                                 <button class="btn btn-outline-danger"><span class="bi bi-trash"></span></button>
-                                                </form>
+                                                </form> --}}
+                                                <button class="btn btn-outline-danger bi bi-trash"
+                                                    onclick="confirmDelete('{{ $item->id_jenis}}')">
+                                                </button>                                                                               
                                             </td>
                                         </tr>
                                         @endforeach
@@ -93,3 +96,37 @@
     </section>
 </main>
 @endsection
+
+<script>
+    function confirmDelete(id_jenis) {
+        Swal.fire({
+            title: 'Yakin Hapus Data?',
+            text: "Data yang dihapus tidak dapat dikembalikan!",
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#3085d6',
+            cancelButtonColor: '#d33',
+            confirmButtonText: 'Ya, Hapus!'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                var form = document.createElement('form');
+                form.action = "{{ route('jenis.destroy', ':id_jenis') }}".replace(':id_jenis', id_jenis);
+                form.method = 'POST';
+                form.innerHTML = `
+                    @csrf
+                    @method('DELETE')
+                    `;
+                document.body.appendChild(form);
+                form.submit();
+            }
+        })
+    }
+
+    @if (session('success'))
+        Swal.fire({
+            title: 'Berhasil!',
+            text: '{{ session('success') }}',
+            icon: 'success',
+        })
+    @endif
+</script>

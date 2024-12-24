@@ -27,7 +27,7 @@
                             </p>
                         </a>
                         <ul class="nav nav-treeview">
-                            @foreach ($menu->whereBetween('id', [2, 6]) as $item)
+                            @foreach ($menu->whereBetween('id', [2, 4]) as $item)
                                 <li class="nav-item">
                                     <a class="nav-link" href="{{ $item->url }}">
                                         <i class="nav-icon {{ $item->icon }}"></i>
@@ -35,6 +35,16 @@
                                     </a>
                                 </li>
                             @endforeach
+                            @auth
+                                @if (Auth::user()->level_akses >= 2)
+                                    <li class="nav-item">
+                                        <a class="nav-link" href="{{ url('/user') }}">
+                                            <i class="nav-icon bi bi-person-circle"></i>
+                                            <p>Manajemen Akun</p>
+                                        </a>
+                                    </li>
+                                @endif
+                            @endauth
                         </ul>
                     </li>
                 @endforeach

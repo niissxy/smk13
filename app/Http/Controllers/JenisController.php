@@ -130,11 +130,17 @@ class JenisController extends Controller
     /**
      * Remove the specified resource from storage.
      */
+    // public function destroy(string $id_jenis)
+    // {
+    //     $jenis = DB::table('xtb_jenis_barang')->where('id_jenis', $id_jenis)->delete();
+    //     return  redirect('jenis')->with('status', 'Data jenis barang berhasil dihapus..');
+    //     // Jenis::where('id_jenis', $id_jenis)->delete();
+    //     // return redirect('jenis.index')->with('succes', 'berhasil dihapus');
+    // }
     public function destroy(string $id_jenis)
     {
+        // dd($id_jenis); 
         $jenis = DB::table('xtb_jenis_barang')->where('id_jenis', $id_jenis)->delete();
-        return  redirect('jenis')->with('status', 'Data jenis barang berhasil dihapus..');
-        // Jenis::where('id_jenis', $id_jenis)->delete();
-        // return redirect('jenis.index')->with('succes', 'berhasil dihapus');
+        return redirect()->route('jenis.index')->with('status', 'Data jenis barang berhasil dihapus.');
     }
 }

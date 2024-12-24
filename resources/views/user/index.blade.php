@@ -36,6 +36,7 @@
                                                 <th>Name</th>
                                                 <th>Email</th>
                                                 <th>Password</th>
+                                                <th>Level Akses</th>
                                                 <th class="text-end">Fungsi
                                                     &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
                                                 </th>
@@ -49,6 +50,7 @@
                                                     <td>{{ $item->name }}</td>
                                                     <td>{{ $item->email }}</td>
                                                     <td>{{ $item->password }}</td>
+                                                    <td>{{ $item->level_akses }}</td>
                                                     <td align="end">
                                                         <a class="btn btn-outline-success"
                                                             href="{{ url('user/' . $item->id . '/edit') }}">
@@ -56,7 +58,8 @@
                                                                 style="font-size:12px"></span></a>
                                                         &nbsp;&nbsp;
                                                         <button class="btn btn-outline-danger bi bi-trash"
-                                                            onclick="confirmDelete('{{ $item->id }}')"></button>
+                                                            onclick="confirmDelete('{{ $item->id }}')">
+                                                        </button>
                                                     </td>
                                                 </tr>
                                             @endforeach
