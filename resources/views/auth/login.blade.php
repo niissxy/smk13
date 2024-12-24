@@ -36,20 +36,7 @@
                                 <div class="invalid-feedback" id="password"></div>
                             </div>
                         </div>
-
-                        {{-- <div class="row mb-3 mx-auto" style="max-width: 420px">
-                            <div class="col-md-12">
-                                <div class="form-check">
-                                    <input {{ old('remember') ? 'checked' : '' }} class="form-check-input" id="remember"
-                                        name="remember" type="checkbox">
-
-                                    <label class="form-check-label" for="remember">
-                                        {{ __('Remember Me') }}
-                                    </label>
-                                </div>
-                            </div>
-                        </div> --}}
-
+                        
                         <div class="row mb-3 mx-auto" style="max-width: 420px">
                             <div class="col-md-12 ">
                                 <a href="{{ route('password.request') }}">{{ __('Reset Password') }}</a>
