@@ -6,7 +6,7 @@
     <div class="pagetitle"> 
         <nav>
             <ol class="breadcrumb">
-            <li class="breadcrumb-item"><a href="./barang">Master Data</a></li>
+            <li class="breadcrumb-item"><a href="./jenis">Master Data</a></li>
             <li class="breadcrumb-item active">Data Jenis Barang </li>
             </ol>
         </nav>
