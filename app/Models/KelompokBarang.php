@@ -13,7 +13,8 @@ class KelompokBarang extends Model
         'id_kelompok',
         'id_golongan',
         'nama_kelompok',
-        'deskripsi'
+        'deskripsi',
+        'created_id'
     ];
 
     public $timestamp = false;
