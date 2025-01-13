@@ -92,7 +92,7 @@ Route::get('password/edit', [UpdatePasswordController::class, 'edit'])->name('pa
 Route::put('password/edit', [UpdatePasswordController::class, 'update'])->middleware('auth');
 
 //golongan barang
-Route::get('/golongan', [GolonganBarangController::class, 'index'])->name('golongan.index')->middleware('auth');
+Route::get('golongan', [GolonganBarangController::class, 'index'])->name('golongan.index')->middleware('auth');
 Route::delete('golongan/{id_golongan}', [GolonganBarangController::class, 'destroy'])->name('golongan.destroy')->middleware('auth');
 Route::get('golongan/create', [GolonganBarangController::class, 'create'])->name('golongan.create')->middleware('auth');
 Route::post('golongan', [GolonganBarangController::class, 'store'])->name('golongan.store')->middleware('auth');

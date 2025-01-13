@@ -10,6 +10,8 @@ class GolonganBarang extends Model
 
     use HasFactory;
 
+    protected $primaryKey = 'id_golongan';
+
     protected $fillable = [
         'id_golongan',
         'nama_golongan',
