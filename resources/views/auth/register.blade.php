@@ -1,15 +1,15 @@
 @extends('layouts.app')
 
-@section('title', 'Register')
+@section('title', 'Login')
 @section('content')
-<div class="container">
-    <div class="row justify-content-center">
-        <div class="col-md-8">
-            <div class="card mx-auto" style="width: 30rem; border-radius: 15px">
-                    <div class="card-title mt-5 mb-3 mx-auto">
-                        <h2>{{ __('Register') }}</h2>
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="card mx-auto" style="width: 30rem; border-radius: 15px">
+                    <div class="card-title mt-5 mx-auto">
+                        <img src="{{ asset('lte/src/assets/img/AdminLTELogo.png') }}" alt="" class="mb-2" style="max-width: 150px">
                     </div>
-
+                    <h3 class="text-center mt-3" style="margin-bottom: -8px">{{ __('Register') }}</h3>
                     <div class="card-body mx_auto">
                         <form action="{{ route('register') }}" method="POST">
                             @csrf
