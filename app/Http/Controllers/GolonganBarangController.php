@@ -67,7 +67,7 @@ class GolonganBarangController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(GolonganBarang $id_golongan)
+    public function show(string $id_golongan)
     {
         //
     }
@@ -75,7 +75,7 @@ class GolonganBarangController extends Controller
     /**
      * Show the form for editing the specified resource.
      */
-    public function edit(GolonganBarang $id_golongan)
+    public function edit(string $id_golongan)
     {
         // $user = User::all();
         // $jenis = DB::table('xtb_jenis_barang')->where('id_jenis', $id_jenis)->first();
@@ -95,12 +95,12 @@ class GolonganBarangController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, GolonganBarang $id_golongan) {}
+    public function update(Request $request, string $id_golongan) {}
 
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(GolonganBarang $id_golongan)
+    public function destroy(string $id_golongan)
     {
         $golongan = DB::table('xtb_golongan')->where('id_golongan', $id_golongan)->delete();
         return redirect()->route('golongan.index')->with('status', 'Data golongan barang berhasil dihapus.');
