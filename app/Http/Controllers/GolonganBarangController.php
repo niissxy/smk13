@@ -85,7 +85,7 @@ class GolonganBarangController extends Controller
         // ]);
 
         $user = User::all();
-        $golongan = DB::table('xtb_golongan_barang')->where('id_golongan', $id_golongan)->first();
+        $golongan = DB::table('xtb_golongan')->where('id_golongan', $id_golongan)->first();
         return view('golongan/edit', [
             'user' => $user,
             'golongan' => $golongan
