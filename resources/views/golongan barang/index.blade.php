@@ -57,7 +57,6 @@
                                             <th>No.</th>
                                             <th>Id Golongan</th>
                                             <th>Golongan Barang</th>
-                                            <th>Deskripsi</th>
                                             <th class="text-end">
                                                 Fungsi
                                                 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
@@ -71,7 +70,6 @@
                                             <td>{{$loop -> iteration}}</td>
                                             <td>{{$item -> id_golongan}}</td>
                                             <td>{{$item -> nama_golongan}}</td>
-                                            <td>{{$item -> deskripsi}}</td>
                                             <td align="end"> 
                                                 <a href="{{ url('golongan/' .$item->id_golongan.'/edit')}}" class="btn btn-outline-success">
                                                 <span class="bi bi-pencil-square" style="font-size: 12px"></span></a>

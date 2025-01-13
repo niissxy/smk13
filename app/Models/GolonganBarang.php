@@ -13,10 +13,11 @@ class GolonganBarang extends Model
     protected $fillable = [
         'id_golongan',
         'nama_golongan',
-        'deskripsi'
+        'created_id',
+        'updated_id'
     ];
 
     public $timestamp = false;
 
-    protected $table = 'xtb_golongan_barang';
+    protected $table = 'xtb_golongan';
 }

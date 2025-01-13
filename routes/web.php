@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\JenisController;
+use App\Http\Controllers\GolonganBarangController;
 use App\Http\Controllers\SuplierController;
 use App\Http\Controllers\BarangController;
 use App\Http\Controllers\KelompokBarangController;
@@ -89,3 +90,11 @@ Route::put('satuan/{id}', [SatuanController::class, 'update'])->name('satuan.upd
 
 Route::get('password/edit', [UpdatePasswordController::class, 'edit'])->name('password.edit')->middleware('auth');
 Route::put('password/edit', [UpdatePasswordController::class, 'update'])->middleware('auth');
+
+//golongan barang
+Route::get('golongan', [GolonganBarangController::class, 'index'])->name('golongan.index')->middleware('auth');
+Route::delete('golongan/{id_golongan}', [GolonganBarangController::class, 'destroy'])->name('golongan.destroy')->middleware('auth');
+Route::get('golongan/create', [GolonganBarangController::class, 'create'])->name('golongan.create')->middleware('auth');
+Route::post('golongan', [GolonganBarangController::class, 'store'])->name('golongan.store')->middleware('auth');
+Route::get('golongan/{id_golongan}/edit', [GolonganBarangController::class, 'edit'])->name('golongan.edit')->middleware('auth');
+Route::put('golongan/{id_golongan}', [GolonganBarangController::class, 'update'])->name('golongan.update')->middleware('auth');
