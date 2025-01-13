@@ -46,21 +46,21 @@
                                 </div>
                             </div>
                             <div class="row mb-3">
-                                <label class="col-sm-2 col-form-label" for="deskripsi">Deskripsi</label>
-                                <div class="col-sm-10">
-                                    <input autofocus
-                                        class="form-control @error('deskripsi') is-invalid @enderror"
-                                        name="deskripsi" required type="text"
-                                        value="{{ old('deskripsi') }}">
-                                </div>
-                            </div>
-                            <div class="row mb-3">
                                 <label class="col-sm-2 col-form-label" for="satuan">Satuan</label>
                                 <div class="col-sm-10">
                                     <input autofocus
                                         class="form-control @error('satuan') is-invalid @enderror"
                                         name="satuan" required type="text"
                                         value="{{ old('satuan') }}">
+                                </div>
+                            </div>
+                            <div class="row mb-3">
+                                <label class="col-sm-2 col-form-label" for="deskripsi">Deskripsi</label>
+                                <div class="col-sm-10">
+                                    <input autofocus
+                                        class="form-control @error('deskripsi') is-invalid @enderror"
+                                        name="deskripsi" required type="text"
+                                        value="{{ old('deskripsi') }}">
                                 </div>
                             </div>
                         </div> 
