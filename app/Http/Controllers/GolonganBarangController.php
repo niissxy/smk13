@@ -32,7 +32,7 @@ class GolonganBarangController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'id_golongan' => 'required|unique:xtb_golongan_barang',
+            'id_golongan' => 'required|unique:xtb_golongan',
             'nama_golongan' => 'required',
         ], [
             'id_golongan.required' => 'ID Golongan harus diisi',

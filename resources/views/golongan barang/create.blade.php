@@ -67,16 +67,6 @@
                                 </div> 
 
                                 <div class="row mb-3">
-                                    <label class="col-sm-2 col-form-label" for="name">Deskripsi</label>
-                                        <div class="col-sm-10">
-                                            <input autofocus
-                                                class="form-control @error('deskripsi') is-invalid @enderror"
-                                                name="deskripsi" required type="text"
-                                                value="{{ old('deskripsi') }}">
-                                        </div>
-                                </div> 
-
-                                <div class="row mb-3">
                                     <label class="col-sm-2 col-form-label" for="name">User Id</label>
                                         <div class="col-sm-10">
                                             {{ Auth::user()->name }}
