@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\GolonganBarang;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use App\Models\User;
 
 class GolonganBarangController extends Controller
 {
