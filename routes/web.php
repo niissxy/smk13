@@ -10,6 +10,7 @@ use App\Http\Controllers\BarangController;
 use App\Http\Controllers\CustomersController;
 use App\Http\Controllers\GudangController;
 use App\Http\Controllers\KelompokBarangController;
+use App\Http\Controllers\PenjualanController;
 use App\Http\Controllers\SatuanBarangController;
 use App\Http\Controllers\SatuanController;
 use App\Http\Controllers\UpdatePasswordController;
@@ -111,3 +112,12 @@ Route::put('customer/{customer_id}', [CustomersController::class, 'update'])->na
 
 //gudang
 Route::get('gudang', [GudangController::class, 'index'])->name('gudang.index');
+
+
+//penjualan
+Route::get('penjualan', [PenjualanController::class, 'index'])->name('penjualan.index')->middleware('auth');
+// Route::delete('penjualan/{id_penjualan}', [PenjualanController::class, 'destroy'])->name('penjualan.destroy')->middleware('auth');
+Route::get('penjualan/create', [PenjualanController::class, 'create'])->name('penjualan.create')->middleware('auth');
+// Route::post('penjualan', [PenjualanController::class, 'store'])->name('penjualan.store')->middleware('auth');
+// Route::get('penjualan/{id_penjualan}/edit', [PenjualanController::class, 'edit'])->name('penjualan.edit')->middleware('auth');
+// Route::put('penjualan/{id_penjualan}', [PenjualanController::class, 'update'])->name('penjualan.update')->middleware('auth');
