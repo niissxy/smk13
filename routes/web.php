@@ -115,7 +115,7 @@ Route::put('customer/{customer_id}', [CustomersController::class, 'update'])->na
 
 //Purchase Order
 Route::get('po', [PoController::class, 'index'])->name('po.index')->middleware('auth');
-Route::delete('po/{id_po}', [PoController::class, 'destroy'])->name('po.destroy')->middleware('auth');
+Route::delete('po/{kode_po}', [PoController::class, 'destroy'])->name('po.destroy')->middleware('auth');
 Route::get('po/create', [PoController::class, 'create'])->name('po.create')->middleware('auth');
 Route::post('po', [PoController::class, 'store'])->name('po.store')->middleware('auth');
 
