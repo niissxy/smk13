@@ -36,13 +36,13 @@ class GudangController extends Controller
             $dataGudang = DB::table('xtb_gudang1')
             ->leftJoin('users as creator', 'creator.id', '=', 'xtb_gudang1.user_id')
             ->leftJoin('users as updater', 'updater.id', '=', 'xtb_gudang1.updated_id')
-            ->leftJoin('xtb_stok', 'xtb_stok.kode_barang', '=', 'xtb_gudang1.kode_barang')
+            ->leftJoin('xtb_stok1', 'xtb_stok1.kode_barang', '=', 'xtb_gudang1.kode_barang')
             ->leftJoin('xtb_satuan', 'xtb_satuan.id_satuan', '=', 'xtb_gudang1.satuan')
             ->select(
                 'xtb_gudang1.*',
                 'creator.name as user_name',
                 'updater.name as updated_by',
-                DB::raw('IFNULL(xtb_stok.stok, 0) as stok_barang'),
+                DB::raw('IFNULL(xtb_stok1.stok, 0) as stok_barang'),
                 'xtb_satuan.satuan as satuan_barang'
             )
             ->get();
