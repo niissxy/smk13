@@ -106,4 +106,5 @@ class GudangController extends Controller
     public function destroy(string $kode_barang)
     {
     }
+
 }

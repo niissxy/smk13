@@ -121,3 +121,9 @@ Route::get('penjualan/create', [PenjualanController::class, 'create'])->name('pe
 // Route::post('penjualan', [PenjualanController::class, 'store'])->name('penjualan.store')->middleware('auth');
 // Route::get('penjualan/{id_penjualan}/edit', [PenjualanController::class, 'edit'])->name('penjualan.edit')->middleware('auth');
 // Route::put('penjualan/{id_penjualan}', [PenjualanController::class, 'update'])->name('penjualan.update')->middleware('auth');
+
+// Add this route BEFORE any resource routes
+Route::get('get-barang/{gudang}', [PenjualanController::class, 'getBarangByGudang'])->name('get.barang');
+
+// If you have a resource route for penjualan, put it after the above route
+Route::resource('penjualan', PenjualanController::class);
