@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use GuzzleHttp\RetryMiddleware;
 use App\Http\Controllers\Controller;
+use App\Models\GolonganBarang;
 use App\Models\User;
 
 class KelompokBarangController extends Controller
@@ -22,8 +23,15 @@ class KelompokBarangController extends Controller
 
     public function index()
     {
-        $kelompok = KelompokBarang::all();
-        return view('kelompok.index', ['kelompok' => $kelompok]);
+        $kelompok = DB::table('kelompok_barang')
+        ->leftJoin('xtb_golongan', 'xtb_golongan.id_golongan', '=', 'kelompok_barang.id_golongan')
+        ->select(
+            'kelompok_barang.*',
+            'xtb_golongan.id_golongan as nama_golongan'
+        )
+        ->get();
+
+    return view('kelompok.index', ['kelompok' => $kelompok]);
     }
 
     /**
@@ -31,9 +39,9 @@ class KelompokBarangController extends Controller
      */
     public function create()
     {
-        $kelompok = KelompokBarang::all();
+        $golongan = DB::table('xtb_golongan')->get();
         $user = User::all();
-        return view('kelompok.create', ['user' => $user]);
+        return view('kelompok.create', ['golongan' => $golongan, 'user' => $user]);
     }
 
     /**
@@ -74,9 +82,11 @@ class KelompokBarangController extends Controller
      */
     public function edit(string $id_kelompok)
     {
+        $golongan = GolonganBarang::all();
         $user = User::all();
         $kelompok = KelompokBarang::where('id_kelompok', $id_kelompok)->first();
-        return view('kelompok/edit', [
+        return view('kelompok.edit', [
+            'golongan' => $golongan,
             'user' => $user,
             'kelompok' => $kelompok
         ]);

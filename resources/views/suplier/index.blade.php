@@ -94,6 +94,7 @@
                                 <th>Alamat Suplier</th>
                                 <th>Telepon Suplier</th>
                                 <th>Term Of Payment</th>
+                                <th>Diskon Suplier</th>
                                 <th class="text-end">Fungsi
                                     &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
                                 </th>
@@ -108,6 +109,7 @@
                                 <td>{{$item -> alamat_suplier}}</td>
                                 <td>{{$item -> telepon_suplier}}</td>
                                 <td>{{$item -> top}}</td>
+                                <td>{{$item -> diskon_suplier}}</td>
                                 <td align="end"> <a href="{{ url('suplier/' .$item->id_suplier.'/edit')}}" class="btn btn-outline-success">
                                 <span class="bi bi-pencil-square" style="font-size: 12px"></span></a>
                                 &nbsp;&nbsp;
