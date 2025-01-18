@@ -35,13 +35,11 @@
                                             </td>
                                             <td>
                                                 <div align="right">
-
-
                                                     <a class="btn btn-warning btn-sm" href="{{ url('barang/create') }}">
                                                         <span class="bi bi-plus-circle" style="font-size:16px">
                                                             New</span></a>
                                                 </div>
-
+                                            </td>
                                         </tr>
                                     </table>
 

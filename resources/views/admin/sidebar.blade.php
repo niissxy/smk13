@@ -27,7 +27,7 @@
                             </p>
                         </a>
                         <ul class="nav nav-treeview">
-                            @foreach ($menu->whereBetween('id', [2, 7]) as $item)
+                            @foreach ($menu->whereBetween('id', [2, 8]) as $item)
                                 <li class="nav-item">
                                     <a class="nav-link" href="{{ $item->url }}">
                                         <i class="nav-icon {{ $item->icon }}"></i>
