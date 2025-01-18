@@ -64,15 +64,18 @@
                                                         </div>
                                                     </div>
                                                     <div class="row mb-3">
-                                                        <label class="col-sm-2 col-form-label" for="name">Id 
-                                                            Golongan</label>
-                                                        <div class="col-sm-10">
-                                                            <input autofocus
-                                                                class="form-control @error('id_golongan') is-invalid @enderror"
-                                                                name="id_golongan" required type="text"
-                                                                value="{{ old('id_golongan') }}">
-                                                        </div>
-                                                    </div>
+                                                        <label class="col-sm-2 col-form-label" for="id_jenis">Id Golongan</label>
+                                                    <div class="col-sm-10">
+                                                         <select class="form-control" id="id_golongan" name="id_golongan" required>
+                                                            <option value=""></option>
+                                                                @foreach ($golongan as $item)
+                                                            <option value="{{ $item->id_golongan}}">
+                                                         {{ $item->nama_golongan }}
+                                            </option>
+                                        @endforeach
+                                    </select>
+                                </div>
+                            </div>
                                                     <div class="row mb-3">
                                                         <label class="col-sm-2 col-form-label" for="name">Nama Kelompok</label>
                                                         <div class="col-sm-10">

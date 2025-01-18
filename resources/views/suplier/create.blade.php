@@ -102,6 +102,15 @@
                                                                 <option value='4'>30 Hari</option>  
                                                             </select>    
                                                         </div>
+                                                    </div>
+                                                    <div class="row mb-3">
+                                                        <label class="col-sm-2 col-form-label" for="name">Diskon Suplier</label>
+                                                        <div class="col-sm-10">
+                                                            <input autofocus
+                                                                class="form-control @error('diskon_suplier') is-invalid @enderror"
+                                                                name="diskon_suplier" required type="text"
+                                                                value="{{ old('diskon_suplier') }}">
+                                                        </div>
                                                     </div>   
 
                                                     <div class="row mb-3">
