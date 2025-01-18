@@ -95,7 +95,24 @@ class GolonganBarangController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, string $id_golongan) {}
+    public function update(Request $request, string $id_golongan) 
+    {
+        $user = auth()->user();
+        $data = [
+            'id_golongan' => $request->id_golongan,
+            'nama_golongan' => $request->nama_golongan,
+            'updated_at' => now(), // Waktu diperbarui saat ini
+            'updated_id' => $user->name, // Nama yang memperbarui, bisa diisi sama pada saat pembuatan
+        ];
+
+        GolonganBarang::where('id_golongan', $id_golongan)->update($data);
+
+        if ($data) {
+            return redirect()->route('golongan.index')->with('success', 'Data berhasil diubah');
+        } else {
+            return redirect()->route('golongan.index')->with('error', 'Data gagal diubah');
+        }
+    }
 
     /**
      * Remove the specified resource from storage.
