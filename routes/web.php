@@ -7,6 +7,7 @@ use App\Http\Controllers\JenisController;
 use App\Http\Controllers\GolonganBarangController;
 use App\Http\Controllers\SuplierController;
 use App\Http\Controllers\BarangController;
+use App\Http\Controllers\CustomersController;
 use App\Http\Controllers\GudangController;
 use App\Http\Controllers\KelompokBarangController;
 use App\Http\Controllers\SatuanBarangController;
@@ -96,10 +97,17 @@ Route::put('password/edit', [UpdatePasswordController::class, 'update'])->middle
 Route::get('golongan', [GolonganBarangController::class, 'index'])->name('golongan.index')->middleware('auth');
 Route::delete('golongan/{id_golongan}', [GolonganBarangController::class, 'destroy'])->name('golongan.destroy')->middleware('auth');
 Route::get('golongan/create', [GolonganBarangController::class, 'create'])->name('golongan.create')->middleware('auth');
-Route::post('golongan', [GolonganBarangController::class, 'store'])->name('golongan.store')->middleware('auth');
+Route::post('golongdataGudang an', [GolonganBarangController::class, 'store'])->name('golongan.store')->middleware('auth');
 Route::get('golongan/{id_golongan}/edit', [GolonganBarangController::class, 'edit'])->name('golongan.edit')->middleware('auth');
 Route::put('golongan/{id_golongan}', [GolonganBarangController::class, 'update'])->name('golongan.update')->middleware('auth');
 
+//customers
+Route::get('customer', [CustomersController::class, 'index'])->name('customer.index')->middleware('auth');
+Route::delete('customer/{customer_id}', [CustomersController::class, 'destroy'])->name('customer.destroy')->middleware('auth');
+Route::get('customer/create', [CustomersController::class, 'create'])->name('customer.create')->middleware('auth');
+Route::post('customer', [CustomersController::class, 'store'])->name('customer.store')->middleware('auth');
+Route::get('customer/{customer_id}/edit', [CustomersController::class, 'edit'])->name('customer.edit')->middleware('auth');
+Route::put('customer/{customer_id}', [CustomersController::class, 'update'])->name('customer.update')->middleware('auth');
 
 //gudang
 Route::get('gudang', [GudangController::class, 'index'])->name('gudang.index');
