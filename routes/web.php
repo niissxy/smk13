@@ -16,6 +16,7 @@ use App\Http\Controllers\SatuanController;
 use App\Http\Controllers\PenerimaanBarangController;
 use App\Http\Controllers\UpdatePasswordController;
 use App\Http\Controllers\UserController;
+use App\Models\PenerimaanBarang;
 use Illuminate\Support\Facades\Auth;
 
 
@@ -114,10 +115,10 @@ Route::put('customer/{customer_id}', [CustomersController::class, 'update'])->na
 //gudang
 Route::get('gudang', [GudangController::class, 'index'])->name('gudang.index');
 
-<<<<<<< HEAD
 //penerimaan barang
 Route::get('penerimaan', [PenerimaanBarangController::class, 'index'])->name('penerimaan.index');
-=======
+Route::get('penerimaan/create', [PenerimaanBarangController::class, 'create'])->name('penerimaan.create')->middleware('auth');
+Route::post('penerimaan', [PenerimaanBarangController::class, 'store'])->name('penerimaan.store')->middleware('auth');
 
 //penjualan
 Route::get('penjualan', [PenjualanController::class, 'index'])->name('penjualan.index')->middleware('auth');
@@ -126,4 +127,3 @@ Route::get('penjualan/create', [PenjualanController::class, 'create'])->name('pe
 // Route::post('penjualan', [PenjualanController::class, 'store'])->name('penjualan.store')->middleware('auth');
 // Route::get('penjualan/{id_penjualan}/edit', [PenjualanController::class, 'edit'])->name('penjualan.edit')->middleware('auth');
 // Route::put('penjualan/{id_penjualan}', [PenjualanController::class, 'update'])->name('penjualan.update')->middleware('auth');
->>>>>>> 513a60d9b4f1df6d1582e16de31c0bde4bb9ed31
