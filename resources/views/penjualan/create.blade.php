@@ -47,68 +47,147 @@
                                 {{ csrf_field() }}
                                 <p>
                                 <div class="row mb-3">
-                                    <label class="col-sm-2 col-form-label" for="kode_barang">Kode Barang</label>
+                                    <label class="col-sm-2 col-form-label" for="kode">Kode</label>
                                     <div class="col-sm-10">
                                         <input autofocus
-                                            class="form-control @error('kode_barang') is-invalid @enderror"
-                                            name="kode_barang" required type="text"
-                                            value="{{ old('kode_barang') }}">
+                                            class="form-control @error('kode') is-invalid @enderror"
+                                            name="kode" required type="text"
+                                            value="{{ old('kode') }}">
                                     </div>
                                 </div>
                                 
                                 <div class="row mb-3">
-                                    <label class="col-sm-2 col-form-label" for="nama_barang">Nama Barang</label>
+                                    <label class="col-sm-2 col-form-label" for="tanggal">Tanggal</label>
                                         <div class="col-sm-10">
                                             <input autofocus
-                                                class="form-control @error('nama_barang') is-invalid @enderror"
-                                                name="nama_barang" required type="text"
-                                                value="{{ old('nama_barang') }}">
+                                                class="form-control @error('tanggal') is-invalid @enderror"
+                                                name="tanggal" required type="date"
+                                                value="{{ old('tanggal') }}">
                                         </div>
                                 </div> 
 
                                 <div class="row mb-3">
-                                    <label class="col-sm-2 col-form-label" for="stok_asal">Stok Asal</label>
-                                        <div class="col-sm-10">
-                                            <input autofocus
-                                                class="form-control @error('stok_asal') is-invalid @enderror"
-                                                name="stok_asal" required type="text"
-                                                value="{{ old('stok_asal') }}">
-                                        </div>
-                                </div> 
+                                    <label class="col-sm-2 col-form-label" for="gudang_asal">Gudang Asal</label>
+                                    <div class="col-sm-10">
+                                        <select class="form-select" name="gudang_asal" id="gudang_asal">
+                                            <option value="">-- Pilih Gudang --</option>
+                                            <option value="gudang1">Gudang 1</option>
+                                            <option value="gudang2">Gudang 2</option>
+                                            <option value="gudang3">Gudang 3</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                
 
                                 <div class="row mb-3">
-                                    <label class="col-sm-2 col-form-label" for="stok_tujuan">Stok Tujuan</label>
-                                        <div class="col-sm-10">
-                                            <input autofocus
-                                                class="form-control @error('stok_tujuan') is-invalid @enderror"
-                                                name="stok_tujuan" required type="text"
-                                                value="{{ old('stok_tujuan') }}">
-                                        </div>
-                                </div> 
+                                    <label class="col-sm-2 col-form-label" for="customer_name">Customer</label>
+                                    <div class="col-sm-10">
+                                        <select class="form-control" id="customer_name" name="customer_name" required>
+                                            <option value="">Pilih Customer</option>
+                                            @foreach ($customers as $item)
+                                                <option value="{{ $item->customer_name }}">
+                                                    {{ $item->customer_name }}
+                                                </option>
+                                            @endforeach
+                                        </select>
+                                    </div>
+                                </div>
                                 <div class="row mb-3">
-                                    <label class="col-sm-2 col-form-label" for="quantity">Quantity</label>
+                                    <label class="col-sm-2 col-form-label" for="keterangan">Keterangan</label>
                                         <div class="col-sm-10">
                                             <input autofocus
-                                                class="form-control @error('quantity') is-invalid @enderror"
-                                                name="quantity" required type="text"
-                                                value="{{ old('quantity') }}">
-                                        </div>
-                                </div> 
-                                <div class="row mb-3">
-                                    <label class="col-sm-2 col-form-label" for="keterangan ">Keterangan</label>
-                                        <div class="col-sm-10">
-                                            <input autofocus
-                                                class="form-control @error('keterangan ') is-invalid @enderror"
-                                                name="keterangan " required type="text"
-                                                value="{{ old('keterangan ') }}">
+                                                class="form-control @error('keterangan') is-invalid @enderror"
+                                                name="keterangan" required type="text"
+                                                value="{{ old('keterangan') }}">
                                         </div>
                                 </div> 
 
                             </div> <!--end::Body--> <!--begin::Footer-->
-                        <div class="card-footer"> <button type="submit" class="btn btn-warning">Save</button> <button type="submit" class="btn float-end">Cancel</button> </div> <!--end::Footer-->
+                        <div class="card-footer"> <button type="submit" class="btn btn-warning">Save</button> </div> <!--end::Footer-->
+                        
+                        <div class="card-header">
+                            <table width="100%" border="0" cellpading="0" cellspacing="0">
+                                <tr>
+                                    <td>
+                                        <div align="">
+                                            <button type="button" class="btn btn-outline-warning btn-sm add_item_btn" id="addRow">
+                                                <span class="bi bi-plus-circle" style="font-size: 16px"> Add More Row</span>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+
+                        <div class="card-body table-responsive">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>Kode Barang</th>
+                                        <th>Nama Barang</th>
+                                        <th>Quantity</th>
+                                        <th>Keterangan</th>
+                                        <th class="text-end">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="penjualan_detail">
+                                    <tr>
+                                        <td>
+                                            <select class="form-select kode_barang" name="kode_barang[]">
+                                                <option value="">-- Pilih Kode Barang --</option>
+                                            </select>
+                                        </td>
+                                        <td><input type="text" class="form-control" name="nama_barang[]" readonly></td>
+                                        <td><input type="number" class="form-control" name="quantity[]"></td>
+                                        <td><input type="text" class="form-control" name="keterangan[]"></td>
+                                        <td>
+                                            <button type="button" class="btn btn-outline-danger btn-sm" onclick="deleteRow(this)">
+                                                <span class="bi bi-x-circle" style="font-size: 16px"></span>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>                            
+                            
+                        </div>
                     </div> <!--end::Horizontal Form-->
                 </form> <!--end::Form-->       
         </div>
     </section> 
 </main> 
 @endsection
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+    const addRowBtn = document.getElementById('addRow');
+    const penjualanDetail = document.getElementById('penjualan_detail');
+
+    // Fungsi untuk menambahkan baris baru
+    addRowBtn.addEventListener('click', function () {
+        const newRow = document.createElement('tr');
+        newRow.innerHTML = `
+            <td>
+                <select class="form-select kode_barang" name="kode_barang[]">
+                    <option value="">-- Pilih Kode Barang --</option>
+                </select>
+            </td>
+            <td><input type="text" class="form-control" name="nama_barang[]" readonly></td>
+            <td><input type="number" class="form-control" name="quantity[]"></td>
+            <td><input type="text" class="form-control" name="keterangan[]"></td>
+            <td>
+                <button type="button" class="btn btn-outline-danger btn-sm" onclick="deleteRow(this)">
+                    <span class="bi bi-x-circle" style="font-size: 16px"></span>
+                </button>
+            </td>`;
+
+        penjualanDetail.appendChild(newRow);
+        updateKodeBarang(); // Perbarui kode barang untuk baris baru
+    });
+});
+
+// Fungsi untuk menghapus baris
+function deleteRow(button) {
+    const row = button.closest('tr');
+    row.remove();
+}
+
+</script>

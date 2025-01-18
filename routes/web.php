@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\JenisController;
+use App\Http\Controllers\PoController;
 use App\Http\Controllers\GolonganBarangController;
 use App\Http\Controllers\SuplierController;
 use App\Http\Controllers\BarangController;
@@ -14,8 +15,10 @@ use App\Http\Controllers\KelompokBarangController;
 use App\Http\Controllers\PenjualanController;
 use App\Http\Controllers\SatuanBarangController;
 use App\Http\Controllers\SatuanController;
+use App\Http\Controllers\PenerimaanBarangController;
 use App\Http\Controllers\UpdatePasswordController;
 use App\Http\Controllers\UserController;
+use App\Models\PenerimaanBarang;
 use Illuminate\Support\Facades\Auth;
 
 
@@ -111,9 +114,19 @@ Route::post('customer', [CustomersController::class, 'store'])->name('customer.s
 Route::get('customer/{customer_id}/edit', [CustomersController::class, 'edit'])->name('customer.edit')->middleware('auth');
 Route::put('customer/{customer_id}', [CustomersController::class, 'update'])->name('customer.update')->middleware('auth');
 
+//Purchase Order
+Route::get('po', [PoController::class, 'index'])->name('po.index')->middleware('auth');
+Route::delete('po/{kode_po}', [PoController::class, 'destroy'])->name('po.destroy')->middleware('auth');
+Route::get('po/create', [PoController::class, 'create'])->name('po.create')->middleware('auth');
+Route::post('po', [PoController::class, 'store'])->name('po.store')->middleware('auth');
+
 //gudang
 Route::get('gudang', [GudangController::class, 'index'])->name('gudang.index');
 
+//penerimaan barang
+Route::get('penerimaan', [PenerimaanBarangController::class, 'index'])->name('penerimaan.index');
+Route::get('penerimaan/create', [PenerimaanBarangController::class, 'create'])->name('penerimaan.create')->middleware('auth');
+Route::post('penerimaan', [PenerimaanBarangController::class, 'store'])->name('penerimaan.store')->middleware('auth');
 
 //penjualan
 Route::get('penjualan', [PenjualanController::class, 'index'])->name('penjualan.index')->middleware('auth');
@@ -122,13 +135,3 @@ Route::get('penjualan/create', [PenjualanController::class, 'create'])->name('pe
 // Route::post('penjualan', [PenjualanController::class, 'store'])->name('penjualan.store')->middleware('auth');
 // Route::get('penjualan/{id_penjualan}/edit', [PenjualanController::class, 'edit'])->name('penjualan.edit')->middleware('auth');
 // Route::put('penjualan/{id_penjualan}', [PenjualanController::class, 'update'])->name('penjualan.update')->middleware('auth');
-
-
-
-//distribusi
-Route::get('distribusi', [DistribusiController::class, 'index'])->name('distribusi.index');
-Route::delete('distribusi/{kode}', [DistribusiController::class, 'destroy'])->name('distribusi.destroy');
-Route::get('distribusi/create', [DistribusiController::class, 'create'])->name('distribusi.create');
-Route::post('distribusi', [DistribusiController::class, 'store'])->name('distribusi.store');
-Route::get('distribusi/{kode}/edit', [DistribusiController::class, 'edit'])->name('distribusi.edit');
-Route::put('distribusi/{kode}', [DistribusiController::class, 'update'])->name('distribusi.update');

@@ -2,9 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Barang;
+use App\Models\Customer;
 use App\Models\Penjualan;
 use App\Models\PenjualanDetail;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 
 class PenjualanController extends Controller
 {
@@ -22,8 +26,11 @@ class PenjualanController extends Controller
      */
     public function create()
     {
-        $penjualan = Penjualan::all();
+        $barang = Barang::all();
+        $customers = Customer::all();
         $penjualan_detail = PenjualanDetail::all();
+        $penjualan = Penjualan::all();
+        return view('penjualan.create', compact('penjualan_detail', 'penjualan', 'customers', 'barang'));
     }
 
     /**
@@ -65,4 +72,5 @@ class PenjualanController extends Controller
     {
         //
     }
+
 }

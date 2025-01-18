@@ -115,4 +115,21 @@ class BarangController extends Controller
 
         return redirect()->route('barang.index')->with('success', 'Data berhasil dihapus');
     }
+    public function getBarangByGudang($gudang)
+    {
+    // Validasi gudang yang diterima
+    $allowedGudangs = ['gudang1', 'gudang2', 'gudang3'];
+    if (!in_array($gudang, $allowedGudangs)) {
+        return response()->json(['error' => 'Gudang tidak valid'], 400);
+    }
+    
+    // Tentukan nama tabel sesuai gudang
+    $table = 'xtb_' . $gudang;
+    
+    // Ambil data barang dari tabel terkait
+    $barang = DB::table($table)->select('kode_barang', 'nama_barang')->get();
+    
+    return response()->json($barang);
+    }
 }
+
