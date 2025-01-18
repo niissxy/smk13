@@ -12,6 +12,7 @@ use App\Http\Controllers\GudangController;
 use App\Http\Controllers\KelompokBarangController;
 use App\Http\Controllers\SatuanBarangController;
 use App\Http\Controllers\SatuanController;
+use App\Http\Controllers\PenerimaanBarangController;
 use App\Http\Controllers\UpdatePasswordController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Auth;
@@ -111,3 +112,6 @@ Route::put('customer/{customer_id}', [CustomersController::class, 'update'])->na
 
 //gudang
 Route::get('gudang', [GudangController::class, 'index'])->name('gudang.index');
+
+//penerimaan barang
+Route::get('penerimaan', [PenerimaanBarangController::class, 'index'])->name('penerimaan.index');
