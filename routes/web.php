@@ -9,6 +9,7 @@ use App\Http\Controllers\SuplierController;
 use App\Http\Controllers\BarangController;
 use App\Http\Controllers\CustomersController;
 use App\Http\Controllers\GudangController;
+use App\Http\Controllers\DistribusiController;
 use App\Http\Controllers\KelompokBarangController;
 use App\Http\Controllers\PenjualanController;
 use App\Http\Controllers\SatuanBarangController;
@@ -121,3 +122,13 @@ Route::get('penjualan/create', [PenjualanController::class, 'create'])->name('pe
 // Route::post('penjualan', [PenjualanController::class, 'store'])->name('penjualan.store')->middleware('auth');
 // Route::get('penjualan/{id_penjualan}/edit', [PenjualanController::class, 'edit'])->name('penjualan.edit')->middleware('auth');
 // Route::put('penjualan/{id_penjualan}', [PenjualanController::class, 'update'])->name('penjualan.update')->middleware('auth');
+
+
+
+//distribusi
+Route::get('distribusi', [DistribusiController::class, 'index'])->name('distribusi.index');
+Route::delete('distribusi/{kode}', [DistribusiController::class, 'destroy'])->name('distribusi.destroy');
+Route::get('distribusi/create', [DistribusiController::class, 'create'])->name('distribusi.create');
+Route::post('distribusi', [DistribusiController::class, 'store'])->name('distribusi.store');
+Route::get('distribusi/{kode}/edit', [DistribusiController::class, 'edit'])->name('distribusi.edit');
+Route::put('distribusi/{kode}', [DistribusiController::class, 'update'])->name('distribusi.update');
