@@ -17,6 +17,7 @@ use App\Http\Controllers\SatuanController;
 use App\Http\Controllers\PenerimaanBarangController;
 use App\Http\Controllers\UpdatePasswordController;
 use App\Http\Controllers\UserController;
+use App\Models\PenerimaanBarang;
 use Illuminate\Support\Facades\Auth;
 
 
@@ -123,6 +124,8 @@ Route::get('gudang', [GudangController::class, 'index'])->name('gudang.index');
 
 //penerimaan barang
 Route::get('penerimaan', [PenerimaanBarangController::class, 'index'])->name('penerimaan.index');
+Route::get('penerimaan/create', [PenerimaanBarangController::class, 'create'])->name('penerimaan.create')->middleware('auth');
+Route::post('penerimaan', [PenerimaanBarangController::class, 'store'])->name('penerimaan.store')->middleware('auth');
 
 //penjualan
 Route::get('penjualan', [PenjualanController::class, 'index'])->name('penjualan.index')->middleware('auth');

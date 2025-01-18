@@ -32,7 +32,9 @@ class PenerimaanBarangController extends Controller
      */
     public function create()
     {
-        //
+        $penerimaan = PenerimaanBarang::all();
+        $user = User::all();
+        return view('penerimaan.create', ['user' => $user]);
     }
 
     /**
@@ -40,8 +42,31 @@ class PenerimaanBarangController extends Controller
      */
     public function store(Request $request)
     {
-        //
+        $user = User::all();
+        $user = auth()->user();
+    
+        $data = [
+            'tgl_penerimaan' => $request->tgl_penerimaan,
+            'kode_penerimaan' => $request->kode_penerimaan,
+            'suplier' => $request->suplier,
+            'kode_po' => $request->kode_po,
+            'no_faktur' => $request->no_faktur,
+            'tgl_faktur' => $request->tgl_faktur,
+            'user' => $request->user,
+            'gudang' => $request->gudang,
+            'nominal' => $request->nominal,
+            'tipe_penerimaan' => $request->tipe_penerimaan,
+            'tipe_pembayaran' => $request->tipe_pembayaran
+        ];
+    
+        $data = PenerimaanBarang::create($data); // Menggunakan model Barang
+        if ($data) {
+            return redirect()->route('penerimaan.index')->with('success', 'Data berhasil ditambahkan');
+        } else {
+            return redirect()->route('penerimaan.index')->with('error', 'Data gagal ditambahkan');
+        }
     }
+    
 
     /**
      * Display the specified resource.
