@@ -113,6 +113,7 @@ class PoController extends Controller
      */
     public function destroy(Po $po)
     {
-        //
+        $po = DB::table('po_header')->where('kode_po', $kode_po)->delete();
+        return redirect()->route('po.index')->with('status', 'Data PO barang berhasil dihapus.');
     }
 }

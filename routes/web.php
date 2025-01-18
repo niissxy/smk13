@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\JenisController;
+use App\Http\Controllers\PoController;
 use App\Http\Controllers\GolonganBarangController;
 use App\Http\Controllers\SuplierController;
 use App\Http\Controllers\BarangController;
@@ -111,6 +112,12 @@ Route::get('customer/create', [CustomersController::class, 'create'])->name('cus
 Route::post('customer', [CustomersController::class, 'store'])->name('customer.store')->middleware('auth');
 Route::get('customer/{customer_id}/edit', [CustomersController::class, 'edit'])->name('customer.edit')->middleware('auth');
 Route::put('customer/{customer_id}', [CustomersController::class, 'update'])->name('customer.update')->middleware('auth');
+
+//Purchase Order
+Route::get('po', [PoController::class, 'index'])->name('po.index')->middleware('auth');
+Route::delete('po/{kode_po}', [PoController::class, 'destroy'])->name('po.destroy')->middleware('auth');
+Route::get('po/create', [PoController::class, 'create'])->name('po.create')->middleware('auth');
+Route::post('po', [PoController::class, 'store'])->name('po.store')->middleware('auth');
 
 //gudang
 Route::get('gudang', [GudangController::class, 'index'])->name('gudang.index');
