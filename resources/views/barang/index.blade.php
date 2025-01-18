@@ -35,13 +35,11 @@
                                             </td>
                                             <td>
                                                 <div align="right">
-
-
                                                     <a class="btn btn-warning btn-sm" href="{{ url('barang/create') }}">
                                                         <span class="bi bi-plus-circle" style="font-size:16px">
                                                             New</span></a>
                                                 </div>
-
+                                            </td>
                                         </tr>
                                     </table>
 
@@ -68,7 +66,7 @@
                                                     <td>{{ $item->kode_barang }}</td>
                                                     <td>{{ $item->nama_barang }}</td>
                                                     <td>{{ $item->satuan_barang }}</td>
-                                                    <td>{{ $item->stok }}</td>
+                                                    <td>{{ $item->stok_barang }}</td>
                                                     <td>{{ $item->harga_jual }}</td>
                                                     <td>{{ $item->id_jenis }}</td>
                                                     <td>{{ $item->user_id }}</td>

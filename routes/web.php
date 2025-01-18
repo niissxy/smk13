@@ -7,9 +7,13 @@ use App\Http\Controllers\JenisController;
 use App\Http\Controllers\GolonganBarangController;
 use App\Http\Controllers\SuplierController;
 use App\Http\Controllers\BarangController;
+use App\Http\Controllers\CustomersController;
+use App\Http\Controllers\GudangController;
 use App\Http\Controllers\KelompokBarangController;
+use App\Http\Controllers\PenjualanController;
 use App\Http\Controllers\SatuanBarangController;
 use App\Http\Controllers\SatuanController;
+use App\Http\Controllers\PenerimaanBarangController;
 use App\Http\Controllers\UpdatePasswordController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Auth;
@@ -95,6 +99,31 @@ Route::put('password/edit', [UpdatePasswordController::class, 'update'])->middle
 Route::get('golongan', [GolonganBarangController::class, 'index'])->name('golongan.index')->middleware('auth');
 Route::delete('golongan/{id_golongan}', [GolonganBarangController::class, 'destroy'])->name('golongan.destroy')->middleware('auth');
 Route::get('golongan/create', [GolonganBarangController::class, 'create'])->name('golongan.create')->middleware('auth');
-Route::post('golongan', [GolonganBarangController::class, 'store'])->name('golongan.store')->middleware('auth');
+Route::post('golongdataGudang an', [GolonganBarangController::class, 'store'])->name('golongan.store')->middleware('auth');
 Route::get('golongan/{id_golongan}/edit', [GolonganBarangController::class, 'edit'])->name('golongan.edit')->middleware('auth');
 Route::put('golongan/{id_golongan}', [GolonganBarangController::class, 'update'])->name('golongan.update')->middleware('auth');
+
+//customers
+Route::get('customer', [CustomersController::class, 'index'])->name('customer.index')->middleware('auth');
+Route::delete('customer/{customer_id}', [CustomersController::class, 'destroy'])->name('customer.destroy')->middleware('auth');
+Route::get('customer/create', [CustomersController::class, 'create'])->name('customer.create')->middleware('auth');
+Route::post('customer', [CustomersController::class, 'store'])->name('customer.store')->middleware('auth');
+Route::get('customer/{customer_id}/edit', [CustomersController::class, 'edit'])->name('customer.edit')->middleware('auth');
+Route::put('customer/{customer_id}', [CustomersController::class, 'update'])->name('customer.update')->middleware('auth');
+
+//gudang
+Route::get('gudang', [GudangController::class, 'index'])->name('gudang.index');
+
+<<<<<<< HEAD
+//penerimaan barang
+Route::get('penerimaan', [PenerimaanBarangController::class, 'index'])->name('penerimaan.index');
+=======
+
+//penjualan
+Route::get('penjualan', [PenjualanController::class, 'index'])->name('penjualan.index')->middleware('auth');
+// Route::delete('penjualan/{id_penjualan}', [PenjualanController::class, 'destroy'])->name('penjualan.destroy')->middleware('auth');
+Route::get('penjualan/create', [PenjualanController::class, 'create'])->name('penjualan.create')->middleware('auth');
+// Route::post('penjualan', [PenjualanController::class, 'store'])->name('penjualan.store')->middleware('auth');
+// Route::get('penjualan/{id_penjualan}/edit', [PenjualanController::class, 'edit'])->name('penjualan.edit')->middleware('auth');
+// Route::put('penjualan/{id_penjualan}', [PenjualanController::class, 'update'])->name('penjualan.update')->middleware('auth');
+>>>>>>> 513a60d9b4f1df6d1582e16de31c0bde4bb9ed31
