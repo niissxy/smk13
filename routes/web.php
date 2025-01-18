@@ -7,6 +7,7 @@ use App\Http\Controllers\JenisController;
 use App\Http\Controllers\GolonganBarangController;
 use App\Http\Controllers\SuplierController;
 use App\Http\Controllers\BarangController;
+use App\Http\Controllers\GudangController;
 use App\Http\Controllers\KelompokBarangController;
 use App\Http\Controllers\SatuanBarangController;
 use App\Http\Controllers\SatuanController;
@@ -98,3 +99,7 @@ Route::get('golongan/create', [GolonganBarangController::class, 'create'])->name
 Route::post('golongan', [GolonganBarangController::class, 'store'])->name('golongan.store')->middleware('auth');
 Route::get('golongan/{id_golongan}/edit', [GolonganBarangController::class, 'edit'])->name('golongan.edit')->middleware('auth');
 Route::put('golongan/{id_golongan}', [GolonganBarangController::class, 'update'])->name('golongan.update')->middleware('auth');
+
+
+//gudang
+Route::get('gudang', [GudangController::class, 'index'])->name('gudang.index');

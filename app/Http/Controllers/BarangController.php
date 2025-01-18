@@ -27,12 +27,12 @@ class BarangController extends Controller
                 'xtb_barang.*',
                 'creator.name as user_name',
                 'updater.name as updated_by',
-                'xtb_stok.stok as stok_barang',
+                DB::raw('IFNULL(xtb_stok.stok, 0) as stok_barang'),
                 'xtb_satuan.satuan as satuan_barang'
             )
             ->get();
 
-        return view('barang.index', ['barang' => $barang]);
+        return view('barang.index', compact('barang'));
     }
 
     public function create()
@@ -40,42 +40,34 @@ class BarangController extends Controller
         $jenis = Jenis::all();
         $user = User::all();
         $satuan = DB::table('xtb_satuan')->get();
-        return view('barang.create', ['jenis' => $jenis, 'user' => $user, 'satuan' => $satuan]);
+        return view('barang.create', compact('jenis', 'user', 'satuan'));
     }
 
     public function store(Request $request)
     {
         $user = auth()->user();
 
-        $barangData = [
-            'kode_barang' => $request->kode_barang,
-            'nama_barang' => $request->nama_barang,
-            'satuan' => $request->satuan,
-            'stok' => 0,
-            'harga_jual' => $request->harga_jual,
-            'id_jenis' => $request->id_jenis,
-            'created_at' => now(),
-            'created_id' => $user->name,
-            'user_id' => $user->id,
-        ];
+        DB::transaction(function () use ($request, $user) {
+            Barang::create([
+                'kode_barang' => $request->kode_barang,
+                'nama_barang' => $request->nama_barang,
+                'satuan' => $request->satuan,
+                'stok_barang' => 0,
+                'harga_jual' => $request->harga_jual,
+                'id_jenis' => $request->id_jenis,
+                'created_at' => now(),
+                'created_id' => $user->name,
+                'user_id' => $user->id,
+            ]);
 
-        $barang = Barang::create($barangData);
+            DB::table('xtb_stok')->insert([
+                'kode_barang' => $request->kode_barang,
+                'stok_barang' => $request->stok_barang ?? 0,
+                'created_at' => now(),
+            ]);
+        });
 
-        $stokData = [
-            'kode_barang' => $request->kode_barang,
-            'stok' => $request->stok,
-            'created_at' => now(),
-            // 'updated_at' => now(), // Tidak mengisi kolom updated_at
-            // 'user_id' => $user->id, // Tidak mengisi kolom user_id
-        ];
-
-        DB::table('xtb_stok')->insert($stokData);
-
-        if ($barang) {
-            return redirect()->route('barang.index')->with('success', 'Data berhasil ditambahkan');
-        } else {
-            return redirect()->route('barang.index')->with('error', 'Data gagal ditambahkan');
-        }
+        return redirect()->route('barang.index')->with('success', 'Data berhasil ditambahkan');
     }
 
     public function edit(string $kode_barang)
@@ -84,65 +76,43 @@ class BarangController extends Controller
         $user = User::all();
         $satuan = DB::table('xtb_satuan')->get();
         $barang = Barang::where('kode_barang', $kode_barang)->first();
-        return view('barang.edit', [
-            'jenis' => $jenis,
-            'user' => $user,
-            'barang' => $barang,
-            'satuan' => $satuan
-        ]);
+        return view('barang.edit', compact('jenis', 'user', 'satuan', 'barang'));
     }
 
     public function update(Request $request, string $kode_barang)
     {
         $user = auth()->user();
 
-        if (!$user) {
-            return redirect()->route('login')->with('error', 'Anda harus login terlebih dahulu.');
-        }
+        DB::transaction(function () use ($request, $user, $kode_barang) {
+            Barang::where('kode_barang', $kode_barang)->update([
+                'nama_barang' => $request->nama_barang,
+                'satuan' => $request->satuan,
+                'harga_jual' => $request->harga_jual,
+                'id_jenis' => $request->id_jenis,
+                'updated_at' => now(),
+                'updated_id' => $user->name,
+                'user_id' => $user->id,
+            ]);
 
-        $barangData = [
-            'kode_barang' => $request->kode_barang,
-            'nama_barang' => $request->nama_barang,
-            'satuan' => $request->satuan,
-            'harga_jual' => $request->harga_jual,
-            'id_jenis' => $request->id_jenis,
-            'updated_at' => now(),
-            'updated_id' => $user->name,
-            'user_id' => $user->id,
-        ];
+            DB::table('xtb_stok')->updateOrInsert(
+                ['kode_barang' => $kode_barang],
+                [
+                    'stok_barang' => $request->stok_barang ?? 0,
+                    'updated_at' => now(),
+                ]
+            );
+        });
 
-        $barang = Barang::where('kode_barang', $kode_barang)->update($barangData);
-
-        $stokData = [
-            'kode_barang' => $request->kode_barang,
-            'stok' => $request->stok,
-            // 'updated_at' => now(), // Tidak mengisi kolom updated_at
-        ];
-
-        $existingStok = DB::table('xtb_stok')->where('kode_barang', $request->kode_barang)->first();
-        if ($existingStok) {
-            DB::table('xtb_stok')->where('kode_barang', $request->kode_barang)->update($stokData);
-        } else {
-            DB::table('xtb_stok')->insert($stokData);
-        }
-
-        if ($barang) {
-            return redirect()->route('barang.index')->with('success', 'Data berhasil diperbarui');
-        } else {
-            return redirect()->route('barang.index')->with('error', 'Data gagal diperbarui');
-        }
+        return redirect()->route('barang.index')->with('success', 'Data berhasil diperbarui');
     }
 
     public function destroy(string $kode_barang)
     {
-        $barang = Barang::where('kode_barang', $kode_barang)->delete();
+        DB::transaction(function () use ($kode_barang) {
+            Barang::where('kode_barang', $kode_barang)->delete();
+            DB::table('xtb_stok')->where('kode_barang', $kode_barang)->delete();
+        });
 
-        $stok = DB::table('xtb_stok')->where('kode_barang', $kode_barang)->delete();
-
-        if ($barang && $stok) {
-            return redirect('barang')->withSuccess('Data barang berhasil dihapus.');
-        } else {
-            return redirect('barang')->with('error', 'Data barang gagal dihapus.');
-        }
+        return redirect()->route('barang.index')->with('success', 'Data berhasil dihapus');
     }
 }

@@ -68,7 +68,7 @@
                                                     <td>{{ $item->kode_barang }}</td>
                                                     <td>{{ $item->nama_barang }}</td>
                                                     <td>{{ $item->satuan_barang }}</td>
-                                                    <td>{{ $item->stok }}</td>
+                                                    <td>{{ $item->stok_barang }}</td>
                                                     <td>{{ $item->harga_jual }}</td>
                                                     <td>{{ $item->id_jenis }}</td>
                                                     <td>{{ $item->user_id }}</td>
