@@ -41,7 +41,7 @@
                          </script>
                         @endif
                         <script>
-            function confirmDelete(id_suplier) {
+            function confirmDelete(kode_penerimaan) {
                 Swal.fire({
                     title: 'Yakin Hapus Data?',
                     text: "Data yang dihapus tidak dapat dikembalikan!",
@@ -53,7 +53,7 @@
                 }).then((result) => {
                     if (result.isConfirmed) {
                         var form = document.createElement('form');
-                        form.action = "{{ route('suplier.destroy', ':id_suplier') }}".replace(':id_suplier', id_suplier);
+                        form.action = "{{ route('penerimaan.destroy', ':kode_penerimaan') }}".replace(':kode_penerima', kode_penerimaan);
                         form.method = 'POST';
                         form.innerHTML = `
                             @csrf
