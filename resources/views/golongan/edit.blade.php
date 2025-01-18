@@ -45,7 +45,7 @@
                     </div>
                     @endif --}}
 
-                    <div align="right"><a class="btn btn-warning btn-sm" href="{{ url('./jenis') }}">
+                    <div align="right"><a class="btn btn-warning btn-sm" href="{{ url('./golongan') }}">
                         <span class="bi bi-arrow-left-circle-fill" style="font-size:16px">Back</span></a>
                     </div>
                 </td>
@@ -82,7 +82,7 @@
                                 <div class="row mb-3">
                                     <label class="col-sm-2 col-form-label" for="name">Nama Golongan</label>
                                         <div class="col-sm-10">
-                                            <input type="text" class="form-control" value="{{ old('nama_golongan',$jenis->nama_golongan) }}"  name="nama_golongan"  required autofocus>
+                                            <input type="text" class="form-control" value="{{ old('nama_golongan',$golongan->nama_golongan) }}"  name="nama_golongan"  required autofocus>
                                         </div>
                                 </div> 
                                 
@@ -96,14 +96,14 @@
                                 {{-- <div class="row mb-3">
                                     <label class="col-sm-2 col-form-label" for="name">Time Update</label>
                                         <div class="col-sm-10">
-                                            <input type="text" class="form-control"  readonly  value="{{ old('update_time',$jenis->update_time) }}"  name="update_time"  required autofocus>
+                                            <input type="text" class="form-control"  readonly  value="{{ old('update_time',$golongan->update_time) }}"  name="update_time"  required autofocus>
                                         </div>
                                 </div>
 
                                 <div class="row mb-3">
                                     <label class="col-sm-2 col-form-label" for="name">Id Update</label>
                                         <div class="col-sm-10">
-                                            <input type="text" class="form-control" value="{{ old('update_id',$jenis->update_id) }}"  name="update_id"  required autofocus>
+                                            <input type="text" class="form-control" value="{{ old('update_id',$golongan->update_id) }}"  name="update_id"  required autofocus>
                                         </div>
                                 </div>       
                         </div> <!--end::Body--> <!--begin::Footer--> --}}

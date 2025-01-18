@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\GolonganBarang;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use App\Models\User;
+use Illuminate\Support\Facades\DB;
 
 class GolonganBarangController extends Controller
 {
@@ -32,7 +34,7 @@ class GolonganBarangController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'id_golongan' => 'required|unique:xtb_golongan_barang',
+            'id_golongan' => 'required|unique:xtb_golongan',
             'nama_golongan' => 'required',
         ], [
             'id_golongan.required' => 'ID Golongan harus diisi',
@@ -65,7 +67,7 @@ class GolonganBarangController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(GolonganBarang $golonganBarang)
+    public function show(string $id_golongan)
     {
         //
     }
@@ -73,7 +75,7 @@ class GolonganBarangController extends Controller
     /**
      * Show the form for editing the specified resource.
      */
-    public function edit(GolonganBarang $golonganBarang)
+    public function edit(string $id_golongan)
     {
         // $user = User::all();
         // $jenis = DB::table('xtb_jenis_barang')->where('id_jenis', $id_jenis)->first();
@@ -83,7 +85,7 @@ class GolonganBarangController extends Controller
         // ]);
 
         $user = User::all();
-        $golongan = DB::table('xrt_golongan_barang')->where('id_golongan', $id_golongan)->first();
+        $golongan = DB::table('xtb_golongan')->where('id_golongan', $id_golongan)->first();
         return view('golongan/edit', [
             'user' => $user,
             'golongan' => $golongan
@@ -93,32 +95,14 @@ class GolonganBarangController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, GolonganBarang $golonganBarang)
-    {
-        // $user = auth()->user();
-        // $data = [
-        //     'id_jenis' => $request->id_jenis,
-        //     'jenis_barang' => $request->jenis_barang,
-        //     'updated_at' => now(), // Waktu diperbarui saat ini
-        //     'updated_id' => $user->name, // Nama yang memperbarui, bisa diisi sama pada saat pembuatan
-        // ];
-
-        // Jenis::where('id_jenis', $id_jenis)->update($data);
-
-        // if ($data) {
-        //     return redirect()->route('jenis.index')->with('success', 'Data berhasil diubah');
-        // } else {
-        //     return redirect()->route('jenis.index')->with('error', 'Data gagal diubah');
-        // }
-
-        
-    }
+    public function update(Request $request, string $id_golongan) {}
 
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(GolonganBarang $golonganBarang)
+    public function destroy(string $id_golongan)
     {
-        //
+        $golongan = DB::table('xtb_golongan')->where('id_golongan', $id_golongan)->delete();
+        return redirect()->route('golongan.index')->with('status', 'Data golongan barang berhasil dihapus.');
     }
 }

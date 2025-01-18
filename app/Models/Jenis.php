@@ -14,6 +14,7 @@ class Jenis extends Model
         'id_jenis',
         'jenis_barang',
         'created_id',
+        'updated_id'
     ];
 
     public $timestamp = false;

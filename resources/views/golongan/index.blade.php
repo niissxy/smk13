@@ -57,7 +57,6 @@
                                             <th>No.</th>
                                             <th>Id Golongan</th>
                                             <th>Golongan Barang</th>
-                                            <th>Deskripsi</th>
                                             <th class="text-end">
                                                 Fungsi
                                                 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
@@ -71,16 +70,13 @@
                                             <td>{{$loop -> iteration}}</td>
                                             <td>{{$item -> id_golongan}}</td>
                                             <td>{{$item -> nama_golongan}}</td>
-                                            <td>{{$item -> deskripsi}}</td>
                                             <td align="end"> 
                                                 <a href="{{ url('golongan/' .$item->id_golongan.'/edit')}}" class="btn btn-outline-success">
                                                 <span class="bi bi-pencil-square" style="font-size: 12px"></span></a>
                                                 &nbsp;&nbsp;
-                                                <form action="{{ url('golongan/' .$item->id_golongan)}}" method="post" class="d-inline" onsubmit="return confirm('Yakin Hapus Data')">
-                                                @method('delete')
-                                                @csrf
-                                                <button class="btn btn-outline-danger"><span class="bi bi-trash"></span></button>
-                                                </form>
+                                                <button class="btn btn-outline-danger bi bi-trash"
+                                                    onclick="confirmDelete('{{ $item->id_golongan}}')">
+                                                </button>
                                             </td>
                                         </tr>
                                         @endforeach
@@ -95,3 +91,37 @@
     </section>
 </main>
 @endsection
+
+<script>
+    function confirmDelete(id_golongan) {
+        Swal.fire({
+            title: 'Yakin Hapus Data?',
+            text: "Data yang dihapus tidak dapat dikembalikan!",
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#3085d6',
+            cancelButtonColor: '#d33',
+            confirmButtonText: 'Ya, Hapus!'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                var form = document.createElement('form');
+                form.action = "{{ route('golongan.destroy', ':id_golongan') }}".replace(':id_golongan', id_golongan);
+                form.method = 'POST';
+                form.innerHTML = `
+                    @csrf
+                    @method('DELETE')
+                    `;
+                document.body.appendChild(form);
+                form.submit();
+            }
+        })
+    }
+
+    @if (session('success'))
+        Swal.fire({
+            title: 'Berhasil!',
+            text: '{{ session('success') }}',
+            icon: 'success',
+        })
+    @endif
+</script>
