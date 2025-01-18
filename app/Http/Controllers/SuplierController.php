@@ -51,6 +51,7 @@ class SuplierController extends Controller
             'alamat_suplier' => $request->alamat_suplier,
             'telepon_suplier' => $request->telepon_suplier,
             'top' => $request->top,
+            'diskon_suplier' => $request->diskon_suplier,
             'created_at' => now(), // Waktu dibuat saat ini // Waktu diperbarui saat ini
             'created_id' => $user->name, // Nama pembuat // Nama yang memperbarui, bisa diisi sama pada saat pembuatan
         ];
@@ -99,6 +100,7 @@ class SuplierController extends Controller
             'alamat_suplier' => $request->alamat_suplier,
             'telepon_suplier' => $request->telepon_suplier,
             'top' => $request->top,
+            'diskon_suplier' => $request->diskon_suplier,
             'updated_at' => now(), // Waktu diperbarui saat ini/ Nama pembuat
             'updated_id' => $user->name, // Nama yang memperbarui, bisa diisi sama pada saat pembuatan
         ];

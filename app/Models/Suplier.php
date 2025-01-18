@@ -17,6 +17,7 @@ class Suplier extends Model
         'alamat_suplier',
         'telepon_suplier',
         'top',
+        'diskon_suplier',
         'created_id'
     ];
 

@@ -109,7 +109,13 @@
                                                                 <option value='30 Hari' {{ old('top', $suplier->top) == '30 Hari' ? 'selected' : '' }}>30 Hari</option>     
                                                             </select>    
                                                         </div>
-                                                    </div>  
+                                                    </div> 
+                                                    <div class="row mb-3">
+                                                        <label class="col-sm-2 col-form-label" for="name">Diskon Suplier</label>
+                                                        <div class="col-sm-10">
+                                                        <input type="text" class="form-control" value="{{ old('diskon_suplier',$suplier->diskon_suplier) }}"  name="diskon_suplier"  required autofocus>
+                                                        </div>
+                                                    </div> 
                                                     <div class="row mb-3">
                                                         <label class="col-sm-2 col-form-label" for="name">Username</label>
                                                         <div class="col-sm-10">
