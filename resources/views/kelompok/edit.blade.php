@@ -80,12 +80,18 @@
                                                         </div>
                                                     </div>
                                                     <div class="row mb-3">
-                                                        <label class="col-sm-2 col-form-label" for="name">Id
-                                                            Golongan</label>
-                                                        <div class="col-sm-10">
-                                                        <input type="text" class="form-control" value="{{ old('id_golongan',$kelompok->id_golongan) }}"  name="id_golongan"  required autofocus>
-                                                        </div>
-                                                    </div>
+                                                        <label class="col-sm-2 col-form-label" for="id_jenis">Id Golongan</label>
+                                                    <div class="col-sm-10">
+                                                         <select class="form-control" id="id_golongan" name="id_golongan" required>
+                                                            <option value=""></option>
+                                                                @foreach ($golongan as $item)
+                                                            <option value="{{$item->id_golongan}}">
+                                                         {{ $item->id_golongan }}
+                                            </option>
+                                        @endforeach
+                                    </select>
+                                </div>
+                            </div>
                                                     <div class="row mb-3">
                                                         <label class="col-sm-2 col-form-label" for="name">Nama Kelompok</label>
                                                         <div class="col-sm-10">
