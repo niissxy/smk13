@@ -52,7 +52,7 @@ class BarangController extends Controller
                 'kode_barang' => $request->kode_barang,
                 'nama_barang' => $request->nama_barang,
                 'satuan' => $request->satuan,
-                'stok_barang' => 0,
+                'stok' => 0,
                 'harga_jual' => $request->harga_jual,
                 'id_jenis' => $request->id_jenis,
                 'created_at' => now(),
@@ -62,7 +62,7 @@ class BarangController extends Controller
 
             DB::table('xtb_stok')->insert([
                 'kode_barang' => $request->kode_barang,
-                'stok_barang' => $request->stok_barang ?? 0,
+                'stok' => $request->stok ?? 0,
                 'created_at' => now(),
             ]);
         });
