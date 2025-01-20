@@ -61,18 +61,18 @@
                                     <div class="col-sm-10">
                                         <input autofocus
                                             class="form-control @error('tgl_po') is-invalid @enderror"
-                                            name="tgl_po" required type="text"
-                                            value="{{ old('tgl_po') }}">
+                                            name="tgl_po" required type="date"
+                                            value="{{ old('tgl_po', date('Y-m-d')) }}">
                                     </div>
-                                </div> 
+                                </div>                    
 
                                 <div class="row mb-3">
                                     <label class="col-sm-2 col-form-label" for="name">Tanggal Kirim</label>
                                     <div class="col-sm-10">
                                         <input autofocus
                                             class="form-control @error('tgl_kirim') is-invalid @enderror"
-                                            name="tgl_kirim" required type="text"
-                                            value="{{ old('tgl_kirim') }}">
+                                            name="tgl_kirim" required type="date"
+                                            value="'tgl_kirim' , date('Y-m-d')">
                                     </div>
                                 </div>
                                 
