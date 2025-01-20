@@ -134,3 +134,5 @@ Route::get('penjualan/create', [PenjualanController::class, 'create'])->name('pe
 // Route::post('penjualan', [PenjualanController::class, 'store'])->name('penjualan.store')->middleware('auth');
 // Route::get('penjualan/{id_penjualan}/edit', [PenjualanController::class, 'edit'])->name('penjualan.edit')->middleware('auth');
 // Route::put('penjualan/{id_penjualan}', [PenjualanController::class, 'update'])->name('penjualan.update')->middleware('auth');
+
+

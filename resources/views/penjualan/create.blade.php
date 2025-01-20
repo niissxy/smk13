@@ -132,8 +132,8 @@
                                 </thead>
                                 <tbody id="penjualan_detail">
                                     <tr>
-                                        <td>
-                                            <select class="form-select kode_barang" name="kode_barang[]">
+                                        <td> 
+                                            <select class="form-select kode_barang" name="kode_barang[]" id="kode_barang">
                                                 <option value="">-- Pilih Kode Barang --</option>
                                             </select>
                                         </td>
@@ -158,10 +158,53 @@
 @endsection
 <script>
     document.addEventListener('DOMContentLoaded', function () {
-    const addRowBtn = document.getElementById('addRow');
+    const gudangSelect = document.getElementById('gudang_asal');
     const penjualanDetail = document.getElementById('penjualan_detail');
+    const addRowBtn = document.getElementById('addRow');
 
-    // Fungsi untuk menambahkan baris baru
+    const gudangData = {
+        gudang1: @json($gudang1Items),
+        gudang2: @json($gudang2Items),
+        gudang3: @json($gudang3Items),
+    };
+
+    // Fungsi untuk memperbarui opsi kode barang
+    function updateKodeBarang(selectElement) {
+        const selectedGudang = gudangSelect.value;
+        selectElement.innerHTML = '<option value="">-- Pilih Kode Barang --</option>'; // Reset options
+
+        if (gudangData[selectedGudang]) {
+            gudangData[selectedGudang].forEach(item => {
+                const option = document.createElement('option');
+                option.value = item.kode_barang;
+                option.textContent = `${item.kode_barang} - ${item.nama_barang}`;
+                selectElement.appendChild(option);
+            });
+        }
+    }
+
+    // Fungsi untuk mengisi nama barang berdasarkan kode barang
+    function updateNamaBarang(selectElement) {
+        const selectedKode = selectElement.value;
+        const selectedGudang = gudangSelect.value;
+        const namaBarangInput = selectElement.closest('tr').querySelector('input[name="nama_barang[]"]');
+
+        if (gudangData[selectedGudang]) {
+            const barang = gudangData[selectedGudang].find(item => item.kode_barang === selectedKode);
+            namaBarangInput.value = barang ? barang.nama_barang : ''; // Isi nama barang atau kosongkan
+        }
+    }
+
+    // Event listener untuk dropdown gudang utama
+    gudangSelect.addEventListener('change', function () {
+        const allKodeBarangDropdowns = penjualanDetail.querySelectorAll('.kode_barang');
+        allKodeBarangDropdowns.forEach(dropdown => {
+            updateKodeBarang(dropdown);
+            updateNamaBarang(dropdown); // Perbarui nama barang jika gudang berubah
+        });
+    });
+
+    // Tambah baris baru
     addRowBtn.addEventListener('click', function () {
         const newRow = document.createElement('tr');
         newRow.innerHTML = `
@@ -178,9 +221,23 @@
                     <span class="bi bi-x-circle" style="font-size: 16px"></span>
                 </button>
             </td>`;
-
         penjualanDetail.appendChild(newRow);
-        updateKodeBarang(); // Perbarui kode barang untuk baris baru
+
+        // Tambahkan event listener untuk dropdown baru
+        const newKodeBarangDropdown = newRow.querySelector('.kode_barang');
+        updateKodeBarang(newKodeBarangDropdown);
+
+        // Tambahkan event listener untuk mengisi nama barang
+        newKodeBarangDropdown.addEventListener('change', function () {
+            updateNamaBarang(newKodeBarangDropdown);
+        });
+    });
+
+    // Tambahkan event listener untuk semua dropdown kode barang saat ini
+    penjualanDetail.addEventListener('change', function (event) {
+        if (event.target.classList.contains('kode_barang')) {
+            updateNamaBarang(event.target);
+        }
     });
 });
 
