@@ -49,7 +49,7 @@
                                         <div class="card recent-sales overflow-auto">
                                             <div class="card-body">
 
-                                                <form action="{{ url('suplier') }}" enctype="multipart/form-data"
+                                                <form action="{{ url('penerimaan') }}" enctype="multipart/form-data"
                                                     method="post">
                                                     {{ csrf_field() }}
                                                     <p>
@@ -64,8 +64,7 @@
                                                         </div>
                                                     </div>
                                                     <div class="row mb-3">
-                                                        <label class="col-sm-2 col-form-label" for="name">Kode
-                                                            Penerimaan</label>
+                                                        <label class="col-sm-2 col-form-label" for="name">Kode Penerimaan</label>
                                                         <div class="col-sm-10">
                                                             <input autofocus
                                                                 class="form-control @error('kode_penerimaan') is-invalid @enderror"
@@ -74,13 +73,30 @@
                                                         </div>
                                                     </div>
                                                     <div class="row mb-3">
-                                                        <label class="col-sm-2 col-form-label" for="name">Suplier</label>
-                                                        <div class="col-sm-10">
-                                                            <input autofocus
-                                                                class="form-control @error('suplier') is-invalid @enderror"
-                                                                name="suplier" required type="text"
-                                                                value="{{ old('suplier') }}">
-                                                        </div>
+                                                        <label class="col-sm-2 col-form-label" for="id_jenis">Suplier</label>
+                                                    <div class="col-sm-10">
+                                                        <select class="form-control" id="id_suplier" name="id_suplier" required>
+                                                            <option value="">Pilih Suplier</option>
+                                                                @foreach ($suplier as $item)
+                                                            <option value="{{ $item->id_suplier }}">
+                                                        {{ $item->nama_suplier }}
+                                                    </option>
+                                                    @endforeach
+                                                </select>
+                                                </div>
+                                                </div>
+                                                    <div class="row mb-3">
+                                                        <label class="col-sm-2 col-form-label" for="id_jenis">Kode PO</label>
+                                                    <div class="col-sm-10">
+                                                    <select class="form-control" id="kode_po" name="kode_po" required>
+                                                        <option value="">Pilih Kode PO</option>
+                                                            @foreach ($po as $item)
+                                                        <option value="{{ $item->kode_po }}">
+                                                        {{ $item->kode_po }}
+                                                    </option>
+                                                    @endforeach
+                                                    </select>
+                                                    </div>
                                                     </div>
                                                     <div class="row mb-3">
                                                         <label class="col-sm-2 col-form-label" for="name">Kode PO</label>
@@ -119,14 +135,16 @@
                                                         </div>
                                                     </div>
                                                     <div class="row mb-3">
-                                                        <label class="col-sm-2 col-form-label" for="name">Gudang</label>
-                                                        <div class="col-sm-10">
-                                                            <input autofocus
-                                                                class="form-control @error('gudang') is-invalid @enderror"
-                                                                name="gudang" required type="text"
-                                                                value="{{ old('gudang') }}">
-                                                        </div>
-                                                    </div> 
+                                                        <label class="col-sm-2 col-form-label" for="gudang">Gudang</label>
+                                                    <div class="col-sm-10">
+                                                        <select class="form-select" name="gudang" id="gudang">
+                                                            <option value="">-- Pilih Gudang --</option>
+                                                            <option value="gudang1">Gudang 1</option>
+                                                            <option value="gudang2">Gudang 2</option>
+                                                            <option value="gudang3">Gudang 3</option>
+                                                        </select>
+                                                    </div>
+                                                    </div>
                                                     <div class="row mb-3">
                                                         <label class="col-sm-2 col-form-label" for="name">Nominal</label>
                                                         <div class="col-sm-10">

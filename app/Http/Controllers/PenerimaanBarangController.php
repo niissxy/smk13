@@ -8,6 +8,11 @@ use GuzzleHttp\RetryMiddleware;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\PenerimaanBarang;
+use App\Models\Barang;
+use App\Models\PenerimaanDetail;
+use App\Models\Satuan;
+use App\Models\Po;
+use App\Models\Suplier;
 use App\Models\User;
 
 class PenerimaanBarangController extends Controller
@@ -20,11 +25,11 @@ class PenerimaanBarangController extends Controller
     {
         $this->middleware('auth');
     }
-        public function index() {
-        {
-            $penerimaan = PenerimaanBarang::all();
-            return view('penerimaan.index', ['penerimaan' => $penerimaan]);
-        }
+    public function index() {
+    {
+        $penerimaan = PenerimaanBarang::all();
+        return view('penerimaan.index', compact('penerimaan'));
+    }
     }
 
     /**
@@ -32,9 +37,13 @@ class PenerimaanBarangController extends Controller
      */
     public function create()
     {
+        $barang = Barang::all();
+        $satuan = Satuan::all();
+        $po = Po::all();
+        $suplier = Suplier::all();
+        $penerimaan_detail = PenerimaanDetail::all();
         $penerimaan = PenerimaanBarang::all();
-        $user = User::all();
-        return view('penerimaan.create', ['user' => $user]);
+        return view('penerimaan.create', compact('penerimaan_detail', 'penerimaan', 'po', 'satuan', 'barang'));
     }
 
     /**
@@ -56,7 +65,9 @@ class PenerimaanBarangController extends Controller
             'gudang' => $request->gudang,
             'nominal' => $request->nominal,
             'tipe_penerimaan' => $request->tipe_penerimaan,
-            'tipe_pembayaran' => $request->tipe_pembayaran
+            'tipe_pembayaran' => $request->tipe_pembayaran,
+            'created_at' => now(),
+            'created_id' => $user->name
         ];
     
         $data = PenerimaanBarang::create($data); // Menggunakan model Barang
