@@ -113,7 +113,7 @@ class PoController extends Controller
         $user = auth()->user();
         $data = [
             'kode_po' => $request->kode_po,
-            'tgl_po' => now(),
+            'tgl_po' => $request->tgl_po ?? date('Y-m-d'),
             'tgl_kirim' => $request->kode_po,
             'suplier' => $request->tgl_po,
             'tipe_po' => $request->kode_po,
