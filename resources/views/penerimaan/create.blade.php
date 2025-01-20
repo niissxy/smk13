@@ -176,6 +176,45 @@
                                 </form> <!--end::Form-->
                             </div> <!--end::Horizontal Form-->
                         </div>
+
+                        <div class="card-body table-responsive">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>Kode Barang</th>
+                                        <th>Nama Barang</th>
+                                        <th>Satuan</th>
+                                        <th>Exp Date</th>
+                                        <th>Kode Penerimaan</th>
+                                        <th>Jumlah PO</th>
+                                        <th>Belum Terima</th>
+                                        <th>Jumlah Terima</th>
+                                        <th>Harga</th>
+                                        <th>Diskon</th>
+                                        <th>Diskon (Rp)</th>
+                                        <th>Subtotal</th>
+                                        <th class="text-end">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="penerimaan_detail">
+                                    <tr>
+                                        <td><input type="text" class="form-control" name="kode_barang[]"></td>
+                                        <td><input type="text" class="form-control" name="nama_barang[]"></td>
+                                        <td><input type="text" class="form-control" name="satuan[]"></td>
+                                        <td><input type="date" class="form-control" name="exp_date[]"></td>
+                                        <td><input type="text" class="form-control" name="kode_penerimaan[]"></td>
+                                        <td><input type="text" class="form-control" name="jumlah_po[]"></td>
+                                        <td><input type="text" class="form-control" name="belum_terima[]"></td>
+                                        <td><input type="text" class="form-control" name="jumlah_terima[]"></td>
+                                        <td><input type="text" class="form-control" name="harga[]"></td>
+                                        <td><input type="text" class="form-control" name="diskon[]"></td>
+                                        <td><input type="text" class="form-control" name="diskon_rp[]"></td>
+                                        <td><input type="text" class="form-control" name="subtotal[]"></td>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>                            
+                        </div>
       </section> 
 </main> 
 @endsection
