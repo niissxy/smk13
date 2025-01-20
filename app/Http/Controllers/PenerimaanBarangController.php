@@ -65,7 +65,6 @@ class PenerimaanBarangController extends Controller
             'nominal' => $request->nominal,
             'tipe_penerimaan' => $request->tipe_penerimaan,
             'tipe_pembayaran' => $request->tipe_pembayaran,
-            'created_at' => now(),
             'created_id' => $user->name
         ];
     
