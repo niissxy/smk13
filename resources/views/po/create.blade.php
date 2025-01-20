@@ -71,8 +71,8 @@
                                     <div class="col-sm-10">
                                         <input autofocus
                                             class="form-control @error('tgl_kirim') is-invalid @enderror"
-                                            name="tgl_kirim" required type="text"
-                                            value="{{ old('tgl_kirim , date('Y-m-d')') }}">
+                                            name="tgl_kirim" required type="date"
+                                            value="'tgl_kirim' , date('Y-m-d')">
                                     </div>
                                 </div>
                                 

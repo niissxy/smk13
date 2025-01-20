@@ -64,8 +64,8 @@ class PoController extends Controller
 
         $data = [
             'kode_po' => $request->kode_po,
-            'tgl_po' => $request->tgl_po,
-            'tgl_kirim' => $request->kode_po,
+            'tgl_po' => $request->tgl_po ?? date('Y-m-d'),
+            'tgl_kirim' => $request->kode_po ?? date('Y-m-d'),
             'suplier' => $request->tgl_po,
             'tipe_po' => $request->kode_po,
             'top' => $request->tgl_po,
@@ -114,7 +114,7 @@ class PoController extends Controller
         $data = [
             'kode_po' => $request->kode_po,
             'tgl_po' => $request->tgl_po ?? date('Y-m-d'),
-            'tgl_kirim' => $request->kode_po,
+            'tgl_kirim' => $request->kode_po ?? date('Y-m-d'),
             'suplier' => $request->tgl_po,
             'tipe_po' => $request->kode_po,
             'top' => $request->tgl_po,
