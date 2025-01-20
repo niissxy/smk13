@@ -19,7 +19,6 @@ class PenerimaanBarang extends Model
         'no_faktur',
         'tgl_faktur',
         'user',
-        'gudang',
         'nominal',
         'tipe_penerimaan',
         'tipe_pembayaran',

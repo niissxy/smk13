@@ -43,7 +43,7 @@ class PenerimaanBarangController extends Controller
         $suplier = Suplier::all();
         $penerimaan_detail = PenerimaanDetail::all();
         $penerimaan = PenerimaanBarang::all();
-        return view('penerimaan.create', compact('penerimaan_detail', 'penerimaan', 'po', 'satuan', 'barang'));
+        return view('penerimaan.create', compact('penerimaan_detail', 'penerimaan', 'po', 'satuan', 'barang', 'suplier'));
     }
 
     /**
@@ -62,7 +62,6 @@ class PenerimaanBarangController extends Controller
             'no_faktur' => $request->no_faktur,
             'tgl_faktur' => $request->tgl_faktur,
             'user' => $request->user,
-            'gudang' => $request->gudang,
             'nominal' => $request->nominal,
             'tipe_penerimaan' => $request->tipe_penerimaan,
             'tipe_pembayaran' => $request->tipe_pembayaran,

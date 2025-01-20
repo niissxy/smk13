@@ -59,7 +59,7 @@
                                                         <div class="col-sm-10">
                                                             <input autofocus
                                                                 class="form-control @error('tgl_penerimaan') is-invalid @enderror"
-                                                                name="tgl_penerimaan" required type="text"
+                                                                name="tgl_penerimaan" required type="date"
                                                                 value="{{ old('tgl_penerimaan') }}">
                                                         </div>
                                                     </div>
@@ -98,7 +98,7 @@
                                                     </select>
                                                     </div>
                                                     </div>
-                                                    <div class="row mb-3">
+                                                    <!-- <div class="row mb-3">
                                                         <label class="col-sm-2 col-form-label" for="name">Kode PO</label>
                                                         <div class="col-sm-10">
                                                             <input autofocus
@@ -106,7 +106,7 @@
                                                                 name="kode_po" required type="text"
                                                                 value="{{ old('kode_po') }}">
                                                         </div>
-                                                    </div>
+                                                    </div> -->
                                                     <div class="row mb-3">
                                                         <label class="col-sm-2 col-form-label" for="name">No Faktur</label>
                                                         <div class="col-sm-10">
@@ -121,7 +121,7 @@
                                                         <div class="col-sm-10">
                                                             <input autofocus
                                                                 class="form-control @error('tgl_faktur') is-invalid @enderror"
-                                                                name="tgl_faktur" required type="text"
+                                                                name="tgl_faktur" required type="date"
                                                                 value="{{ old('tgl_faktur') }}">
                                                         </div>
                                                     </div>
@@ -133,17 +133,6 @@
                                                                 name="user" required type="text"
                                                                 value="{{ old('user') }}">
                                                         </div>
-                                                    </div>
-                                                    <div class="row mb-3">
-                                                        <label class="col-sm-2 col-form-label" for="gudang">Gudang</label>
-                                                    <div class="col-sm-10">
-                                                        <select class="form-select" name="gudang" id="gudang">
-                                                            <option value="">-- Pilih Gudang --</option>
-                                                            <option value="gudang1">Gudang 1</option>
-                                                            <option value="gudang2">Gudang 2</option>
-                                                            <option value="gudang3">Gudang 3</option>
-                                                        </select>
-                                                    </div>
                                                     </div>
                                                     <div class="row mb-3">
                                                         <label class="col-sm-2 col-form-label" for="name">Nominal</label>
