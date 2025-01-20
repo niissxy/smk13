@@ -119,6 +119,8 @@ Route::get('po', [PoController::class, 'index'])->name('po.index')->middleware('
 Route::delete('po/{kode_po}', [PoController::class, 'destroy'])->name('po.destroy')->middleware('auth');
 Route::get('po/create', [PoController::class, 'create'])->name('po.create')->middleware('auth');
 Route::post('po', [PoController::class, 'store'])->name('po.store')->middleware('auth');
+Route::get('po/{kode_po}/edit', [PoController::class, 'edit'])->name('po.edit')->middleware('auth');
+Route::put('po/{kode_po}', [PoController::class, 'update'])->name('po.update')->middleware('auth');
 
 //gudang
 Route::get('gudang', [GudangController::class, 'index'])->name('gudang.index');

@@ -97,7 +97,12 @@ class PoController extends Controller
      */
     public function edit(Po $po)
     {
-        //
+        $user = User::all();
+        $po = DB::table('po_header')->where('kode_po', $kode_po)->first();
+        return  view('po/edit', [
+            'user' => $user,
+            'po' => $po
+        ]);
     }
 
     /**
@@ -105,7 +110,25 @@ class PoController extends Controller
      */
     public function update(Request $request, Po $po)
     {
-        //
+        $user = auth()->user();
+        $data = [
+            'kode_po' => $request->kode_po,
+            'tgl_po' => $request->tgl_po,
+            'tgl_kirim' => $request->kode_po,
+            'suplier' => $request->tgl_po,
+            'tipe_po' => $request->kode_po,
+            'top' => $request->tgl_po,
+            'tipe_top' => $request->kode_po,
+            'pic_terima' => $user->name, // Nama yang memperbarui, bisa diisi sama pada saat pembuatan
+        ];
+
+        Po::where('kode_po', $kode_po)->update($data);
+
+        if ($data) {
+            return redirect()->route('po.index')->with('success', 'Data berhasil diubah');
+        } else {
+            return redirect()->route('po.index')->with('error', 'Data gagal diubah');
+        }
     }
 
     /**
