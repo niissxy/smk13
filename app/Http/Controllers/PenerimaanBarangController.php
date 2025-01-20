@@ -91,7 +91,22 @@ class PenerimaanBarangController extends Controller
      */
     public function edit(PenerimaanBarang $penerimaanBarang)
     {
-        //
+        $user = User::all();
+        $barang = Barang::all();
+        $satuan = Satuan::all();
+        $po = Po::all();
+        $suplier = Suplier::all();
+        $penerimaan_detail = PenerimaanDetail::all();
+        $penerimaan = PenerimaanBarang::where('kode_penerimaan', $kode_penerimaan)->first();
+        return  view('penerimaan/edit', [
+            'user' => $user,
+            'penerimaan' => $penerimaan,
+            'penerimaan_detail' => $penerimaan_detail,
+            'barang' => $barang,
+            'satuan' => $satuan,
+            'po' => $po,
+            'suplier' => $suplier,
+        ]);
     }
 
     /**
