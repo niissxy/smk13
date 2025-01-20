@@ -30,7 +30,10 @@ class PenjualanController extends Controller
         $customers = Customer::all();
         $penjualan_detail = PenjualanDetail::all();
         $penjualan = Penjualan::all();
-        return view('penjualan.create', compact('penjualan_detail', 'penjualan', 'customers', 'barang'));
+        $gudang1Items = DB::table('xtb_gudang1')->select('kode_barang', 'nama_barang')->get();
+        $gudang2Items = DB::table('xtb_gudang2')->select('kode_barang', 'nama_barang')->get();
+        $gudang3Items = DB::table('xtb_gudang3')->select('kode_barang', 'nama_barang')->get();
+        return view('penjualan.create', compact('penjualan_detail', 'penjualan', 'customers', 'barang', 'gudang1Items', 'gudang2Items', 'gudang3Items'));
     }
 
     /**
@@ -72,5 +75,4 @@ class PenjualanController extends Controller
     {
         //
     }
-
 }

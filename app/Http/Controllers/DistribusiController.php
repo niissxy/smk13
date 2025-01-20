@@ -10,6 +10,7 @@ use App\Models\Jenis;
 use App\Models\User;
 use App\Models\DistribusiHeader;
 use App\Models\DistribusiDetail;
+use App\Models\Satuan;
 
 class DistribusiController extends Controller
 {
@@ -28,37 +29,51 @@ class DistribusiController extends Controller
 
     public function create()
     {
-          
-        $barang = DB::table('xtb_barang')->get();
-        $satuan = DB::table('xtb_satuan')->get();
-        return view('barang.create', compact('barang', 'satuan'));
+        // Ambil data barang dan satuan untuk dropdown
+        $barang = Barang::all();
+        $satuan = Satuan::all();
+        
+        return view('distribusi.create', compact('barang', 'satuan'));
     }
 
     public function store(Request $request)
     {
+        // Validasi input
+        $request->validate([
+            'kode' => 'required|unique:distribusi_headers,kode',
+            'tanggal' => 'required|date',
+            'gudang_asal' => 'required|string',
+            'keterangan' => 'nullable|string',
+            'barang' => 'required|array', // Menangani banyak barang
+            'quantity' => 'required|array', // Menangani banyak quantity
+            'satuan' => 'required|array', // Menangani banyak satuan
+        ]);
+
         $user = auth()->user();
 
+        // Mulai transaksi untuk memastikan integritas data
         DB::transaction(function () use ($request, $user) {
-            Barang::create([
-                'kode_barang' => $request->kode_barang,
-                'nama_barang' => $request->nama_barang,
-                'satuan' => $request->satuan,
-                'stok' => 0,
-                'harga_jual' => $request->harga_jual,
-                'id_jenis' => $request->id_jenis,
-                'created_at' => now(),
-                'created_id' => $user->name,
-                'user_id' => $user->id,
+            // Simpan data header distribusi
+            $distribusiHeader = DistribusiHeader::create([
+                'kode' => $request->kode,
+                'tanggal' => $request->tanggal,
+                'gudang_asal' => $request->gudang_asal,
+                'keterangan' => $request->keterangan,
+                'created_by' => $user->id,
             ]);
 
-            DB::table('xtb_stok')->insert([
-                'kode_barang' => $request->kode_barang,
-                'stok' => $request->stok ?? 0,
-                'created_at' => now(),
-            ]);
+            // Simpan data detail distribusi
+            foreach ($request->barang as $key => $barang) {
+                DistribusiDetail::create([
+                    'header_id' => $distribusiHeader->id,
+                    'kode_barang' => $barang,
+                    'quantity' => $request->quantity[$key],
+                    'keterangan' => $request->keterangan[$key],
+                ]);
+            }
         });
 
-        return redirect()->route('barang.index')->with('success', 'Data berhasil ditambahkan');
+        return redirect()->route('distribusi.index')->with('success', 'Data distribusi berhasil disimpan');
     }
 
     public function edit(string $kode_barang)
