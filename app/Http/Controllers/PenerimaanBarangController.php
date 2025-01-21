@@ -11,8 +11,9 @@ use App\Models\PenerimaanBarang;
 use App\Models\Barang;
 use App\Models\PenerimaanDetail;
 use App\Models\Satuan;
-use App\Models\Po;
+use App\Models\PoHeader;
 use App\Models\Suplier;
+// use App\Models\Suplier;
 use App\Models\User;
 
 class PenerimaanBarangController extends Controller
@@ -39,11 +40,13 @@ class PenerimaanBarangController extends Controller
     {
         $barang = Barang::all();
         $satuan = Satuan::all();
-        $po = Po::all();
-        $suplier = Suplier::all();
+        $po = PoHeader::all();
+        $suplier1Items = DB::table('xtb_suplier1')->select('kode_barang', 'nama_barang', 'satuan')->get();
+        $suplier2Items = DB::table('xtb_suplier2')->select('kode_barang', 'nama_barang', 'satuan')->get();
+        $suplier3Items = DB::table('xtb_suplier3')->select('kode_barang', 'nama_barang', 'satuan')->get();
         $penerimaan_detail = PenerimaanDetail::all();
         $penerimaan = PenerimaanBarang::all();
-        return view('penerimaan.create', compact('penerimaan_detail', 'penerimaan', 'po', 'satuan', 'barang', 'suplier'));
+        return view('penerimaan.create', compact('penerimaan_detail', 'penerimaan', 'po', 'satuan', 'barang', 'suplier1Items', 'suplier2Items', 'suplier3Items'));
     }
 
     /**
@@ -64,8 +67,7 @@ class PenerimaanBarangController extends Controller
             'user' => $request->user,
             'nominal' => $request->nominal,
             'tipe_penerimaan' => $request->tipe_penerimaan,
-            'tipe_pembayaran' => $request->tipe_pembayaran,
-            'created_id' => $user->name
+            'tipe_pembayaran' => $request->tipe_pembayaran
         ];
     
         $data = PenerimaanBarang::create($data); // Menggunakan model Barang
