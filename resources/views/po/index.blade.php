@@ -70,12 +70,12 @@
                                     <tbody>
                                         @foreach ($po_header as $item)
                                         <tr>
-                                            <td>{{$loop -> iteration}}</td>
-                                            <td>{{$item -> kode_po}}</td>
-                                            <td>{{$item -> tgl_po}}</td>
-                                            <td>{{$item -> suplier}}</td>
-                                            <td>{{$item -> nominal}}</td>
-                                            <td>{{$item -> tipe_po}}</td>
+                                            <td>{{$loop ->iteration}}</td>
+                                            <td>{{$item ->kode_po}}</td>
+                                            <td>{{$item ->tgl_po}}</td>
+                                            <td>{{$item ->suplier}}</td>
+                                            <td>{{$item ->nominal}}</td>
+                                            <td>{{$item ->tipe_po}}</td>
                                             <td align="end"> 
                                                 <a href="{{ url('po/' .$item->kode_po.'/edit')}}" class="btn btn-outline-success">
                                                 <span class="bi bi-pencil-square" style="font-size: 12px"></span></a>
