@@ -68,7 +68,7 @@
                                     </thead>
 
                                     <tbody>
-                                        @foreach ($po as $item)
+                                        @foreach ($po_header as $item)
                                         <tr>
                                             <td>{{$loop -> iteration}}</td>
                                             <td>{{$item -> kode_po}}</td>

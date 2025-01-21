@@ -127,7 +127,7 @@
                                             {{ Auth::user()->name }}
                                         </div>
                                 </div> 
-
+                                
                                 {{-- <div class="row mb-3">
                                     <label class="col-sm-2 col-form-label" for="name">Created Time</label>
                                         <div class="col-sm-10">
@@ -150,9 +150,185 @@
 
                             </div> <!--end::Body--> <!--begin::Footer-->
                         <div class="card-footer"> <button type="submit" class="btn btn-warning">Save</button> <button type="submit" class="btn float-end">Cancel</button> </div> <!--end::Footer-->
+
+                        <div class="card-header">
+                            <table width="100%" border="0" cellpading="0" cellspacing="0">
+                                <tr>
+                                    <td>
+                                        <div align="">
+                                            <button type="button" class="btn btn-outline-warning btn-sm add_item_btn" id="addRow">
+                                                <span class="bi bi-plus-circle" style="font- size: 16px"> Add More Row</span>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+
+                        <div class="card-body table-responsive">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>Kode PR</th>
+                                        <th>Nama Barang</th>
+                                        <th>Satuan</th>
+                                        <th>Quantity PO</th>
+                                        <th>Harga</th>
+                                        <th>Disc %</th>
+                                        <th>Disc Nominal</th>
+                                        <th>Subtotal</th>
+                                        <th class="text-end">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="purchase_order">
+                                    <tr>
+                                        <td>
+                                            <div class="row mb-3">
+                                                <div class="col-sm-10">
+                                                    <select class="form-control" id="kode_pr" name="kode_pr" required>
+                                                        <option value="">Pilih Kode PR</option>
+                                                        @foreach ($po_detail as $item)
+                                                            <option value="{{ $item->kode_pr }}">
+                                                                {{ $item->kode_pr }}
+                                                            </option>
+                                                        @endforeach
+                                                    </select>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <div class="row mb-3">
+                                                <div class="col-sm-10">
+                                                    <select class="form-control" id="nama_barang" name="nama_barang" required>
+                                                        <option value="">Pilih Barang</option>
+                                                        @foreach ($po_detail as $item)
+                                                            <option value="{{ $item->nama_barang }}">
+                                                                {{ $item->nama_barang }}
+                                                            </option>
+                                                        @endforeach
+                                                    </select>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <div class="row mb-3">
+                                                <div class="col-sm-10">
+                                                    <select class="form-control" id="satuan" name="satuan" required>
+                                                        <option value="">Pilih Satuan</option>
+                                                        @foreach ($satuan as $item)
+                                                            <option value="{{ $item->id_satuan }}">
+                                                                {{ $item->satuan }}
+                                                            </option>
+                                                        @endforeach
+                                                    </select>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <div class="row mb-3">
+                                                <div class="col-sm-10">
+                                                    <select class="form-control" id="harga" name="harga" required>
+                                                        <option value="">Harga</option>
+                                                        @foreach ($po_detail as $item)
+                                                            <option value="{{ $item->harga }}">
+                                                                {{ $item->harga }}
+                                                            </option>
+                                                        @endforeach
+                                                    </select>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <div class="row mb-3">
+                                                <div class="col-sm-10">
+                                                    <select class="form-control" id="disc" name="disc" required>
+                                                        <option value="">Disc %</option>
+                                                        @foreach ($po_detail as $item)
+                                                            <option value="{{ $item->disc }}">
+                                                                {{ $item->disc }}
+                                                            </option>
+                                                        @endforeach
+                                                    </select>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <div class="row mb-3">
+                                                <div class="col-sm-10">
+                                                    <select class="form-control" id="disc_nominal" name="disc_nominal" required>
+                                                        <option value="">Disc Nominal</option>
+                                                        @foreach ($po_detail as $item)
+                                                            <option value="{{ $item->disc_nominal }}">
+                                                                {{ $item->disc_nominal }}
+                                                            </option>
+                                                        @endforeach
+                                                    </select>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <div class="row mb-3">
+                                                <div class="col-sm-10">
+                                                    <select class="form-control" id="subtotal" name="subtotal" required>
+                                                        <option value="">Subtotal</option>
+                                                        @foreach ($po_detail as $item)
+                                                            <option value="{{ $item->subtotal }}">
+                                                                {{ $item->subtotal }}
+                                                            </option>
+                                                        @endforeach
+                                                    </select>
+                                                </div>
+                                            </div>
+                                        </td>
+
+                                        <td><input type="number" class="form-control" name="quantity[]"></td>
+                                        <td>
+                                            <button type="button" class="btn btn-outline-danger btn-sm" onclick="deleteRow(this)">
+                                                <span class="bi bi-x-circle" style="font-size: 16px"></span>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>                            
+                        </div>
                     </div> <!--end::Horizontal Form-->
                 </form> <!--end::Form-->       
         </div>
     </section> 
 </main> 
 @endsection
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+    const addRowBtn = document.getElementById('addRow');
+    const distribusiDetail = document.getElementById('purchase_order');
+
+    // Fungsi untuk menambahkan baris baru
+    addRowBtn.addEventListener('click', function () {
+        const newRow = document.createElement('tr');
+        newRow.innerHTML = `
+            <td>
+                <select class="form-select kode_pr" name="kode_pr[]">
+                    <option value="">-- Pilih Kode PR --</option>
+                </select>
+            </td>
+            <td><input type="text" class="form-control" name="nama_barang[]" readonly></td>
+            <td><input type="number" class="form-control" name="quantity[]"></td>
+            <td>
+                <button type="button" class="btn btn-outline-danger btn-sm" onclick="deleteRow(this)">
+                    <span class="bi bi-x-circle" style="font-size: 16px"></span>
+                </button>
+            </td>`;
+
+        distribusiDetail.appendChild(newRow);
+        updateKodePR(); // Perbarui kode pr untuk baris baru
+    });
+});
+
+// Fungsi untuk menghapus baris
+function deleteRow(button) {
+    const row = button.closest('tr');
+    row.remove();
+}
+
+</script>
