@@ -57,67 +57,90 @@ class PenerimaanBarangController extends Controller
         $user = User::all();
         $user = auth()->user();
     
-        $request->validate([
-        'tgl_penerimaan' => 'required|date',
-        'kode_penerimaan' => 'required|string|unique:pb_header',
-        'suplier' => 'required|string|max:255',
-        'kode_po' => 'required|string|max:255',
-        'no_faktur' => 'required|string|max:255',
-        'tgl_faktur' => 'required|date',
-        'user' => 'required|string',
-        'nominal' => 'required|numeric',
-        'tipe_penerimaan' => 'required|string|max:255',
-        'tipe_pembayaran' => 'required|string|max:255',
-        'kode_barang' => 'required|array',
-        'nama_barang' => 'required|array',
-        'satuan' => 'required|array',
-        'exp_date' => 'required|array',
-        'kode_penerimaan' => 'required|string',
-        'jumlah_po' => 'required|array',
-        'belum_terima' => 'required|array',
-        'jumlah_terima' => 'required|array',
-        'harga' => 'required|array',
-        'diskon' => 'required|array',
-        'diskon_rp' => 'required|array',
-        'subtotal' => 'required|array',
-        ]);
-
-        $user = auth()->user();
-
-            // Simpan data header distribusi
-            $penerimaan = PenerimaanBarang::create([
-                'tgl_penerimaan' => $request->tgl_penerimaan,
-                'kode_penerimaan' => $request->kode_penerimaan,
-                'suplier' => $request->suplier,
-                'kode_po' => $request->kode_po,
-                'no_faktur' => $request->no_faktur,
-                'tgl_faktur' => $request->tgl_faktur,
-                'user' => $request->user,
-                'nominal' => $request->kode_po,
-                'tipe_penerimaan' => $request->tipe_penerimaan,
-                'tipe_pembayaran' => $request->tipe_pembayaran,
-                // 'created_by' => $user->id,
+        try {
+            // Validasi input
+            $request->validate([
+                'kode' => 'required|string|max:20',
+                'tanggal' => 'required|date',
+                'gudang_asal' => 'required|string|in:gudang1,gudang2,gudang3',
+                'customer_name' => 'required|string|max:255',
+                'kode_barang' => 'required|array',
+                'kode_barang.*' => 'required|string|max:20',
+                'quantity' => 'required|array',
+                'quantity.*' => 'required|numeric|min:1',
+                'harga' => 'required|array',
+                'harga.*' => 'required|numeric|min:0',
             ]);
-
-            // Simpan data detail distribusi
-            foreach ($request->kode_barang as $key => $kodeBarang) {
-                PenerimaanDetail::create([
-                    'kode_barang' => $kodeBarang,
+    
+            DB::beginTransaction();
+    
+            // Simpan Header
+            $penjualanHeader = PenjualanHeader::create([
+                'kode' => $request->kode,
+                'tanggal' => $request->tanggal,
+                'gudang_asal' => $request->gudang_asal,
+                'customer_name' => $request->customer_name,
+                'keterangan_header' => $request->keterangan_header,
+                'total' => $request->total,
+                'diskon' => $request->diskon,
+            ]);
+    
+            if (!$penjualanHeader) {
+                throw new \Exception('Gagal menyimpan header penjualan');
+            }
+    
+            // Tentukan tabel stok berdasarkan gudang_asal
+            $stockTable = 'xtb_stok' . substr($request->gudang_asal, -1);
+    
+            // Proses Detail
+            foreach ($request->kode_barang as $key => $kode_barang) {
+                $barang = DB::table($stockTable)
+                    ->where('kode_barang', $kode_barang)
+                    ->lockForUpdate()
+                    ->first();
+    
+                if (!$barang) {
+                    throw new \Exception("Barang {$kode_barang} tidak ditemukan di {$stockTable}");
+                }
+    
+                $requestedQuantity = (int)$request->quantity[$key];
+                if ($barang->stok < $requestedQuantity) {
+                    throw new \Exception("Stok tidak mencukupi untuk {$kode_barang}. Tersedia: {$barang->stok}, Diminta: {$requestedQuantity}");
+                }
+    
+                // Update stok barang
+                DB::table($stockTable)
+                    ->where('kode_barang', $kode_barang)
+                    ->update([
+                        'stok' => DB::raw("stok - {$requestedQuantity}"),
+                    ]);
+    
+                // Insert detail penjualan
+                DB::table('penjualan_detail')->insert([
+                    'kode' => $penjualanHeader->kode,
+                    'kode_barang' => $kode_barang,
                     'nama_barang' => $request->nama_barang[$key],
-                    'satuan' => $request->satuan[$key],
-                    'exp_date' => $request->exp_date[$key],
-                    'kode_penerimaan' => $request->kode_penerimaan[$key],
-                    'jumlah_po' => $request->jumlah_po[$key] ?? 0,
-                    'belum_terima' => $request->belum_terima[$key] ?? 0,
-                    'jumlah_terima' => $request->jumlah_terima[$key],
+                    'stok' => $barang->stok - $requestedQuantity,
+                    'quantity' => $requestedQuantity,
                     'harga' => $request->harga[$key],
-                    'diskon' => $request->diskon[$key],
-                    'diskon_rp' => $request->diskon_rp[$key],
-                    'subtotal' => $request->subtotal[$key],
+                    'keterangan_detail' => $request->keterangan_detail[$key] ?? null,
+                    'created_at' => now(),
+                    'updated_at' => now(),
                 ]);
             }
-
-            return redirect()->route('penerimaan.index')->with('success', 'Data penerimaan barang berhasil disimpan');
+    
+            DB::commit();
+    
+            return redirect()->route('penjualan.index')
+                ->with('success', 'Data penjualan berhasil disimpan.');
+        } catch (\Exception $e) {
+            DB::rollBack();
+            Log::error('Terjadi kesalahan: ' . $e->getMessage());
+    
+            return redirect()->back()
+                ->withInput()
+                ->with('error', 'Gagal menyimpan: ' . $e->getMessage());
+        }
     }
     
 
