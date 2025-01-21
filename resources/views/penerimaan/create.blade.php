@@ -83,18 +83,14 @@
                                                             </select> 
                                     </div>
                                 </div>
-                                                    <div class="row mb-3">
-                                                        <label class="col-sm-2 col-form-label" for="id_jenis">Kode PO</label>
-                                                    <div class="col-sm-10">
-                                                    <select class="form-control" id="kode_po" name="kode_po" required>
-                                                        <option value="">Pilih Kode PO</option>
-                                                            @foreach ($po as $item)
-                                                        <option value="{{ $item->kode_po }}">
-                                                        {{ $item->kode_po }}
-                                                    </option>
-                                                    @endforeach
-                                                    </select>
-                                                    </div>
+                                <div class="row mb-3">
+                                                        <label class="col-sm-2 col-form-label" for="name">Kode PO</label>
+                                                        <div class="col-sm-10">
+                                                            <input autofocus
+                                                                class="form-control @error('kode_po') is-invalid @enderror"
+                                                                name="kode_po" required type="text"
+                                                                value="{{ old('kode_po') }}">
+                                                        </div>
                                                     </div>
                                                     <!-- <div class="row mb-3">
                                                         <label class="col-sm-2 col-form-label" for="name">Kode PO</label>
@@ -199,7 +195,7 @@
                                         <th>Belum Terima</th>
                                         <th>Jumlah Terima</th>
                                         <th>Harga</th>
-                                        <th>Diskon</th>
+                                        <th>Diskon%</th>
                                         <th>Diskon (Rp)</th>
                                         <th>Subtotal</th>
                                         <th class="text-end">Aksi</th>
@@ -219,7 +215,7 @@
                                         <td><input type="number" class="form-control" name="jumlah_po[]"></td>
                                         <td><input type="number" class="form-control" name="belum_terima[]"></td>
                                         <td><input type="number" class="form-control" name="jumlah_terima[]"></td>
-                                        <td><input type="double" class="form-control" name="harga[]"></td>
+                                        <td><input type="number" class="form-control" name="harga[]"></td>
                                         <td><input type="number" class="form-control" name="diskon[]"></td>
                                         <td><input type="number" class="form-control" name="diskon_rp[]"></td>
                                         <td><input type="number" class="form-control" name="subtotal[]"></td>
@@ -264,19 +260,19 @@
             }
         }
 
-        // Fungsi untuk mengisi nama barang berdasarkan kode barang
+        // Fungsi untuk mengisi nama barang dan diskon berdasarkan kode barang
         function updateNamaBarang(selectElement) {
             const selectedKode = selectElement.value;
             const selectedSuplier = suplierSelect.value;
             const namaBarangInput = selectElement.closest('tr').querySelector('input[name="nama_barang[]"]');
             const satuanInput = selectElement.closest('tr').querySelector('input[name="satuan[]"]');
-            const diskonInput = selectElement.closest('tr').querySelector('input[name="diskon[]"]');
+            // const diskonInput = selectElement.closest('tr').querySelector('input[name="diskon[]"]');
 
             if (suplierData[selectedSuplier]) {
                 const barang = suplierData[selectedSuplier].find(item => item.kode_barang === selectedKode);
                 namaBarangInput.value = barang ? barang.nama_barang : ''; // Isi nama barang atau kosongkan
                 satuanInput.value = barang ? barang.satuan : '';
-                diskonInput.value = barang ? barang.diskon : ''; 
+                // diskonInput.value = barang ? barang.diskon : ''; // Isi diskon atau kosongkan
             }
         }
 
@@ -285,10 +281,11 @@
             const allKodeBarangDropdowns = penerimaanDetail.querySelectorAll('.kode_barang');
             allKodeBarangDropdowns.forEach(dropdown => {
                 updateKodeBarang(dropdown);
-                // Reset nama dan satuan saat suplier berubah
-                dropdown.closest('tr').querySelector('input[name="nama_barang[]"]').value = '';
-                dropdown.closest('tr').querySelector('input[name="satuan[]"]').value = '';
-                dropdown.closest('tr').querySelector('input[name="diskon[]"]').value = '';
+                // Reset nama, satuan, dan diskon saat suplier berubah
+                const row = dropdown.closest('tr');
+                row.querySelector('input[name="nama_barang[]"]').value = '';
+                row.querySelector('input[name="satuan[]"]').value = '';
+                // row.querySelector('input[name="diskon[]"]').value = '';
             });
         });
 
@@ -308,7 +305,7 @@
                 <td><input type="number" class="form-control" name="jumlah_po[]"></td>
                 <td><input type="number" class="form-control" name="belum_terima[]"></td>
                 <td><input type="number" class="form-control" name="jumlah_terima[]"></td>
-                <td><input type="double" class="form-control" name="harga[]"></td>
+                <td><input type="number" class="form-control" name="harga[]"></td>
                 <td><input type="number" class="form-control" name="diskon[]"></td>
                 <td><input type="number" class="form-control" name="diskon_rp[]"></td>
                 <td><input type="number" class="form-control" name="subtotal[]"></td>
@@ -323,7 +320,7 @@
             const newKodeBarangDropdown = newRow.querySelector('.kode_barang');
             updateKodeBarang(newKodeBarangDropdown);
 
-            // Tambahkan event listener untuk mengisi nama barang
+            // Tambahkan event listener untuk mengisi nama barang dan diskon
             newKodeBarangDropdown.addEventListener('change', function () {
                 updateNamaBarang(newKodeBarangDropdown);
             });
@@ -337,6 +334,7 @@
         });
     });
 
+
     // Fungsi untuk menghapus baris
     function deleteRow(button) {
         const row = button.closest('tr');
@@ -345,31 +343,31 @@
 
 
         // Fungsi untuk menghitung diskon dan subtotal
-        function calculateValues(row) {
-            const jumlahTerima = row.querySelector('input[name="jumlah_terima[]"]');
-            const harga = row.querySelector('input[name="harga[]"]');
-            const diskon = row.querySelector('input[name="diskon[]"]');
-            const diskonRp = row.querySelector('input[name="diskon_rp[]"]');
-            const subtotal = row.querySelector('input[name="subtotal[]"]');
+        // function calculateValues(row) {
+        //     const jumlahTerima = row.querySelector('input[name="jumlah_terima[]"]');
+        //     const harga = row.querySelector('input[name="harga[]"]');
+        //     const diskon = row.querySelector('input[name="diskon[]"]');
+        //     const diskonRp = row.querySelector('input[name="diskon_rp[]"]');
+        //     const subtotal = row.querySelector('input[name="subtotal[]"]');
 
-            const jumlahTerimaValue = parseFloat(jumlahTerima.value) || 0;
-            const hargaValue = parseFloat(harga.value) || 0;
-            const diskonValue = parseFloat(diskon.value) || 0;
+        //     const jumlahTerimaValue = parseFloat(jumlahTerima.value) || 0;
+        //     const hargaValue = parseFloat(harga.value) || 0;
+        //     const diskonValue = parseFloat(diskon.value) || 0;
 
-            // Hitung diskon dalam bentuk Rp
-            const diskonRpValue = (diskonValue / 100) * hargaValue;
-            diskonRp.value = diskonRpValue.toFixed(2);
+        //     // Hitung diskon dalam bentuk Rp
+        //     const diskonRpValue = (diskonValue / 100) * hargaValue;
+        //     diskonRp.value = diskonRpValue.toFixed(2);
 
-            // Hitung subtotal
-            const subtotalValue = (hargaValue - diskonRpValue) * jumlahTerimaValue;
-            subtotal.value = subtotalValue.toFixed(2);
-        }
+        //     // Hitung subtotal
+        //     const subtotalValue = (hargaValue - diskonRpValue) * jumlahTerimaValue;
+        //     subtotal.value = subtotalValue.toFixed(2);
+        // }
 
-        // Tambahkan event listener untuk setiap input yang relevan
-        penerimaanDetail.addEventListener('input', function (event) {
-            const row = event.target.closest('tr');
-            if (row) {
-                calculateValues(row);
-            }
-        });
+        // // Tambahkan event listener untuk setiap input yang relevan
+        // penerimaanDetail.addEventListener('input', function (event) {
+        //     const row = event.target.closest('tr');
+        //     if (row) {
+        //         calculateValues(row);
+        //     }
+        // });
 </script>

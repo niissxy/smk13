@@ -13,7 +13,6 @@ use App\Models\PenerimaanDetail;
 use App\Models\Satuan;
 use App\Models\PoHeader;
 use App\Models\Suplier;
-// use App\Models\Suplier;
 use App\Models\User;
 
 class PenerimaanBarangController extends Controller
@@ -54,28 +53,69 @@ class PenerimaanBarangController extends Controller
      */
     public function store(Request $request)
     {
+
         $user = User::all();
         $user = auth()->user();
     
-        $data = [
-            'tgl_penerimaan' => $request->tgl_penerimaan,
-            'kode_penerimaan' => $request->kode_penerimaan,
-            'suplier' => $request->suplier,
-            'kode_po' => $request->kode_po,
-            'no_faktur' => $request->no_faktur,
-            'tgl_faktur' => $request->tgl_faktur,
-            'user' => $request->user,
-            'nominal' => $request->nominal,
-            'tipe_penerimaan' => $request->tipe_penerimaan,
-            'tipe_pembayaran' => $request->tipe_pembayaran
-        ];
-    
-        $data = PenerimaanBarang::create($data); // Menggunakan model Barang
-        if ($data) {
-            return redirect()->route('penerimaan.index')->with('success', 'Data berhasil ditambahkan');
-        } else {
-            return redirect()->route('penerimaan.index')->with('error', 'Data gagal ditambahkan');
-        }
+        $request->validate([
+           'tgl_penerimaan' => 'required|date',
+        'kode_penerimaan' => 'required|string|max:255',
+        'suplier' => 'required|string|max:255',
+        'kode_po' => 'required|string|max:255',
+        'no_faktur' => 'required|string|max:255',
+        'tgl_faktur' => 'required|date',
+        'nominal' => 'required|numeric',
+        'tipe_penerimaan' => 'required|string|max:255',
+        'tipe_pembayaran' => 'required|string|max:255',
+        'kode_barang' => 'required|array',
+        'nama_barang' => 'required|array',
+        'satuan' => 'required|array',
+        'exp_date' => 'required|array',
+        'jumlah_po' => 'required|array',
+        'belum_terima' => 'required|array',
+        'jumlah_terima' => 'required|array',
+        'harga' => 'required|array',
+        'diskon' => 'required|array',
+        'diskon_rp' => 'required|array',
+        'subtotal' => 'required|array',
+        ]);
+
+        $user = auth()->user();
+
+            // Simpan data header distribusi
+            $penerimaan = PenerimaanBarang::create([
+                'tgl_penerimaan' => $request->tgl_penerimaan,
+                'kode_penerimaan' => $request->kode_penerimaan,
+                'suplier' => $request->suplier,
+                'kode_po' => $request->kode_po,
+                'no_faktur' => $request->no_faktur,
+                'tgl_faktur' => $request->tgl_faktur,
+                'user' => $request->user,
+                'nominal' => $request->kode_po,
+                'tipe_penerimaan' => $request->tipe_penerimaan,
+                'tipe_pembayaran' => $request->tipe_pembayaran,
+                // 'created_by' => $user->id,
+            ]);
+
+            // Simpan data detail distribusi
+            foreach ($request->kode_barang as $key => $kodeBarang) {
+                PenerimaanDetail::create([
+                    'kode_barang' => $kodeBarang,
+                    'nama_barang' => $request->nama_barang[$key],
+                    'satuan' => $request->satuan[$key],
+                    'exp_date' => $request->exp_date[$key],
+                    'kode_penerimaan' => $request->kode_penerimaan[$key],
+                    'jumlah_po' => $request->jumlah_po[$key] ?? null,
+                    'belum_terima' => $request->belum_terima[$key] ?? null,
+                    'jumlah_terima' => $request->jumlah_terima[$key],
+                    'harga' => $request->harga[$key],
+                    'diskon' => $request->diskon[$key],
+                    'diskon_rp' => $request->diskon_rp[$key],
+                    'subtotal' => $request->subtotal[$key],
+                ]);
+            }
+
+        return redirect()->route('penerimaan.index')->with('success', 'Data penerimaan barang berhasil disimpan');
     }
     
 
@@ -95,7 +135,7 @@ class PenerimaanBarangController extends Controller
         $user = User::all();
         $barang = Barang::all();
         $satuan = Satuan::all();
-        $po = Po::all();
+        $po = PoHeader::all();
         $suplier = Suplier::all();
         $penerimaan_detail = PenerimaanDetail::all();
         $penerimaan = PenerimaanBarang::where('kode_penerimaan', $kode_penerimaan)->first();
