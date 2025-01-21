@@ -97,7 +97,7 @@
                             <label for="tipe_top" class="col-sm-2 col-form-label">Tipe TOP</label>
                             <div class="col-sm-4">
                                 <select class="form-control" id="tipe_top" name="tipe_top">
-                                    <option value=''>-- Pilih Term Of Payment --</option>
+                                    <option value=''>-- Pilih Tipe Term Of Payment --</option>
                                     <option value='Sebelum Terima Barang'>Sebelum Terima Barang</option>
                                     <option value='Setelah Terima Barang'>Setelah Terima Barang</option>  
                                 </select>    
