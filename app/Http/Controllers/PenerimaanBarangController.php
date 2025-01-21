@@ -11,7 +11,7 @@ use App\Models\PenerimaanBarang;
 use App\Models\Barang;
 use App\Models\PenerimaanDetail;
 use App\Models\Satuan;
-use App\Models\Po;
+use App\Models\PoHeader;
 use App\Models\Suplier;
 // use App\Models\Suplier;
 use App\Models\User;
@@ -40,7 +40,7 @@ class PenerimaanBarangController extends Controller
     {
         $barang = Barang::all();
         $satuan = Satuan::all();
-        $po = Po::all();
+        $po = PoHeader::all();
         $suplier1Items = DB::table('xtb_suplier1')->select('kode_barang', 'nama_barang', 'satuan')->get();
         $suplier2Items = DB::table('xtb_suplier2')->select('kode_barang', 'nama_barang', 'satuan')->get();
         $suplier3Items = DB::table('xtb_suplier3')->select('kode_barang', 'nama_barang', 'satuan')->get();
