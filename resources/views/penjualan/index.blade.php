@@ -45,12 +45,14 @@
                                                 <span class="bi bi-plus-circle" style="font-size: 16px"> Tambah Data</span> </a>
                                         </div>
                                     </td>
-                                    <td><h5 class="text-end">Data Penjualan Barang</span></h5></td>
+                                    <td><h5 class="text-end">Data Penjualan Barang</h5></td>
+                                    <td class="text-end">
+                                    </td>
                                     </tr>
                                 </table>
                             </div>
 
-                            <div class="card-body table=responsive">
+                            <div class="card-body table-responsive">
                                 <table class="table table-borderless datatable">
                                     <thead>
                                         <tr>
@@ -60,29 +62,28 @@
                                             <th>Gudang Pengirim</th>
                                             <th>Customer</th>
                                             <th>Keterangan</th>
-                                            <th class="text-end">
-                                                Fungsi
-                                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-                                            </th>
+                                            <th class="text-center">Fungsi</th>
                                         </tr>
                                     </thead>
-
                                     <tbody>
                                         @foreach ($penjualan as $item)
                                         <tr>
-                                            <td>{{$loop -> iteration}}</td>
-                                            <td>{{$item -> kode}}</td>
-                                            <td>{{$item -> tanggal}}</td>
-                                            <td>{{$item -> gudang_asal}}</td>
-                                            <td>{{$item -> customer}}</td>
-                                            <td>{{$item -> keterangan}}</td>
-                                            <td align="end"> 
-                                                <a href="{{ url('penjualan/' .$item->kode_penjualan.'/edit')}}" class="btn btn-outline-success">
-                                                <span class="bi bi-pencil-square" style="font-size: 12px"></span></a>
+                                            <td>{{$loop->iteration}}</td>
+                                            <td>{{$item->kode}}</td>
+                                            <td>{{$item->tanggal}}</td>
+                                            <td>{{$item->gudang_asal}}</td>
+                                            <td>{{$item->customer_name}}</td>
+                                            <td>{{$item->keterangan_header}}</td>
+                                            <td align="middle">
+                                                <a href="{{ url('penjualan/' . $item->kode . '/edit')}}" class="btn btn-outline-success bi bi-pencil-square">
+                                                </a>
                                                 &nbsp;&nbsp;
                                                 <button class="btn btn-outline-danger bi bi-trash"
-                                                    onclick="confirmDelete('{{ $item->kode_penjualan}}')">
-                                                </button>                                                                               
+                                                    onclick="confirmDelete('{{ $item->kode }}')">
+                                                </button>
+                                                &nbsp;&nbsp;
+                                                <a href="{{ route('penjualan.show', $item->kode) }}" class="btn btn-outline-primary bi bi-printer">
+                                                </a>
                                             </td>
                                         </tr>
                                         @endforeach
@@ -98,8 +99,8 @@
 </main>
 @endsection
 
-{{-- <script>
-    function confirmDelete(kode_penjualan) {
+<script>
+    function confirmDelete(kode) {
         Swal.fire({
             title: 'Yakin Hapus Data?',
             text: "Data yang dihapus tidak dapat dikembalikan!",
@@ -111,23 +112,16 @@
         }).then((result) => {
             if (result.isConfirmed) {
                 var form = document.createElement('form');
-                form.action = "{{ route('penjualan.destroy', ':kode_penjualan') }}".replace(':kode_penjualan', kode_penjualan);
+                form.action = "{{ route('penjualan.destroy', ':kode') }}".replace(':kode', kode);
                 form.method = 'POST';
-                form.innerHTML = `
-                    @csrf
-                    @method('DELETE')
-                    `;
+                form.innerHTML = `@csrf @method('DELETE')`;
                 document.body.appendChild(form);
                 form.submit();
             }
-        })
+        });
     }
 
-    @if (session('success'))
-        Swal.fire({
-            title: 'Berhasil!',
-            text: '{{ session('success') }}',
-            icon: 'success',
-        })
-    @endif
-</script> --}}
+    function printPage() {
+        window.print(); // Fungsi untuk mencetak halaman
+    }
+</script>

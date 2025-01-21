@@ -28,6 +28,8 @@
                 </td>
                 <div class="card-title">Tambah Data Penjualan</div>
             </div> <!--end::Header--> <!--begin::Form-->
+            
+
 
                 <form action="{{ url('penjualan') }}" enctype="multipart/form-data" method="post"><!--begin::Body-->
                     <!-- <div class="card-body">
@@ -47,12 +49,12 @@
                                 {{ csrf_field() }}
                                 <p>
                                 <div class="row mb-3">
-                                    <label class="col-sm-2 col-form-label" for="kode">Kode</label>
+                                    <label class="col-sm-2 col-form-label" for="kode">Kode Penjualan</label>
                                     <div class="col-sm-10">
                                         <input autofocus
                                             class="form-control @error('kode') is-invalid @enderror"
                                             name="kode" required type="text"
-                                            value="{{ old('kode') }}">
+                                            value="{{ old('kode', '') }}">
                                     </div>
                                 </div>
                                 
@@ -62,7 +64,7 @@
                                             <input autofocus
                                                 class="form-control @error('tanggal') is-invalid @enderror"
                                                 name="tanggal" required type="date"
-                                                value="{{ old('tanggal') }}">
+                                                value="{{ old('tanggal', '') }}">
                                         </div>
                                 </div> 
 
@@ -71,9 +73,9 @@
                                     <div class="col-sm-10">
                                         <select class="form-select" name="gudang_asal" id="gudang_asal">
                                             <option value="">-- Pilih Gudang --</option>
-                                            <option value="gudang1">Gudang 1</option>
-                                            <option value="gudang2">Gudang 2</option>
-                                            <option value="gudang3">Gudang 3</option>
+                                            <option value="gudang1" {{ old('gudang_asal') == 'gudang1' ? 'selected' : '' }}>Gudang 1</option>
+                                            <option value="gudang2" {{ old('gudang_asal') == 'gudang2' ? 'selected' : '' }}>Gudang 2</option>
+                                            <option value="gudang3" {{ old('gudang_asal') == 'gudang3' ? 'selected' : '' }}>Gudang 3</option>
                                         </select>
                                     </div>
                                 </div>
@@ -85,25 +87,27 @@
                                         <select class="form-control" id="customer_name" name="customer_name" required>
                                             <option value="">Pilih Customer</option>
                                             @foreach ($customers as $item)
-                                                <option value="{{ $item->customer_name }}">
-                                                    {{ $item->customer_name }}
-                                                </option>
+                                                <option value="{{ $item->customer_name }}" {{ old('customer_name') == $item->customer_name ? 'selected' : '' }}>{{ $item->customer_name }}</option>
                                             @endforeach
                                         </select>
                                     </div>
                                 </div>
+                                
                                 <div class="row mb-3">
-                                    <label class="col-sm-2 col-form-label" for="keterangan">Keterangan</label>
+                                    <label class="col-sm-2 col-form-label" for="keterangan_header">Keterangan</label>
                                         <div class="col-sm-10">
                                             <input autofocus
-                                                class="form-control @error('keterangan') is-invalid @enderror"
-                                                name="keterangan" required type="text"
-                                                value="{{ old('keterangan') }}">
+                                                class="form-control @error('keterangan_header') is-invalid @enderror"
+                                                name="keterangan_header" required type="text"
+                                                value="{{ old('keterangan_header', '') }}">
                                         </div>
                                 </div> 
 
                             </div> <!--end::Body--> <!--begin::Footer-->
-                        <div class="card-footer"> <button type="submit" class="btn btn-warning">Save</button> </div> <!--end::Footer-->
+                        <!-- Main Save Button -->
+                        <div class="card-footer">
+                            <button type="submit" class="btn btn-warning">Save</button>
+                        </div>
                         
                         <div class="card-header">
                             <table width="100%" border="0" cellpading="0" cellspacing="0">
@@ -125,53 +129,89 @@
                                     <tr>
                                         <th>Kode Barang</th>
                                         <th>Nama Barang</th>
+                                        <th>Stok</th>
                                         <th>Quantity</th>
+                                        <th>Harga</th>
                                         <th>Keterangan</th>
                                         <th class="text-end">Aksi</th>
                                     </tr>
                                 </thead>
                                 <tbody id="penjualan_detail">
                                     <tr>
-                                        <td> 
-                                            <select class="form-select kode_barang" name="kode_barang[]" id="kode_barang">
+                                        {{-- <td>
+                                            <select class="form-select kode_barang" name="kode_barang[]">
                                                 <option value="">-- Pilih Kode Barang --</option>
                                             </select>
                                         </td>
                                         <td><input type="text" class="form-control" name="nama_barang[]" readonly></td>
-                                        <td><input type="number" class="form-control" name="quantity[]"></td>
+                                        <td><input type="number" class="form-control" name="stok[]" readonly></td>
+                                        <td><input type="number" class="form-control quantity" name="quantity[]"></td>
+                                        <td><input type="text" class="form-control" name="harga[]" readonly></td>
                                         <td><input type="text" class="form-control" name="keterangan[]"></td>
                                         <td>
                                             <button type="button" class="btn btn-outline-danger btn-sm" onclick="deleteRow(this)">
                                                 <span class="bi bi-x-circle" style="font-size: 16px"></span>
                                             </button>
-                                        </td>
+                                        </td> --}}
                                     </tr>
                                 </tbody>
-                            </table>                            
+                                
+                            </table>  
+                            <div class="mt-3">
+                                <p id="subtotal">Subtotal: Rp <span id="subtotal-value">{{ number_format(0, 0, '.', ',') }}</span></p>
+                                <p id="discount">Diskon: Rp <span id="discount-value">{{ number_format(0, 0, '.', ',') }}</span></p>
+                                <p id="total">Total: Rp <span id="total-value">{{ number_format(0, 0, '.', ',') }}</span></p>
+                                <input type="hidden" name="total" id="hiddenTotal">
+                                <input type="hidden" name="diskon" id="hiddenDiskon">
+                            </div>
+                            
                             
                         </div>
                     </div> <!--end::Horizontal Form-->
-                </form> <!--end::Form-->       
+                </form> <!--end::Form-->     
+                @if(session()->has('error'))
+                    <script>
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Oops...',
+                            text: '{{ session('error') }}'
+                        });
+                    </script>
+                @endif  
         </div>
     </section> 
 </main> 
 @endsection
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script> 
 <script>
     document.addEventListener('DOMContentLoaded', function () {
     const gudangSelect = document.getElementById('gudang_asal');
+    const customerSelect = document.getElementById('customer_name');
     const penjualanDetail = document.getElementById('penjualan_detail');
     const addRowBtn = document.getElementById('addRow');
-
+    const subtotalElement = document.getElementById('subtotal');
+    const discountElement = document.getElementById('discount');
+    const totalElement = document.getElementById('total');
+    
     const gudangData = {
-        gudang1: @json($gudang1Items),
-        gudang2: @json($gudang2Items),
-        gudang3: @json($gudang3Items),
+        gudang1: @json($gudang1Items), // Data barang untuk Gudang 1
+        gudang2: @json($gudang2Items), // Data barang untuk Gudang 2
+        gudang3: @json($gudang3Items), // Data barang untuk Gudang 3
     };
 
-    // Fungsi untuk memperbarui opsi kode barang
+    // Data stok berdasarkan Gudang (pastikan ini sesuai dengan struktur data yang dikirim dari backend)
+    const stokData = {
+        gudang1: @json($stokGudang1),  // Stok dari xtb_stok1 untuk Gudang 1
+        gudang2: @json($stokGudang2),  // Stok dari xtb_stok2 untuk Gudang 2
+        gudang3: @json($stokGudang3),  // Stok dari xtb_stok3 untuk Gudang 3
+    };
+
+    const customerDiscounts = @json($customers->pluck('diskon', 'customer_name'));
+
+    // Fungsi untuk memperbarui dropdown Kode Barang berdasarkan Gudang yang dipilih
     function updateKodeBarang(selectElement) {
         const selectedGudang = gudangSelect.value;
-        selectElement.innerHTML = '<option value="">-- Pilih Kode Barang --</option>'; // Reset options
+        selectElement.innerHTML = '<option value="">-- Pilih Kode Barang --</option>';
 
         if (gudangData[selectedGudang]) {
             gudangData[selectedGudang].forEach(item => {
@@ -183,28 +223,78 @@
         }
     }
 
-    // Fungsi untuk mengisi nama barang berdasarkan kode barang
-    function updateNamaBarang(selectElement) {
+    // Fungsi untuk memperbarui data pada baris (nama barang, stok, harga jual)
+    function updateRowData(selectElement) {
         const selectedKode = selectElement.value;
         const selectedGudang = gudangSelect.value;
-        const namaBarangInput = selectElement.closest('tr').querySelector('input[name="nama_barang[]"]');
+        const row = selectElement.closest('tr');
+        const namaBarangInput = row.querySelector('input[name="nama_barang[]"]');
+        const stokInput = row.querySelector('input[name="stok[]"]');
+        const hargaInput = row.querySelector('input[name="harga[]"]');
+        const quantityInput = row.querySelector('input[name="quantity[]"]');
 
         if (gudangData[selectedGudang]) {
             const barang = gudangData[selectedGudang].find(item => item.kode_barang === selectedKode);
-            namaBarangInput.value = barang ? barang.nama_barang : ''; // Isi nama barang atau kosongkan
+            if (barang) {
+                namaBarangInput.value = barang.nama_barang;
+                hargaInput.value = barang.harga_jual;
+                quantityInput.value = ''; // Reset quantity
+
+                // Ambil stok dari xtb_stok sesuai dengan Gudang yang dipilih
+                const stokGudang = stokData[selectedGudang];
+                const stok = stokGudang.find(item => item.kode_barang === selectedKode);
+                stokInput.value = stok ? stok.stok : 0; // Jika stok tidak ditemukan, set ke 0
+            } else {
+                namaBarangInput.value = '';
+                stokInput.value = '';
+                hargaInput.value = '';
+                quantityInput.value = '';
+            }
         }
+
+        calculateTotals(); // Update totals saat data berubah
     }
 
-    // Event listener untuk dropdown gudang utama
+    // Fungsi untuk menghitung total
+    function calculateTotals() {
+        let subtotal = 0;
+        const quantityInputs = penjualanDetail.querySelectorAll('input[name="quantity[]"]');
+        const hargaInputs = penjualanDetail.querySelectorAll('input[name="harga[]"]');
+
+        for (let i = 0; i < quantityInputs.length; i++) {
+            const quantity = parseFloat(quantityInputs[i].value) || 0;
+            const harga = parseFloat(hargaInputs[i].value) || 0;
+
+            subtotal += quantity * harga;
+        }
+
+        const discountPercentage = parseFloat(customerDiscounts[customerSelect.value]) || 0;
+        const discount = (subtotal * discountPercentage) / 100;
+        const total = subtotal - discount;
+
+        subtotalElement.textContent = `Subtotal: Rp ${subtotal.toFixed(2)}`;
+        discountElement.textContent = `Diskon (${discountPercentage}%): Rp ${discount.toFixed(2)}`;
+        totalElement.textContent = `Total: Rp ${total.toFixed(2)}`;
+
+        // Set the hidden input fields to send the values to the backend
+        document.getElementById('hiddenTotal').value = total.toFixed(2);
+        document.getElementById('hiddenDiskon').value = discount.toFixed(2);
+    }
+
+
+    // Event listener untuk mengganti gudang
     gudangSelect.addEventListener('change', function () {
-        const allKodeBarangDropdowns = penjualanDetail.querySelectorAll('.kode_barang');
-        allKodeBarangDropdowns.forEach(dropdown => {
-            updateKodeBarang(dropdown);
-            updateNamaBarang(dropdown); // Perbarui nama barang jika gudang berubah
+        const kodeBarangDropdowns = penjualanDetail.querySelectorAll('.kode_barang');
+        kodeBarangDropdowns.forEach(dropdown => {
+            updateKodeBarang(dropdown); // Update dropdown Kode Barang untuk setiap baris
+            updateRowData(dropdown); // Update data baris pertama
         });
     });
 
-    // Tambah baris baru
+    // Event listener untuk mengganti customer
+    customerSelect.addEventListener('change', calculateTotals);
+
+    // Event listener untuk menambah row baru
     addRowBtn.addEventListener('click', function () {
         const newRow = document.createElement('tr');
         newRow.innerHTML = `
@@ -214,37 +304,52 @@
                 </select>
             </td>
             <td><input type="text" class="form-control" name="nama_barang[]" readonly></td>
-            <td><input type="number" class="form-control" name="quantity[]"></td>
-            <td><input type="text" class="form-control" name="keterangan[]"></td>
+            <td><input type="number" class="form-control" name="stok[]" readonly></td>
+            <td><input type="number" class="form-control quantity" name="quantity[]"></td>
+            <td><input type="text" class="form-control" name="harga[]" readonly></td>
+            <td><input type="text" class="form-control" name="keterangan_detail[]"></td>
             <td>
-                <button type="button" class="btn btn-outline-danger btn-sm" onclick="deleteRow(this)">
+                <button type="button" class="btn btn-outline-danger btn-sm delete-row-btn">
                     <span class="bi bi-x-circle" style="font-size: 16px"></span>
                 </button>
             </td>`;
         penjualanDetail.appendChild(newRow);
 
-        // Tambahkan event listener untuk dropdown baru
         const newKodeBarangDropdown = newRow.querySelector('.kode_barang');
-        updateKodeBarang(newKodeBarangDropdown);
+        updateKodeBarang(newKodeBarangDropdown); // Update dropdown Kode Barang untuk row baru
 
-        // Tambahkan event listener untuk mengisi nama barang
+        // Event listener untuk memilih Kode Barang pada row baru
         newKodeBarangDropdown.addEventListener('change', function () {
-            updateNamaBarang(newKodeBarangDropdown);
+            updateRowData(newKodeBarangDropdown);
+        });
+
+        // Event listener untuk mengubah quantity pada row baru
+        newRow.querySelector('input[name="quantity[]"]').addEventListener('input', calculateTotals);
+
+        // Delegasi Event Listener untuk tombol delete row
+        newRow.querySelector('.delete-row-btn').addEventListener('click', function() {
+            deleteRow(newRow);
         });
     });
 
-    // Tambahkan event listener untuk semua dropdown kode barang saat ini
-    penjualanDetail.addEventListener('change', function (event) {
-        if (event.target.classList.contains('kode_barang')) {
-            updateNamaBarang(event.target);
-        }
-    });
-});
+    // Fungsi untuk menghapus row
+    function deleteRow(row) {
+        row.remove();
+        calculateTotals(); // Update total setelah baris dihapus
+    }
 
-// Fungsi untuk menghapus baris
-function deleteRow(button) {
-    const row = button.closest('tr');
-    row.remove();
-}
+    // Update kode barang dan data row pertama setelah halaman dimuat
+    const kodeBarangDropdowns = penjualanDetail.querySelectorAll('.kode_barang');
+    kodeBarangDropdowns.forEach(dropdown => {
+        updateKodeBarang(dropdown);
+    });
+
+    // Pastikan row pertama juga mendapatkan data otomatis setelah halaman dimuat
+    const firstKodeBarangDropdown = penjualanDetail.querySelector('.kode_barang');
+    if (firstKodeBarangDropdown) {
+        updateRowData(firstKodeBarangDropdown); // Memastikan row pertama terisi otomatis
+    }
+
+});
 
 </script>

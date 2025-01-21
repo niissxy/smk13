@@ -25,4 +25,8 @@ class Customer extends Model
 
 
     protected $table = 'xtb_customer';
+
+    protected $primaryKey = 'customer_id'; // Ganti dengan nama kolom primary key
+    public $incrementing = false; // Jika primary key bukan angka auto increment
+    protected $keyType = 'string'; // Jika primary key berupa string
 }
