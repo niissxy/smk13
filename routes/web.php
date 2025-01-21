@@ -119,12 +119,15 @@ Route::get('po', [PoController::class, 'index'])->name('po.index')->middleware('
 Route::delete('po/{kode_po}', [PoController::class, 'destroy'])->name('po.destroy')->middleware('auth');
 Route::get('po/create', [PoController::class, 'create'])->name('po.create')->middleware('auth');
 Route::post('po', [PoController::class, 'store'])->name('po.store')->middleware('auth');
+Route::get('po/{kode_po}/edit', [PoController::class, 'edit'])->name('po.edit')->middleware('auth');
+Route::put('po/{kode_po}', [PoController::class, 'update'])->name('po.update')->middleware('auth');
 
 //gudang
 Route::get('gudang', [GudangController::class, 'index'])->name('gudang.index');
 
 //penerimaan barang
-Route::get('penerimaan', [PenerimaanBarangController::class, 'index'])->name('penerimaan.index');
+Route::get('penerimaan', [PenerimaanBarangController::class, 'index'])->name('penerimaan.index')->middleware('auth');
+Route::delete('penerimaan/{kode_penerimaan}', [PenerimaanBarangController::class, 'destroy'])->name('penerimaan.destroy')->middleware('auth');
 Route::get('penerimaan/create', [PenerimaanBarangController::class, 'create'])->name('penerimaan.create')->middleware('auth');
 Route::post('penerimaan', [PenerimaanBarangController::class, 'store'])->name('penerimaan.store')->middleware('auth');
 
