@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Po;
+use App\Models\PoHeader;
+use App\Models\PoDetail;
 use App\Models\User;
+use App\Models\Satuan;
 use GuzzleHttp\RetryMiddleware;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
@@ -21,8 +23,11 @@ class PoController extends Controller
      */
     public function index()
     {
-        $po = Po::all();
-        return view('po.index', ['po' => $po]);
+        $user = User::all();
+        $po_header = PoHeader::all();
+        $po_detail = PoDetail::all();
+        $satuan = Satuan::all();
+        return view('po.index', ['user' => $user, 'po_header' => $po_header, 'po_detail' => $po_detail, 'satuan' => $satuan]);
     }
 
     /**
@@ -31,7 +36,10 @@ class PoController extends Controller
     public function create()
     {
         $user = User::all();
-        return view('po.create', ['user' => $user]);
+        $po_header = PoHeader::all();
+        $po_detail = PoDetail::all();
+        $satuan = Satuan::all();
+        return view('po.create', ['user' => $user, 'po_header' => $po_header, 'po_detail' => $po_detail, 'satuan' => $satuan]);
     }
 
     /**
@@ -40,54 +48,65 @@ class PoController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'kode_po' => 'required|unique:po_header',
-            'tgl_po' => 'required',
-            'tgl_kirim' => 'required',
-            'suplier' => 'required',
-            'tipe_po' => 'required',
-            'top' => 'required',
-            'tipe_top' => 'required',
-        ], [
-            'kode_po.required' => 'ID Kode harus diisi',
-            'kode_po.unique' => 'ID Kode sudah ada',
-            'tgl_po.required' => 'Tanggal harus diisi',
-            'tgl_kirim.required' => 'Tanggal harus diisi',
-            'suplier.required' => 'Suplier harus diisi',
-            'tipe_po.required' => 'Tipe PO harus diisi',
-            'top.required' => 'TOP harus diisi',
-            'tipe_top.required' => 'Tipe TOP harus diisi',
+            'kode_po' => 'required|unique:po_headers,kode_po',
+            'tgl_po' => 'required|date',
+            'tgl_kirim' => 'nullable|date',
+            'suplier' => 'required|string',
+            'nominal' => 'nullable|numeric',
+            'tipe_po' => 'required|in:Normal,Urgent',
+            'top' => 'required|in:1 Hari,7 Hari,14 Hari,30 Hari',
+            'tipe_top' => 'required|in:Sebelum Terima Barang,Setelah Terima Barang',
+            'pic_terima' => 'nullable|string',
+            'kode_pr' => 'required|array', // Menangani banyak kode PR
+            'nama_barang' => 'required|array', // Menangani banyak barang
+            'satuan' => 'required|array', // Menangani banyak satuan
+            'quantity' => 'required|array', // Menangani banyak quantity
+            'harga' => 'required|array', // Menangani banyak harga
+            'disc' => 'nullable|array', // Diskon dalam persentase
+            'disc_nominal' => 'nullable|array', // Diskon nominal
+            'subtotal' => 'required|array', // Subtotal untuk setiap barang
         ]);
+    
+        $user = auth()->user();
+    
+        DB::transaction(function () use ($request, $user) {
+            // Simpan data header PO
+            $poHeader = PoHeader::create([
+                'kode_po' => $request->kode_po,
+                'tgl_po' => $request->tgl_po,
+                'tgl_kirim' => $request->tgl_kirim,
+                'suplier' => $request->suplier,
+                'nominal' => $request->nominal,
+                'tipe_po' => $request->tipe_po,
+                'top' => $request->top,
+                'tipe_top' => $request->tipe_top,
+                'pic_terima' => $request->pic_terima,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+    
+            // Simpan data detail PO
+            foreach ($request->kode_pr as $key => $kodePr) {
+                PoDetail::create([
+                    'kode_pr' => $kodePr,
+                    'nama_barang' => $request->nama_barang[$key],
+                    'satuan' => $request->satuan[$key],
+                    'qty_po' => $request->quantity[$key],
+                    'harga' => $request->harga[$key],
+                    'disc' => $request->disc[$key] ?? null,
+                    'disc_nominal' => $request->disc_nominal[$key] ?? null,
+                    'subtotal' => $request->subtotal[$key],
+                ]);
+            }
+        });
 
-        // Mendapatkan informasi pengguna yang sedang login
-        $user = User::all();
-        $user = auth()->user(); // Mengambil user yang sedang login
-
-        $data = [
-            'kode_po' => $request->kode_po,
-            'tgl_po' => $request->tgl_po ?? date('Y-m-d'),
-            'tgl_kirim' => $request->kode_po ?? date('Y-m-d'),
-            'suplier' => $request->tgl_po,
-            'tipe_po' => $request->kode_po,
-            'top' => $request->tgl_po,
-            'tipe_top' => $request->kode_po,
-            'pic_terima' => $user->name, // Nama pembuat
-            // 'updated_at' => now(), // Waktu diperbarui saat ini
-            // 'updated_id' => $user->name, // Nama yang memperbarui, bisa diisi sama pada saat pembuatan
-        ];
-
-        $data = Po::create($data);
-
-        if ($data) {
-            return redirect()->route('po.index')->with('success', 'Data berhasil ditambahkan');
-        } else {
-            return redirect()->route('po.index')->with('error', 'Data gagal ditambahkan');
-        }
+        return redirect()->back()->with('success', 'Purchase Order berhasil dibuat.');
     }
 
     /**
      * Display the specified resource.
      */
-    public function show(Po $po)
+    public function show (string $kode_po)
     {
         //
     }
@@ -95,7 +114,7 @@ class PoController extends Controller
     /**
      * Show the form for editing the specified resource.
      */
-    public function edit(Po $po)
+    public function edit (string $kode_po)
     {
         $user = User::all();
         $po = DB::table('po_header')->where('kode_po', $kode_po)->first();
@@ -108,7 +127,7 @@ class PoController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, Po $po)
+    public function update(Request $request, string $kode_po)
     {
         $user = auth()->user();
         $data = [
@@ -134,7 +153,7 @@ class PoController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(Po $po)
+    public function destroy (string $kode_po)
     {
         $po = DB::table('po_header')->where('kode_po', $kode_po)->delete();
         return redirect()->route('po.index')->with('status', 'Data PO barang berhasil dihapus.');
