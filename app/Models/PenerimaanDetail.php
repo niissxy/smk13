@@ -9,7 +9,7 @@ class PenerimaanDetail extends Model
 {
     use HasFactory;
 
-    protected $table = 'pb_header';
+    protected $table = 'pb_detail';
 
     protected $fillable = [
         'kode_barang',
