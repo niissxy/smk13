@@ -47,7 +47,7 @@
                                 {{ csrf_field() }}
                                 <p>
                                 <div class="row mb-3">
-                                    <label class="col-sm-2 col-form-label" for="name">Kode PO</label>
+                                    <label class="col-sm-2 col-form-label" for="kode_po">Kode PO</label>
                                     <div class="col-sm-10">
                                         <input autofocus
                                             class="form-control @error('kode_po') is-invalid @enderror"
@@ -57,7 +57,7 @@
                                 </div>
                                 
                                 <div class="row mb-3">
-                                    <label class="col-sm-2 col-form-label" for="name">Tanggal PO</label>
+                                    <label class="col-sm-2 col-form-label" for="tgl_po">Tanggal PO</label>
                                     <div class="col-sm-10">
                                         <input autofocus
                                             class="form-control @error('tgl_po') is-invalid @enderror"
@@ -67,7 +67,7 @@
                                 </div>                    
 
                                 <div class="row mb-3">
-                                    <label class="col-sm-2 col-form-label" for="name">Tanggal Kirim</label>
+                                    <label class="col-sm-2 col-form-label" for="tgl_kirim">Tanggal Kirim</label>
                                     <div class="col-sm-10">
                                         <input autofocus
                                             class="form-control @error('tgl_kirim') is-invalid @enderror"
@@ -77,12 +77,14 @@
                                 </div>
                                 
                                 <div class="row mb-3">
-                                    <label class="col-sm-2 col-form-label" for="name">Suplier</label>
+                                    <label class="col-sm-2 col-form-label" for="suplier">Suplier</label>
                                     <div class="col-sm-10">
-                                        <input autofocus
-                                            class="form-control @error('suplier') is-invalid @enderror"
-                                            name="suplier" required type="text"
-                                            value="{{ old('suplier') }}">
+                                        <select class="form-select" name="suplier" id="suplier">
+                                            <option value="">-- Pilih Gudang --</option>
+                                            <option value="suplier1">Suplier 1</option>
+                                            <option value="suplier2">Suplier 2</option>
+                                            <option value="suplier3">Suplier 3</option>
+                                        </select>
                                     </div>
                                 </div>
                                 
