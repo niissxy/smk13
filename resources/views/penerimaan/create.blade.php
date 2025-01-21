@@ -25,7 +25,7 @@
                                 <div class="card-header">
                                   <td>
                                                   <div align="right"><a class="btn btn-warning btn-sm"
-                                                          href="{{ url('./penerimaan') }}">
+                                                          href="{{ url('.penerimaan') }}">
                                                           <span class="bi bi-arrow-left-circle-fill" style="font-size:16px">
                                                               Back</span></a>
                                                   </div>
@@ -147,7 +147,7 @@
                                                     <div class="row mb-3">
                                                         <label for="top" class="col-sm-2 col-form-label">Tipe Pembayaran</label>
                                                         <div class="col-sm-10">
-                                                            <select class="form-control" id="top" name="top">
+                                                            <select class="form-control" id="tipe_pembayaran" name="tipe_pembayaran">
                                                                 <option value=''>Pilih Tipe Pembayaran</option>
                                                                 <option value=''>Cash</option>
                                                                 <option value=''>Non Cash</option>  

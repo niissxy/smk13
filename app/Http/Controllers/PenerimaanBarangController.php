@@ -58,12 +58,13 @@ class PenerimaanBarangController extends Controller
         $user = auth()->user();
     
         $request->validate([
-           'tgl_penerimaan' => 'required|date',
-        'kode_penerimaan' => 'required|string|max:255',
+        'tgl_penerimaan' => 'required|date',
+        'kode_penerimaan' => 'required|string|unique:pb_header',
         'suplier' => 'required|string|max:255',
         'kode_po' => 'required|string|max:255',
         'no_faktur' => 'required|string|max:255',
         'tgl_faktur' => 'required|date',
+        'user' => 'required|string',
         'nominal' => 'required|numeric',
         'tipe_penerimaan' => 'required|string|max:255',
         'tipe_pembayaran' => 'required|string|max:255',
@@ -71,6 +72,7 @@ class PenerimaanBarangController extends Controller
         'nama_barang' => 'required|array',
         'satuan' => 'required|array',
         'exp_date' => 'required|array',
+        'kode_penerimaan' => 'required|string',
         'jumlah_po' => 'required|array',
         'belum_terima' => 'required|array',
         'jumlah_terima' => 'required|array',
@@ -105,8 +107,8 @@ class PenerimaanBarangController extends Controller
                     'satuan' => $request->satuan[$key],
                     'exp_date' => $request->exp_date[$key],
                     'kode_penerimaan' => $request->kode_penerimaan[$key],
-                    'jumlah_po' => $request->jumlah_po[$key] ?? null,
-                    'belum_terima' => $request->belum_terima[$key] ?? null,
+                    'jumlah_po' => $request->jumlah_po[$key] ?? 0,
+                    'belum_terima' => $request->belum_terima[$key] ?? 0,
                     'jumlah_terima' => $request->jumlah_terima[$key],
                     'harga' => $request->harga[$key],
                     'diskon' => $request->diskon[$key],
@@ -115,7 +117,7 @@ class PenerimaanBarangController extends Controller
                 ]);
             }
 
-        return redirect()->route('penerimaan.index')->with('success', 'Data penerimaan barang berhasil disimpan');
+            return redirect()->route('penerimaan.index')->with('success', 'Data penerimaan barang berhasil disimpan');
     }
     
 
@@ -132,22 +134,22 @@ class PenerimaanBarangController extends Controller
      */
     public function edit(PenerimaanBarang $penerimaanBarang)
     {
-        $user = User::all();
-        $barang = Barang::all();
-        $satuan = Satuan::all();
-        $po = PoHeader::all();
-        $suplier = Suplier::all();
-        $penerimaan_detail = PenerimaanDetail::all();
-        $penerimaan = PenerimaanBarang::where('kode_penerimaan', $kode_penerimaan)->first();
-        return  view('penerimaan/edit', [
-            'user' => $user,
-            'penerimaan' => $penerimaan,
-            'penerimaan_detail' => $penerimaan_detail,
-            'barang' => $barang,
-            'satuan' => $satuan,
-            'po' => $po,
-            'suplier' => $suplier,
-        ]);
+        // $user = User::all();
+        // $barang = Barang::all();
+        // $satuan = Satuan::all();
+        // $po = PoHeader::all();
+        // $suplier = Suplier::all();
+        // $penerimaan_detail = PenerimaanDetail::all();
+        // $penerimaan = PenerimaanBarang::where('kode_penerimaan', $kode_penerimaan)->first();
+        // return  view('penerimaan/edit', [
+        //     'user' => $user,
+        //     'penerimaan' => $penerimaan,
+        //     'penerimaan_detail' => $penerimaan_detail,
+        //     'barang' => $barang,
+        //     'satuan' => $satuan,
+        //     'po' => $po,
+        //     'suplier' => $suplier,
+        // ]);
     }
 
     /**
