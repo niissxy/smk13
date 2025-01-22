@@ -37,44 +37,53 @@ class DistribusiController extends Controller
     }
 
     public function store(Request $request)
-    {
-        // Validasi input
-        $request->validate([
-            'kode' => 'required|unique:distribusi_headers,kode',
-            'tanggal' => 'required|date',
-            'gudang_asal' => 'required|string',
-            'keterangan' => 'nullable|string',
-            'barang' => 'required|array', // Menangani banyak barang
-            'quantity' => 'required|array', // Menangani banyak quantity
-            'satuan' => 'required|array', // Menangani banyak satuan
+{
+    $request->validate([
+        'gudang_asal' => 'required',
+        'barang' => 'required|array',
+    ]);
+
+    $tables = [
+        'gudang1' => 'xtb_gudang1',
+        'gudang2' => 'xtb_gudang2',
+        'gudang3' => 'xtb_gudang3',
+    ];
+
+    $tableName = $tables[$request->gudang_asal];
+
+    foreach ($request->barang as $barang) {
+        $exists = DB::table($tableName)
+            ->where('kode_barang', $barang)
+            ->exists();
+
+        if (!$exists) {
+            return back()->withErrors(['barang' => 'Barang tidak valid untuk gudang asal yang dipilih.']);
+        }
+    }
+
+    // Lakukan penyimpanan data distribusi
+    DB::transaction(function () use ($request) {
+        $header = DistribusiHeader::create([
+            'kode' => $request->kode,
+            'tanggal' => $request->tanggal,
+            'gudang_asal' => $request->gudang_asal,
+            'keterangan' => $request->keterangan,
+            'created_by' => auth()->user()->id,
         ]);
 
-        $user = auth()->user();
-
-        // Mulai transaksi untuk memastikan integritas data
-        DB::transaction(function () use ($request, $user) {
-            // Simpan data header distribusi
-            $distribusiHeader = DistribusiHeader::create([
-                'kode' => $request->kode,
-                'tanggal' => $request->tanggal,
-                'gudang_asal' => $request->gudang_asal,
-                'keterangan' => $request->keterangan,
-                'created_by' => $user->id,
+        foreach ($request->barang as $key => $barang) {
+            DistribusiDetail::create([
+                'header_id' => $header->id,
+                'kode_barang' => $barang,
+                'quantity' => $request->quantity[$key],
+                'keterangan' => $request->keterangan[$key] ?? '',
             ]);
+        }
+    });
 
-            // Simpan data detail distribusi
-            foreach ($request->barang as $key => $barang) {
-                DistribusiDetail::create([
-                    'header_id' => $distribusiHeader->id,
-                    'kode_barang' => $barang,
-                    'quantity' => $request->quantity[$key],
-                    'keterangan' => $request->keterangan[$key],
-                ]);
-            }
-        });
+    return redirect()->route('distribusi.index')->with('success', 'Data distribusi berhasil disimpan');
+}
 
-        return redirect()->route('distribusi.index')->with('success', 'Data distribusi berhasil disimpan');
-    }
 
     public function edit(string $kode_barang)
     {
@@ -121,4 +130,28 @@ class DistribusiController extends Controller
 
         return redirect()->route('barang.index')->with('success', 'Data berhasil dihapus');
     }
+
+    public function getBarangByGudang($gudang)
+    {
+        // Map gudang ke nama tabel
+        $tables = [
+            'gudang1' => 'xtb_gudang1',
+            'gudang2' => 'xtb_gudang2',
+            'gudang3' => 'xtb_gudang3',
+        ];
+
+        // Periksa apakah gudang valid
+        if (!array_key_exists($gudang, $tables)) {
+            return response()->json(['error' => 'Gudang tidak valid'], 400);
+        }
+
+        // Ambil nama tabel
+        $tableName = $tables[$gudang];
+
+        // Ambil data nama barang dari tabel yang sesuai
+        $barang = DB::table($tableName)->select('kode_barang', 'nama_barang')->get();
+
+        return response()->json($barang);
+    }
+
 }
