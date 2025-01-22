@@ -193,33 +193,18 @@ public function edit(string $kode)
     $customer = Customer::where('customer_name', $penjualanHeader->customer_name)->first();
     $diskonPersen = $customer ? $customer->diskon : 0;
 
-    // Ambil data barang dari xtb_gudang1 dan xtb_stok1
-    $gudang1Items = DB::table('xtb_gudang1')
-        ->join('xtb_stok1', 'xtb_gudang1.kode_barang', '=', 'xtb_stok1.kode_barang')
-        ->select('xtb_gudang1.kode_barang', 'xtb_stok1.stok as stok', 'xtb_gudang1.harga_jual', 'xtb_gudang1.nama_barang')
+    // Ambil data barang dari gudang yang dipilih dan stok
+    $stockTable = 'xtb_stok' . substr($penjualanHeader->gudang_asal, -1);
+    $barangItems = DB::table($stockTable)
+        ->join('xtb_' . $penjualanHeader->gudang_asal, $stockTable . '.kode_barang', '=', 'xtb_' . $penjualanHeader->gudang_asal . '.kode_barang')
+        ->select($stockTable . '.kode_barang', $stockTable . '.stok as stok', 'xtb_' . $penjualanHeader->gudang_asal . '.harga_jual', 'xtb_' . $penjualanHeader->gudang_asal . '.nama_barang')
         ->get();
-
-    // Tentukan gudang asal berdasarkan parameter
-    $gudangAsal = request()->get('gudang_asal', 'gudang1');
-
-    switch ($gudangAsal) {
-        case 'gudang2':
-            $barangItems = $gudang2Items; // Anda bisa buat query untuk gudang2 jika diperlukan
-            break;
-        case 'gudang3':
-            $barangItems = $gudang3Items; // Anda bisa buat query untuk gudang3 jika diperlukan
-            break;
-        default:
-            $barangItems = $gudang1Items;
-            break;
-    }
 
     return view('penjualan.edit', compact(
         'penjualanHeader',
         'penjualanDetail',
         'customers',
         'barangItems',
-        'gudangAsal',
         'diskonPersen'
     ));
 }
@@ -288,6 +273,8 @@ public function update(Request $request, $kode)
 
             if ($penjualanDetail) {
                 $penjualanDetail->update([
+                    'kode_barang' => $kodeBarang,
+                    'nama_barang' => $request->nama_barang[$key],
                     'stok' => $stokBaru,
                     'quantity' => $quantityBaru,
                     'harga' => $request->harga[$key],
@@ -372,7 +359,7 @@ public function destroy(string $kode)
             ->with('success', 'Data penjualan berhasil dihapus dan stok berhasil dikembalikan.');
     } catch (\Exception $e) {
         DB::rollBack();
-        \Log::error('Terjadi kesalahan saat menghapus penjualan: ' . $e->getMessage());
+        Log::error('Terjadi kesalahan saat menghapus penjualan: ' . $e->getMessage());
 
         return redirect()->back()
             ->with('error', 'Gagal menghapus data penjualan: ' . $e->getMessage());

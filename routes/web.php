@@ -16,6 +16,7 @@ use App\Http\Controllers\PenjualanController;
 use App\Http\Controllers\SatuanBarangController;
 use App\Http\Controllers\SatuanController;
 use App\Http\Controllers\PenerimaanBarangController;
+use App\Http\Controllers\PenjualanDetailController;
 use App\Http\Controllers\UpdatePasswordController;
 use App\Http\Controllers\UserController;
 use App\Models\PenerimaanBarang;
