@@ -10,7 +10,6 @@ use App\Models\Jenis;
 use App\Models\User;
 use App\Models\DistribusiHeader;
 use App\Models\DistribusiDetail;
-use App\Models\Satuan;
 
 class DistribusiController extends Controller
 {
@@ -21,137 +20,161 @@ class DistribusiController extends Controller
 
     public function index()
     {
-        $distribusi = DB::table('distribusi_header')
-            ->get();
-
+        $distribusi = DistribusiHeader::all();
         return view('distribusi.index', compact('distribusi'));
     }
 
     public function create()
     {
-        // Ambil data barang dan satuan untuk dropdown
-        $barang = Barang::all();
-        $satuan = Satuan::all();
         
-        return view('distribusi.create', compact('barang', 'satuan'));
+        // Mengambil data barang yang ada pada gudang
+        $barang = DB::table('xtb_barang')
+        ->leftJoin('xtb_stok', 'xtb_barang.kode_barang', '=', 'xtb_stok.kode_barang')
+        ->select('xtb_barang.*', 'xtb_stok.stok as stok_barang')
+        ->get();
+        // Mengambil data stok dari xtb_stok
+        $stok = DB::table('xtb_stok')->get();
+        
+
+        return view('distribusi.create', compact( 'barang', 'stok'));
     }
+
 
     public function store(Request $request)
-{
-    $request->validate([
-        'gudang_asal' => 'required',
-        'barang' => 'required|array',
-    ]);
+    {
 
-    $tables = [
-        'gudang1' => 'xtb_gudang1',
-        'gudang2' => 'xtb_gudang2',
-        'gudang3' => 'xtb_gudang3',
-    ];
-
-    $tableName = $tables[$request->gudang_asal];
-
-    foreach ($request->barang as $barang) {
-        $exists = DB::table($tableName)
-            ->where('kode_barang', $barang)
-            ->exists();
-
-        if (!$exists) {
-            return back()->withErrors(['barang' => 'Barang tidak valid untuk gudang asal yang dipilih.']);
-        }
-    }
-
-    // Lakukan penyimpanan data distribusi
-    DB::transaction(function () use ($request) {
-        $header = DistribusiHeader::create([
-            'kode' => $request->kode,
-            'tanggal' => $request->tanggal,
-            'gudang_asal' => $request->gudang_asal,
-            'keterangan' => $request->keterangan,
-            'created_by' => auth()->user()->id,
+        // Validasi input data
+        $request->validate([
+            'kode' => 'required|string|max:255',
+            'tanggal' => 'required|date',
+            'gudang_tujuan' => 'required|string',
+            'keterangan_header' => 'required|string|max:255',
+            'barang' => 'required|array', // Mengharuskan ada array barang
+            'quantity' => 'required|array', // Mengharuskan ada array quantity
+            'keterangan' => 'required|array', // Mengharuskan ada array keterangan
+            'barang.*' => 'required|string', // Validasi untuk setiap barang
+            'quantity.*' => 'required|integer|min:1', // Validasi untuk setiap quantity
+            'keterangan_header.*' => 'nullable|string', // Validasi untuk keterangan
         ]);
 
-        foreach ($request->barang as $key => $barang) {
+        // Simpan data master
+        $distribusiheader = DistribusiHeader::create([
+            'kode' => $request->kode,
+            'tanggal' => $request->tanggal,
+            'gudang_tujuan' => $request->gudang_tujuan,
+            'keterangan_header' => $request->keterangan_header,
+        ]);
+
+        // Simpan data detail (item yang ditambahkan)
+        $barang = $request->barang;
+        $quantity = $request->quantity;
+        $keterangan = $request->keterangan;
+
+        foreach ($barang as $index => $item) {
+            // Simpan detail distribusi
             DistribusiDetail::create([
-                'header_id' => $header->id,
-                'kode_barang' => $barang,
-                'quantity' => $request->quantity[$key],
-                'keterangan' => $request->keterangan[$key] ?? '',
+                'distribusi_id' => $distribusiheader->id, // Menghubungkan detail ke master distribusi
+                'barang' => $item,
+                'quantity' => $quantity[$index],
+                'keterangan' => $keterangan[$index],
             ]);
         }
-    });
 
-    return redirect()->route('distribusi.index')->with('success', 'Data distribusi berhasil disimpan');
-}
+          
+
+        // Redirect atau memberikan pesan sukses
+        return redirect()->route('distribusi.index')->with('success', 'Data distribusi berhasil disimpan!');
+    }
+
 
 
     public function edit(string $kode_barang)
     {
         $jenis = Jenis::all();
-        $user = User::all();
         $satuan = DB::table('xtb_satuan')->get();
-        $barang = Barang::where('kode_barang', $kode_barang)->first();
-        return view('barang.edit', compact('jenis', 'user', 'satuan', 'barang'));
+        $barang = Barang::where('kode_barang', $kode_barang)->firstOrFail();
+        return view('barang.edit', compact('jenis', 'satuan', 'barang'));
     }
 
     public function update(Request $request, string $kode_barang)
     {
         $user = auth()->user();
 
-        DB::transaction(function () use ($request, $user, $kode_barang) {
-            Barang::where('kode_barang', $kode_barang)->update([
-                'nama_barang' => $request->nama_barang,
-                'satuan' => $request->satuan,
-                'harga_jual' => $request->harga_jual,
-                'id_jenis' => $request->id_jenis,
-                'updated_at' => now(),
-                'updated_id' => $user->name,
-                'user_id' => $user->id,
-            ]);
+        $request->validate([
+            'nama_barang' => 'required|string|max:255',
+            'satuan' => 'required|string|max:50',
+            'harga_jual' => 'required|numeric|min:0',
+            'id_jenis' => 'required|integer',
+            'stok_barang' => 'nullable|numeric|min:0',
+        ]);
 
-            DB::table('xtb_stok')->updateOrInsert(
-                ['kode_barang' => $kode_barang],
-                [
-                    'stok_barang' => $request->stok_barang ?? 0,
+        try {
+            DB::transaction(function () use ($request, $user, $kode_barang) {
+                Barang::where('kode_barang', $kode_barang)->update([
+                    'nama_barang' => $request->nama_barang,
+                    'satuan' => $request->satuan,
+                    'harga_jual' => $request->harga_jual,
+                    'id_jenis' => $request->id_jenis,
                     'updated_at' => now(),
-                ]
-            );
-        });
+                    'updated_id' => $user->name,
+                    'user_id' => $user->id,
+                ]);
 
-        return redirect()->route('barang.index')->with('success', 'Data berhasil diperbarui');
+                DB::table('xtb_stok')->updateOrInsert(
+                    ['kode_barang' => $kode_barang],
+                    [
+                        'stok_barang' => $request->stok_barang ?? 0,
+                        'updated_at' => now(),
+                    ]
+                );
+            });
+
+            return redirect()->route('barang.index')->with('success', 'Data berhasil diperbarui.');
+        } catch (\Exception $e) {
+            return redirect()->back()->withInput()->with('error', 'Gagal memperbarui: ' . $e->getMessage());
+        }
     }
 
     public function destroy(string $kode_barang)
     {
-        DB::transaction(function () use ($kode_barang) {
-            Barang::where('kode_barang', $kode_barang)->delete();
-            DB::table('xtb_stok')->where('kode_barang', $kode_barang)->delete();
-        });
+        try {
+            DB::beginTransaction();
 
-        return redirect()->route('barang.index')->with('success', 'Data berhasil dihapus');
-    }
+            $distribusiHeader = DistribusiHeader::where('kode', $kode_barang)->firstOrFail();
+            $distribusiDetails = DistribusiDetail::where('kode', $kode_barang)->get();
 
-    public function getBarangByGudang($gudang)
-    {
-        // Map gudang ke nama tabel
-        $tables = [
-            'gudang1' => 'xtb_gudang1',
-            'gudang2' => 'xtb_gudang2',
-            'gudang3' => 'xtb_gudang3',
-        ];
+            $stockTable = 'xtb_stok' . substr($distribusiHeader->gudang_asal, -1);
 
-        // Periksa apakah gudang valid
-        if (!array_key_exists($gudang, $tables)) {
-            return response()->json(['error' => 'Gudang tidak valid'], 400);
+            foreach ($distribusiDetails as $detail) {
+                DB::table($stockTable)
+                    ->where('kode_barang', $detail->kode_barang)
+                    ->update([
+                        'stok' => DB::raw("stok + {$detail->quantity}"),
+                    ]);
+            }
+
+            DistribusiDetail::where('kode', $kode_barang)->delete();
+            $distribusiHeader->delete();
+
+            DB::commit();
+            return redirect()->route('distribusi.index')->with('success', 'Data distribusi berhasil dihapus.');
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return redirect()->back()->with('error', 'Gagal menghapus: ' . $e->getMessage());
         }
 
-        // Ambil nama tabel
-        $tableName = $tables[$gudang];
-
-        // Ambil data nama barang dari tabel yang sesuai
-        $barang = DB::table($tableName)->select('kode_barang', 'nama_barang')->get();
-
-        return response()->json($barang);
+        
     }
-
+    // public function getStok($kode_barang)
+    // {
+    //     $stok = DB::table('xtb_stok')
+    //         ->where('kode_barang', $kode_barang)
+    //         ->value('stok'); // Mengambil nilai stok untuk kode_barang tertentu
+    
+    //     // Jika stok tidak ditemukan, kembalikan nilai 0
+    //     return response()->json([
+    //         'stok' => $stok ?? 0,
+    //     ]);
+    // }
 }
+

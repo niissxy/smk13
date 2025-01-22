@@ -147,9 +147,6 @@ Route::get('/penjualan/{kode}', [PenjualanController::class, 'show'])->name('pen
 
 Route::get('/distribusi', [DistribusiController::class, 'index'])->name('distribusi.index');
 Route::get('/distribusi/create', [DistribusiController::class, 'create'])->name('distribusi.create');
-Route::post('/distribusi/get-barang', [DistribusiController::class, 'getBarangByGudang']);
-Route::get('/api/barang-by-gudang/{gudang}', [DistribusiController::class, 'getBarangByGudang']);
-Route::get('/distribusi/get-barang/{gudang}', function ($gudang) {
-    $barang = DB::table($gudang)->select('kode_barang', 'nama_barang')->get();
-    return response()->json($barang);
-});
+Route::post('distribusi', [DistribusiController::class, 'store'])->name('distribusi.store');
+Route::get('/get-stok/{kode_barang}', [DistribusiController::class, 'getStok'])->name('distribusi.getStok');
+

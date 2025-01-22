@@ -50,7 +50,6 @@
                                                 <th>No.</th>
                                                 <th>Kode</th>
                                                 <th>Tanggal</th>
-                                                <th>Gudang Pengirim/Asal</th> 
                                                 <th>Gudang Penerima/Tujuan</th> 
                                                 <th>Keterangan</th>
                                                 <th class="text-end">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</th>
@@ -62,9 +61,8 @@
                                                     <td>{{ $loop->iteration }}</td>
                                                     <td>{{ $item->kode }}</td>
                                                     <td>{{ $item->tanggal }}</td>
-                                                    <td>{{ $item->gudang_asal }}</td>
                                                     <td>{{ $item->gudang_tujuan }}</td>
-                                                    <td>{{ $item->keterangan }}</td>
+                                                    <td>{{ $item->keterangan_header }}</td>
                                                     <td align="end">
                                                         <a class="btn btn-outline-success"
                                                             href="{{ url('distribusi/' . $item->kode_distribusi . '/edit') }}">
