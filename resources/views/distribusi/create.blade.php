@@ -127,7 +127,7 @@
                                         <th>Satuan</th>
                                         <th>Quantity</th>
                                         <th>Keterangan</th>
-                                        <th class="text-end">Aksi</th>
+                                        <th></th>
                                     </tr>
                                 </thead>
                                 <tbody id="distribusi_detail">
@@ -139,7 +139,7 @@
                                                         <option value="">Pilih Barang</option>
                                                         @foreach ($barang as $item)
                                                             <option value="{{ $item->kode_barang }}">
-                                                                {{ $item->barang }}
+                                                                {{ $item->nama_barang }}
                                                             </option>
                                                         @endforeach
                                                     </select>
@@ -180,36 +180,73 @@
 @endsection
 <script>
     document.addEventListener('DOMContentLoaded', function () {
-    const addRowBtn = document.getElementById('addRow');
-    const distribusiDetail = document.getElementById('distribusi_detail');
+        const addRowBtn = document.getElementById('addRow');
+        const distribusiDetail = document.getElementById('distribusi_detail');
 
-    // Fungsi untuk menambahkan baris baru
-    addRowBtn.addEventListener('click', function () {
-        const newRow = document.createElement('tr');
-        newRow.innerHTML = `
-            <td>
-                <select class="form-select kode_barang" name="kode_barang[]">
-                    <option value="">-- Pilih Kode Barang --</option>
-                </select>
-            </td>
-            <td><input type="text" class="form-control" name="nama_barang[]" readonly></td>
-            <td><input type="number" class="form-control" name="quantity[]"></td>
-            <td><input type="text" class="form-control" name="keterangan[]"></td>
-            <td>
-                <button type="button" class="btn btn-outline-danger btn-sm" onclick="deleteRow(this)">
-                    <span class="bi bi-x-circle" style="font-size: 16px"></span>
-                </button>
-            </td>`;
+        // Fungsi untuk menambahkan baris baru
+        addRowBtn.addEventListener('click', function () {
+            const newRow = document.createElement('tr');
+            newRow.innerHTML = `
+                <td>
+                    <select class="form-select kode_barang" name="kode_barang[]">
+                        <option value="">-- Pilih Kode Barang --</option>
+                    </select>
+                </td>
+                <td><input type="text" class="form-control" name="nama_barang[]" readonly></td>
+                <td><input type="number" class="form-control" name="quantity[]"></td>
+                <td><input type="text" class="form-control" name="keterangan[]"></td>
+                <td>
+                    <button type="button" class="btn btn-outline-danger btn-sm" onclick="deleteRow(this)">
+                        <span class="bi bi-x-circle" style="font-size: 16px"></span>
+                    </button>
+                </td>`;
+            
+            distribusiDetail.appendChild(newRow);
+            updateKodeBarang(); // Perbarui kode barang untuk baris baru
+        });
 
-        distribusiDetail.appendChild(newRow);
-        updateKodeBarang(); // Perbarui kode barang untuk baris baru
+        // Event listener untuk memperbarui nama barang secara otomatis
+        document.addEventListener('change', function (e) {
+            if (e.target.classList.contains('kode_barang')) {
+                const selectedOption = e.target.options[e.target.selectedIndex];
+                const namaBarangInput = e.target.closest('tr').querySelector('input[name="nama_barang[]"]');
+
+                // Isi nama barang berdasarkan opsi yang dipilih
+                namaBarangInput.value = selectedOption.textContent.split(' - ')[1] || '';
+            }
+        });
     });
-});
 
-// Fungsi untuk menghapus baris
-function deleteRow(button) {
-    const row = button.closest('tr');
-    row.remove();
-}
+    // Fungsi untuk menghapus baris
+    function deleteRow(button) {
+        const row = button.closest('tr');
+        row.remove();
+    }
 
+    // Fungsi untuk memperbarui dropdown kode barang
+    function updateKodeBarang() {
+        const kodeBarangDropdowns = document.querySelectorAll('.kode_barang');
+
+        fetch('/distribusi/get-barang/<nama_gudang>') // Sesuaikan URL API
+            .then(response => response.json())
+            .then(data => {
+                kodeBarangDropdowns.forEach(dropdown => {
+                    dropdown.innerHTML = '<option value="">-- Pilih Kode Barang --</option>';
+
+                    data.forEach(item => {
+                        const option = document.createElement('option');
+                        option.value = item.kode_barang;
+                        option.textContent = `${item.kode_barang} - ${item.nama_barang}`;
+                        dropdown.appendChild(option);
+                    });
+                });
+            })
+            .catch(error => {
+                console.error('Gagal memuat data kode barang:', error);
+                alert('Terjadi kesalahan saat memuat kode barang.');
+            });
+    }
 </script>
+
+
+

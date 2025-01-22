@@ -29,7 +29,7 @@
                 <div class="card-title">Edit Data Penjualan</div>
             </div> 
 
-            <form action="{{ route('penjualan.update', $penjualanHeader->kode) }}" method="POST">
+            <form action="{{ route('penjualan.update', $penjualanHeader->kode) }}" method="POST" enctype="multipart/form-data">
                 @csrf
                 @method('PUT')
 
@@ -266,8 +266,9 @@
                 <td><input type="number" class="form-control quantity" name="quantity[]"></td>
                 <td><input type="text" class="form-control harga" name="harga[]" readonly></td>
                 <td><input type="text" class="form-control" name="keterangan[]"></td>
+                <input type="hidden" name="deleted_items[]" class="deleted-item" value="0">
                 <td>
-                    <button type="button" class="btn btn-outline-danger btn-sm" onclick="deleteRow(this)">
+                    <button type="button" class="btn btn-outline-danger btn-sm" onclick="markDeleteRow(this)">
                         <span class="bi bi-x-circle" style="font-size: 16px"></span>
                     </button>
                 </td>
@@ -281,34 +282,66 @@
 });
 
 // Fungsi untuk menghapus row (harus di luar DOMContentLoaded karena dipanggil dari onclick)
+// Modifikasi fungsi deleteRow
+// Fungsi untuk menghapus row (harus di luar DOMContentLoaded karena dipanggil dari onclick)
 function deleteRow(button) {
     const row = button.closest('tr');
-    if (document.getElementById('penjualan_detail').childElementCount > 1) {
+    const penjualanDetail = document.getElementById('penjualan_detail');
+    
+    if (penjualanDetail.childElementCount > 1) {
+        // Simpan informasi barang yang dihapus
+        const kodeBarang = row.querySelector('.kode_barang').value;
+        const quantity = row.querySelector('.quantity').value;
+        
+        if (kodeBarang) {
+            // Tambahkan input hidden untuk item yang dihapus
+            const deletedInput = document.createElement('input');
+            deletedInput.type = 'hidden';
+            deletedInput.name = 'deleted_items[]';
+            deletedInput.value = JSON.stringify({
+                kode_barang: kodeBarang,
+                quantity: quantity
+            });
+            document.querySelector('form').appendChild(deletedInput);
+        }
+        
+        // Hapus row
         row.remove();
-        // Memanggil calculateSubtotal untuk update total
-        const subtotalEl = document.getElementById('subtotal-value');
-        const diskonEl = document.getElementById('diskon-value');
-        const totalEl = document.getElementById('total-value');
         
-        let subtotal = 0;
-        const rows = document.getElementById('penjualan_detail').querySelectorAll('tr');
-        
-        rows.forEach(row => {
-            const quantity = parseInt(row.querySelector('.quantity').value) || 0;
-            const harga = parseFloat(row.querySelector('.harga').value) || 0;
-            subtotal += quantity * harga;
-        });
-        
-        subtotalEl.textContent = subtotal.toLocaleString();
-        
-        const diskonPersen = parseFloat(document.querySelector('#customer_name option:checked').getAttribute('data-diskon') || 0);
-        const diskon = subtotal * (diskonPersen / 100);
-        diskonEl.textContent = diskon.toLocaleString();
-        
-        totalEl.textContent = (subtotal - diskon).toLocaleString();
+        // Update perhitungan
+        updateCalculations();
     } else {
         alert('Minimal harus ada satu item!');
     }
+}
+
+// Fungsi untuk update perhitungan
+function updateCalculations() {
+    const subtotalEl = document.getElementById('subtotal-value');
+    const diskonEl = document.getElementById('diskon-value');
+    const totalEl = document.getElementById('total-value');
+    const rows = document.getElementById('penjualan_detail').querySelectorAll('tr');
+    
+    let subtotal = 0;
+    
+    rows.forEach(row => {
+        const quantity = parseInt(row.querySelector('.quantity').value) || 0;
+        const harga = parseFloat(row.querySelector('.harga').value) || 0;
+        subtotal += quantity * harga;
+    });
+    
+    // Update subtotal
+    subtotalEl.textContent = subtotal.toLocaleString();
+    
+    // Hitung diskon
+    const customerSelect = document.querySelector('#customer_name');
+    const selectedOption = customerSelect.options[customerSelect.selectedIndex];
+    const diskonPersen = parseFloat(selectedOption.getAttribute('data-diskon') || 0);
+    const diskon = subtotal * (diskonPersen / 100);
+    
+    // Update diskon dan total
+    diskonEl.textContent = diskon.toLocaleString();
+    totalEl.textContent = (subtotal - diskon).toLocaleString();
 }
 
 // Fungsi untuk filter barang berdasarkan gudang
