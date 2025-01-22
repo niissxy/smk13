@@ -263,6 +263,4 @@
         updateNamaBarangDropdown(dropdown);
     });
 });
-
-
 </script>
