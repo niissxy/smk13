@@ -41,36 +41,19 @@ class PoController extends Controller
         $po_detail = PoDetail::all();
         $satuan = Satuan::all();
         $suplier = Suplier::all();
-        
-        // Basic supplier data without joins
-        // $suplier1 = DB::table('xtb_suplier1')->get();
-        // $suplier2 = DB::table('xtb_suplier2')->get();
-        // $suplier3 = DB::table('xtb_suplier3')->get();
-    
-        // Modified queries with BINARY to handle collation
-        $suplier1Items = DB::table('xtb_suplier1')
-            ->join('po_detail', 'xtb_suplier1.nama_barang', '=', 'po_detail.nama_barang')
-            ->select('po_detail.nama_barang', 'xtb_suplier1.satuan', 'po_detail.harga_beli')
-            ->get();
+        // Fetch data for each supplier table
+        $suplier1Items = DB::table('xtb_suplier1')->select('kode_barang', 'nama_barang', 'satuan', 'diskon', 'harga_beli')->get();
+        $suplier2Items = DB::table('xtb_suplier2')->select('kode_barang', 'nama_barang', 'satuan', 'diskon', 'harga_beli')->get();
+        $suplier3Items = DB::table('xtb_suplier3')->select('kode_barang', 'nama_barang', 'satuan', 'diskon', 'harga_beli')->get();
 
-        $suplier2Items = DB::table('xtb_suplier2')
-            ->join('po_detail', 'xtb_suplier2.nama_barang', '=', 'po_detail.nama_barang')
-            ->select('po_detail.nama_barang', 'xtb_suplier2.satuan', 'po_detail.harga_beli')
-            ->get();
-
-        $suplier3Items = DB::table('xtb_suplier3')
-            ->join('po_detail', 'xtb_suplier3.nama_barang', '=', 'po_detail.nama_barang')
-            ->select('po_detail.nama_barang', 'xtb_suplier3.satuan', 'po_detail.harga_beli')
-        ->get();
-    
         return view('po.create', compact(
             'user', 
             'po_header', 
             'po_detail', 
             'satuan',
             'suplier',
-            'suplier1Items', 
-            'suplier2Items', 
+            'suplier1Items',
+            'suplier2Items',
             'suplier3Items'
         ));
     }
