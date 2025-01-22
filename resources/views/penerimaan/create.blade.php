@@ -262,6 +262,7 @@
         });
 
         nominalInput.value = totalNominal.toFixed(2); // Set nilai nominal
+        console.log("Total Nominal Updated: ", nominalInput.value); // Debugging
     }
 
     // Fungsi untuk mengisi nama barang, satuan, harga, dan diskon berdasarkan kode barang
@@ -383,5 +384,9 @@
 function deleteRow(button) {
     const row = button.closest('tr');
     row.remove();
+
+    // Memperbarui total nominal setelah baris dihapus
+    updateTotalNominal();
+    console.log("Row deleted, updating total nominal.");
 }
 </script>

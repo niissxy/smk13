@@ -93,7 +93,7 @@ class PenerimaanBarangController extends Controller
         )
         ->get();
     
-        return view('penerimaan.create', compact('penerimaan_detail', 'penerimaan', 'po', 'poDetail', 'satuan', 'barang', 'suplier1Items', 'suplier2Items', 'suplier3Items'));
+        return view('penerimaan.create', compact('penerimaan_detail', 'penerimaan', 'po', 'poDetail', 'satuan', 'barang', 'suplier1Items', 'suplier2Items', 'suplier3Items', 'jumlahPo'));
     }
 
     /**
