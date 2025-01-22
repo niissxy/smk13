@@ -57,7 +57,7 @@
                                                     <td>{{ $item->customer_name }}</td>
                                                     <td>{{ $item->email }}</td>
                                                     <td>{{ $item->nomor_telepon }}</td>
-                                                    <td>{{ $item->alamat }}</td>
+                                                    <td><textarea class="form-control" rows="3" readonly>{{ $item->alamat }}</textarea></td>
                                                     <td>{{ $item->diskon }}</td>
                                                     <td align="end">
                                                         <a class="btn btn-outline-success"
