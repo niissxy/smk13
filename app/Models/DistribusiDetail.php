@@ -12,12 +12,13 @@ class DistribusiDetail extends Model
     protected $table = 'distribusi_detail';
 
     protected $fillable = [
+        'kode',
         'kode_barang',
         'nama_barang',
-        'satuan',
         'quantity',
-        'keterangan'
+        'keterangan_detail',
     ];
+    
 
     public $timestamps = false;
 }

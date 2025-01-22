@@ -52,7 +52,7 @@
                                         <input autofocus
                                             class="form-control @error('kode') is-invalid @enderror"
                                             name="kode" required type="text"
-                                            value="{{ old('kode') }}">
+                                            value="{{ old('kode', '') }}">
                                     </div>
                                 </div>
                                 
@@ -62,21 +62,22 @@
                                             <input autofocus
                                                 class="form-control @error('tanggal') is-invalid @enderror"
                                                 name="tanggal" required type="date"
-                                                value="{{ old('tanggal') }}">
+                                                value="{{ old('tanggal', '') }}">
                                         </div>
                                 </div> 
 
-                                <div class="row mb-3">
+                                {{-- <div class="row mb-3">
                                     <label class="col-sm-2 col-form-label" for="gudang_asal">Gudang Asal</label>
                                     <div class="col-sm-10">
                                         <select class="form-select" name="gudang_asal" id="gudang_asal">
                                             <option value="">-- Pilih Gudang --</option>
-                                            <option value="gudang1">Gudang 1</option>
-                                            <option value="gudang2">Gudang 2</option>
-                                            <option value="gudang3">Gudang 3</option>
+
+                                            <option value="gudang1" {{ old('gudang_asal') == 'gudang1' ? 'selected' : '' }}>Gudang 1</option>
+                                            <option value="gudang2" {{ old('gudang_asal') == 'gudang2' ? 'selected' : '' }}>Gudang 2</option>
+                                            <option value="gudang3" {{ old('gudang_asal') == 'gudang3' ? 'selected' : '' }}>Gudang 3</option>
                                         </select>
                                     </div>
-                                </div>
+                                </div> --}}
                                 
 
                                 {{-- <div class="row mb-3">
@@ -92,73 +93,71 @@
                                         </select>
                                     </div>
                                 </div> --}}
+
                                 <div class="row mb-3">
-                                    <label class="col-sm-2 col-form-label" for="keterangan">Keterangan</label>
+                                    <label class="col-sm-2 col-form-label" for="gudang_tujuan">Gudang Tujuan</label>
+                                    <div class="col-sm-10">
+                                        <select class="form-select" name="gudang_tujuan" id="gudang_tujuan">
+                                            <option value="">-- Pilih Gudang --</option>
+                                            <option value="gudang1" {{ old('gudang_tujuan') == 'gudang1' ? 'selected' : '' }}>Gudang 1</option>
+                                            <option value="gudang2" {{ old('gudang_tujuan') == 'gudang2' ? 'selected' : '' }}>Gudang 2</option>
+                                            <option value="gudang3" {{ old('gudang_tujuan') == 'gudang3' ? 'selected' : '' }}>Gudang 3</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="row mb-3">
+                                    <label class="col-sm-2 col-form-label" for="keterangan_header">Keterangan</label>
                                         <div class="col-sm-10">
                                             <input autofocus
-                                                class="form-control @error('keterangan') is-invalid @enderror"
-                                                name="keterangan" required type="text"
-                                                value="{{ old('keterangan') }}">
+                                                class="form-control @error('keterangan_header') is-invalid @enderror"
+                                                name="keterangan_header" required type="text"
+                                                value="{{ old('keterangan_header', '') }}">
                                         </div>
                                 </div> 
 
                             </div> <!--end::Body--> <!--begin::Footer-->
-                        <div class="card-footer"> <button type="submit" class="btn btn-warning">Save</button> </div> <!--end::Footer-->
-                        
-                        <div class="card-header">
-                            <table width="100%" border="0" cellpading="0" cellspacing="0">
-                                <tr>
-                                    <td>
-                                        <div align="">
-                                            <button type="button" class="btn btn-outline-warning btn-sm add_item_btn" id="addRow">
-                                                <span class="bi bi-plus-circle" style="font-size: 16px"> Add More Row</span>
-                                            </button>
-                                        </div>
-                                    </td>
-                                </tr>
-                            </table>
-                        </div>
+                            <div class="card-footer">
+                                <button type="submit" class="btn btn-warning">Save</button>
+                            </div>
+                            
+                            <div class="card-header">
+                                <table width="100%" border="0" cellpading="0" cellspacing="0">
+                                    <tr>
+                                        <td>
+                                            <div align="">
+                                                <button type="button" class="btn btn-outline-warning btn-sm add_item_btn" id="addRow">
+                                                    <span class="bi bi-plus-circle" style="font-size: 16px"> Add More Row</span>
+                                                </button>                                                
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </div>
 
                         <div class="card-body table-responsive">
                             <table class="table">
                                 <thead>
                                     <tr>
                                         <th>Barang</th>
-                                        <th>Satuan</th>
+                                        <th>Stok</th>
                                         <th>Quantity</th>
                                         <th>Keterangan</th>
-                                        <th></th>
                                     </tr>
                                 </thead>
                                 <tbody id="distribusi_detail">
                                     <tr>
-                                        <td>
-                                            <div class="row mb-3">
-                                                <div class="col-sm-10">
-                                                    <select class="form-control" id="barang" name="barang" required>
-                                                        <option value="">Pilih Barang</option>
-                                                        @foreach ($barang as $item)
-                                                            <option value="{{ $item->kode_barang }}">
-                                                                {{ $item->nama_barang }}
-                                                            </option>
-                                                        @endforeach
-                                                    </select>
-                                                </div>
-                                            </div>
+                                        {{-- <td>
+                                            <select class="form-control" name="barang[]" onchange="updateStok(this)">
+                                                <option value="">Pilih Barang</option>
+                                                @foreach ($barang as $item)
+                                                    <option value="{{ $item->kode_barang }}">
+                                                        {{ $item->nama_barang }}
+                                                    </option>
+                                                @endforeach
+                                            </select>
                                         </td>
                                         <td>
-                                            <div class="row mb-3">
-                                                <div class="col-sm-10">
-                                                    <select class="form-control" id="satuan" name="satuan" required>
-                                                        <option value="">Pilih Satuan</option>
-                                                        @foreach ($satuan as $item)
-                                                            <option value="{{ $item->id_satuan }}">
-                                                                {{ $item->satuan }}
-                                                            </option>
-                                                        @endforeach
-                                                    </select>
-                                                </div>
-                                            </div>
+                                            <input type="text" class="form-control" name="stok_barang readonly">
                                         </td>
                                         <td><input type="number" class="form-control" name="quantity[]"></td>
                                         <td><input type="text" class="form-control" name="keterangan[]"></td>
@@ -166,7 +165,7 @@
                                             <button type="button" class="btn btn-outline-danger btn-sm" onclick="deleteRow(this)">
                                                 <span class="bi bi-x-circle" style="font-size: 16px"></span>
                                             </button>
-                                        </td>
+                                        </td> --}}
                                     </tr>
                                 </tbody>
                             </table>                            
@@ -174,79 +173,107 @@
                         </div>
                     </div> <!--end::Horizontal Form-->
                 </form> <!--end::Form-->       
+                @if(session()->has('error'))
+                    <script>
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Oops...',
+                            text: '{{ session('error') }}'
+                        });
+                    </script>
+                @endif  
         </div>
     </section> 
 </main> 
 @endsection
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script> 
+
 <script>
     document.addEventListener('DOMContentLoaded', function () {
-        const addRowBtn = document.getElementById('addRow');
-        const distribusiDetail = document.getElementById('distribusi_detail');
+    // Mendapatkan elemen-elemen yang diperlukan
+    const addRowBtn = document.getElementById('addRow');
+    const distribusiDetail = document.getElementById('distribusi_detail');
 
-        // Fungsi untuk menambahkan baris baru
-        addRowBtn.addEventListener('click', function () {
-            const newRow = document.createElement('tr');
-            newRow.innerHTML = `
-                <td>
-                    <select class="form-select kode_barang" name="kode_barang[]">
-                        <option value="">-- Pilih Kode Barang --</option>
-                    </select>
-                </td>
-                <td><input type="text" class="form-control" name="nama_barang[]" readonly></td>
-                <td><input type="number" class="form-control" name="quantity[]"></td>
-                <td><input type="text" class="form-control" name="keterangan[]"></td>
-                <td>
-                    <button type="button" class="btn btn-outline-danger btn-sm" onclick="deleteRow(this)">
-                        <span class="bi bi-x-circle" style="font-size: 16px"></span>
-                    </button>
-                </td>`;
-            
-            distribusiDetail.appendChild(newRow);
-            updateKodeBarang(); // Perbarui kode barang untuk baris baru
-        });
+    // Event delegation: tangkap perubahan pada semua select[name="barang[]"]
+    distribusiDetail.addEventListener('change', function (event) {
+            if (event.target && event.target.name === 'barang[]') {
+                const selectedOption = event.target.selectedOptions[0];
+                const stokBarang = selectedOption.getAttribute('data-stok');
+                const stokInput = event.target.closest('tr').querySelector('input[name="stok_barang[]"]');
 
-        // Event listener untuk memperbarui nama barang secara otomatis
-        document.addEventListener('change', function (e) {
-            if (e.target.classList.contains('kode_barang')) {
-                const selectedOption = e.target.options[e.target.selectedIndex];
-                const namaBarangInput = e.target.closest('tr').querySelector('input[name="nama_barang[]"]');
-
-                // Isi nama barang berdasarkan opsi yang dipilih
-                namaBarangInput.value = selectedOption.textContent.split(' - ')[1] || '';
+                stokInput.value = stokBarang || '0'; // Isi stok barang sesuai data
             }
         });
-    });
 
-    // Fungsi untuk menghapus baris
-    function deleteRow(button) {
-        const row = button.closest('tr');
-        row.remove();
-    }
 
-    // Fungsi untuk memperbarui dropdown kode barang
-    function updateKodeBarang() {
-        const kodeBarangDropdowns = document.querySelectorAll('.kode_barang');
+    // Menambahkan event listener pada tombol Add More Row
+    addRowBtn.addEventListener('click', function () {
+        // Membuat baris baru
+        const newRow = document.createElement('tr');
+        newRow.innerHTML = `
+           <td>
+                <select name="barang[]" class="form-control">
+                    @foreach ($barang as $item)
+                        <option value="{{ $item->kode_barang }}" data-stok="{{ $item->stok_barang }}">
+                            {{ $item->nama_barang }}
+                        </option>
+                    @endforeach
+                </select>
+            </td>
+            <td>
+                <input type="text" class="form-control" name="stok_barang[]" value="{{ $item->stok_barang }}" readonly>
+            </td>
+            <td><input type="number" class="form-control" name="quantity[]"></td>
+            <td><input type="text" class="form-control" name="keterangan[]"></td>
+            <td>
+                <button type="button" class="btn btn-outline-danger btn-sm delete-row-btn">
+                    <span class="bi bi-x-circle" style="font-size: 16px"></span>
+                </button>
+            </td>`;
 
-        fetch('/distribusi/get-barang/<nama_gudang>') // Sesuaikan URL API
+
+
+        // Menambahkan baris baru ke tabel
+        distribusiDetail.appendChild(newRow);
+
+        // Menambahkan event listener untuk tombol delete pada baris baru
+        const deleteButton = newRow.querySelector('.delete-row-btn');
+        deleteButton.addEventListener('click', function () {
+            newRow.remove(); // Menghapus baris saat tombol delete diklik
+        });
+
+
+        function updateStok(selectElement) {
+        // Dapatkan kode_barang yang dipilih
+        const kodeBarang = selectElement.value;
+
+        // Temukan input stok terdekat
+        const stokInput = selectElement.closest('tr').querySelector('input[name="stok_barang"]');
+
+        if (!kodeBarang) {
+            // Kosongkan input stok jika tidak ada barang yang dipilih
+            stokInput.value = '';
+            return;
+        }
+
+        // Lakukan AJAX request untuk mendapatkan stok
+        fetch(`/get-stok/${kodeBarang}`)
             .then(response => response.json())
             .then(data => {
-                kodeBarangDropdowns.forEach(dropdown => {
-                    dropdown.innerHTML = '<option value="">-- Pilih Kode Barang --</option>';
-
-                    data.forEach(item => {
-                        const option = document.createElement('option');
-                        option.value = item.kode_barang;
-                        option.textContent = `${item.kode_barang} - ${item.nama_barang}`;
-                        dropdown.appendChild(option);
-                    });
-                });
+                // Tampilkan stok di input
+                stokInput.value = data.stok;
             })
             .catch(error => {
-                console.error('Gagal memuat data kode barang:', error);
-                alert('Terjadi kesalahan saat memuat kode barang.');
+                console.error('Error fetching stok:', error);
+                stokInput.value = 'Error'; // Tampilkan pesan error jika gagal
             });
     }
+
+    });
+});
+
 </script>
+
 
 
 

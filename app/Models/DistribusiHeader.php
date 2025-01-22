@@ -12,12 +12,13 @@ class DistribusiHeader extends Model
     protected $table = 'distribusi_header';
 
     protected $fillable = [
-        'kode_barang',
+        'kode',
         'tanggal',
-        'gudang_asal',
         'gudang_tujuan',
-        'keterangan'
+        'keterangan_header',
     ];
+    
+    
 
     public $timestamps = false;
 }
