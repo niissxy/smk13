@@ -35,31 +35,28 @@ class PoController extends Controller
      * Show the form for creating a new resource.
      */
     public function create()
-{
-    // Fetch necessary data
-    $user = User::all();
-    $po_header = PoHeader::all();
-    $satuan = Satuan::all();
-    $suplier = Suplier::all();
+    {
+        // Fetch necessary data
+        $user = User::all();
+        $po_header = PoHeader::all();
+        $satuan = Satuan::all();
+        $suplier = Suplier::all();
 
-    // Fetch items for each supplier
-    $suplier1Items = DB::table('xtb_suplier1')->get();
-    $suplier2Items = DB::table('xtb_suplier2')->get();
-    $suplier3Items = DB::table('xtb_suplier3')->get();
+        // Fetch items for each supplier
+        $suplier1Items = DB::table('xtb_suplier1')->get();
+        $suplier2Items = DB::table('xtb_suplier2')->get();
+        $suplier3Items = DB::table('xtb_suplier3')->get();
 
-    return view('po.create', compact(
-        'user', 
-        'po_header', 
-        'satuan', 
-        'suplier', 
-        'suplier1Items', 
-        'suplier2Items', 
-        'suplier3Items'
-    ));
-}
-
-    
-
+        return view('po.create', compact(
+            'user', 
+            'po_header', 
+            'satuan', 
+            'suplier', 
+            'suplier1Items', 
+            'suplier2Items', 
+            'suplier3Items'
+        ));
+    }
 
     /**
      * Store a newly created resource in storage.
@@ -163,7 +160,7 @@ class PoController extends Controller
             'pic_terima' => $user->name, // Nama yang memperbarui, bisa diisi sama pada saat pembuatan
         ];
 
-        Po::where('kode_po', $kode_po)->update($data);
+        PoHeader::where('kode_po', $kode_po)->update($data);
 
         if ($data) {
             return redirect()->route('po.index')->with('success', 'Data berhasil diubah');
