@@ -163,7 +163,7 @@ class PoController extends Controller
             'pic_terima' => $user->name, // Nama yang memperbarui, bisa diisi sama pada saat pembuatan
         ];
 
-        Po::where('kode_po', $kode_po)->update($data);
+        PoHeader::where('kode_po', $kode_po)->update($data);
 
         if ($data) {
             return redirect()->route('po.index')->with('success', 'Data berhasil diubah');

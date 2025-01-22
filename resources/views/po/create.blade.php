@@ -177,7 +177,7 @@
             suplierData[selectedSuplier].forEach(item => {
                 const option = document.createElement('option');
                 option.value = item.nama_barang;
-                option.textContent = ${item.nama_barang} - ${item.harga_beli};
+                option.textContent = `${item.nama_barang} - ${item.harga_beli}`;
                 selectElement.appendChild(option);
             });
         }
