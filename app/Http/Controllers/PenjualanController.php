@@ -16,11 +16,35 @@ class PenjualanController extends Controller
     /**
      * Display a listing of the resource.
      */
+   // Di model PenjualanHeader
     public function index()
     {
-        $penjualan = Penjualan::all();
+        $penjualan = PenjualanHeader::with(['penjualanDetail', 'customer'])->get(); // Ambil data header, detail, dan customer
+    
+        foreach ($penjualan as $header) {
+            $totalTransaksi = 0;
+    
+            // Hitung total transaksi dari penjualan_detail
+            if ($header->penjualanDetail) {
+                foreach ($header->penjualanDetail as $detail) {
+                    $totalTransaksi += $detail->quantity * $detail->harga;
+                }
+            }
+    
+            // Ambil diskon dari customer terkait
+            $diskon = 0;
+            if ($header->customer) {
+                $diskon = $totalTransaksi * $header->customer->diskon / 100; // Diskon dalam persen
+            }
+    
+            // Kurangi total transaksi dengan diskon
+            $header->totalTransaksi = $totalTransaksi - $diskon;
+        }
+    
         return view('penjualan.index', compact('penjualan'));
     }
+   
+    
 
     /**
      * Show the form for creating a new resource.
