@@ -90,9 +90,9 @@
                         </div>
 
                         <div class="card-header">
-                            <button type="button" class="btn btn-outline-warning btn-sm add_item_btn" id="addRow">
+                            {{-- <button type="button" class="btn btn-outline-warning btn-sm add_item_btn" id="addRow">
                                 <span class="bi bi-plus-circle" style="font-size: 16px"> Add More Row</span>
-                            </button>
+                            </button> --}}
                         </div>
 
                         <div class="card-body table-responsive">
@@ -105,7 +105,6 @@
                                         <th>Quantity</th>
                                         <th>Harga</th>
                                         <th>Keterangan</th>
-                                        <th class="text-end">Aksi</th>
                                     </tr>
                                 </thead>
                                 <tbody id="penjualan_detail">
@@ -122,17 +121,10 @@
                                             </select>
                                         </td>                                                                                    
                                         <td><input type="text" class="form-control nama_barang" name="nama_barang[]" value="{{ old('nama_barang', $detail->nama_barang) }}" readonly></td>
-                                        <td><input type="number" class="form-control stok" name="stok[]" value="{{ old('stok', $detail->stok) }}" readonly></td>
+                                        <td><input type="number" class="form-control stok" name="stok[]" value="{{ $barangItems->where('kode_barang', $detail->kode_barang)->first()->stok ?? 0 }}" readonly></td>
                                         <td><input type="number" class="form-control quantity" name="quantity[]" value="{{ old('quantity', $detail->quantity) }}"></td>
                                         <td><input type="text" class="form-control harga" name="harga[]" value="{{ old('harga', $detail->harga) }}" readonly></td>
                                         <td><input type="text" class="form-control" name="keterangan[]" value="{{ old('keterangan', $detail->keterangan_detail) }}"></td>
-                                        <td>
-                                            <!-- Menyimpan stok lama -->
-                                            <input type="hidden" class="stok_lama" name="stok_lama[]" value="{{ old('stok', $detail->stok) }}">
-                                            <button type="button" class="btn btn-outline-danger btn-sm" onclick="deleteRow(this)">
-                                                <span class="bi bi-x-circle" style="font-size: 16px"></span>
-                                            </button>
-                                        </td>
                                     </tr>
                                     @endforeach
                                 </tbody>
@@ -247,73 +239,7 @@
         calculateSubtotal();  // Update subtotal dan total
     });
 
-    // Fungsi untuk menambah row baru
-    document.getElementById('addRow').addEventListener('click', function() {
-        const newRow = `
-            <tr>
-                <td>
-                    <select class="form-select kode_barang" name="kode_barang[]">
-                        <option value="">-- Pilih Kode Barang --</option>
-                        ${barangData.map(item => `
-                            <option value="${item.kode_barang}">
-                                ${item.kode_barang} - ${item.nama_barang}
-                            </option>
-                        `).join('')}
-                    </select>
-                </td>
-                <td><input type="text" class="form-control nama_barang" name="nama_barang[]" readonly></td>
-                <td><input type="number" class="form-control stok" name="stok[]" readonly></td>
-                <td><input type="number" class="form-control quantity" name="quantity[]"></td>
-                <td><input type="text" class="form-control harga" name="harga[]" readonly></td>
-                <td><input type="text" class="form-control" name="keterangan[]"></td>
-                <input type="hidden" name="deleted_items[]" class="deleted-item" value="0">
-                <td>
-                    <button type="button" class="btn btn-outline-danger btn-sm" onclick="markDeleteRow(this)">
-                        <span class="bi bi-x-circle" style="font-size: 16px"></span>
-                    </button>
-                </td>
-            </tr>
-        `;
-        document.getElementById('penjualan_detail').insertAdjacentHTML('beforeend', newRow);
-    });
 
-    // Inisialisasi perhitungan pertama kali
-    calculateSubtotal();
-});
-
-// Fungsi untuk menghapus row (harus di luar DOMContentLoaded karena dipanggil dari onclick)
-// Modifikasi fungsi deleteRow
-// Fungsi untuk menghapus row (harus di luar DOMContentLoaded karena dipanggil dari onclick)
-function deleteRow(button) {
-    const row = button.closest('tr');
-    const penjualanDetail = document.getElementById('penjualan_detail');
-    
-    if (penjualanDetail.childElementCount > 1) {
-        // Simpan informasi barang yang dihapus
-        const kodeBarang = row.querySelector('.kode_barang').value;
-        const quantity = row.querySelector('.quantity').value;
-        
-        if (kodeBarang) {
-            // Tambahkan input hidden untuk item yang dihapus
-            const deletedInput = document.createElement('input');
-            deletedInput.type = 'hidden';
-            deletedInput.name = 'deleted_items[]';
-            deletedInput.value = JSON.stringify({
-                kode_barang: kodeBarang,
-                quantity: quantity
-            });
-            document.querySelector('form').appendChild(deletedInput);
-        }
-        
-        // Hapus row
-        row.remove();
-        
-        // Update perhitungan
-        updateCalculations();
-    } else {
-        alert('Minimal harus ada satu item!');
-    }
-}
 
 // Fungsi untuk update perhitungan
 function updateCalculations() {

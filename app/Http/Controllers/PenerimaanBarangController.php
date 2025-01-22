@@ -42,13 +42,58 @@ class PenerimaanBarangController extends Controller
         $barang = Barang::all();
         $satuan = Satuan::all();
         $po = PoHeader::all();
-        $suplier1Items = DB::table('xtb_suplier1')->select('kode_barang', 'nama_barang', 'satuan')->get();
-        $suplier2Items = DB::table('xtb_suplier2')->select('kode_barang', 'nama_barang', 'satuan')->get();
-        $suplier3Items = DB::table('xtb_suplier3')->select('kode_barang', 'nama_barang', 'satuan')->get();
+        $suplier1Items = DB::table('xtb_suplier1')->select('kode_barang', 'nama_barang', 'satuan', 'diskon', 'harga_beli')->get();
+        $suplier2Items = DB::table('xtb_suplier2')->select('kode_barang', 'nama_barang', 'satuan', 'diskon', 'harga_beli')->get();
+        $suplier3Items = DB::table('xtb_suplier3')->select('kode_barang', 'nama_barang', 'satuan', 'diskon', 'harga_beli')->get();
         $penerimaan_detail = PenerimaanDetail::all();
         $penerimaan = PenerimaanBarang::all();
         $poDetail = DB::table('po_detail')->select('qty_po')->get();
-        return view('penerimaan.create', compact('penerimaan_detail', 'penerimaan', 'po', 'poDetail', 'satuan', 'barang', 'suplier1Items', 'suplier2Items', 'suplier3Items'));
+
+        $kodePo = request()->query('kode_po'); // Menggunakan helper request() untuk mendapatkan query string
+        $jumlahPo = null;
+    
+        // Jika ada kode PO yang dipilih, ambil jumlah PO
+        if ($kodePo) {
+            $jumlahPo = DB::table('po_detail')
+                ->where('kode_po', $kodePo)
+                ->sum('qty_po'); // Mengambil jumlah qty_po berdasarkan kode_po
+        }
+
+        $suplier1Items = DB::table('xtb_suplier1')
+        ->join('xtb_barang', 'xtb_suplier1.kode_barang', '=', DB::raw("xtb_barang.kode_barang COLLATE utf8mb4_general_ci"))
+        ->select(
+            'xtb_suplier1.kode_barang AS kode_barang',
+            'xtb_barang.nama_barang AS nama_barang',
+            'xtb_suplier1.satuan',
+            'xtb_suplier1.harga_beli',
+            'xtb_suplier1.diskon'
+        )
+        ->get();
+    
+
+        $suplier2Items = DB::table('xtb_suplier2')
+        ->join('xtb_barang', 'xtb_suplier2.kode_barang', '=', DB::raw("xtb_barang.kode_barang COLLATE utf8mb4_general_ci"))
+        ->select(
+            'xtb_suplier2.kode_barang AS kode_barang',
+            'xtb_barang.nama_barang AS nama_barang',
+            'xtb_suplier2.satuan',
+            'xtb_suplier2.harga_beli',
+            'xtb_suplier2.diskon'
+        )
+        ->get();
+
+        $suplier3Items = DB::table('xtb_suplier3')
+        ->join('xtb_barang', 'xtb_suplier3.kode_barang', '=', DB::raw("xtb_barang.kode_barang COLLATE utf8mb4_general_ci"))
+        ->select(
+            'xtb_suplier3.kode_barang AS kode_barang',
+            'xtb_barang.nama_barang AS nama_barang',
+            'xtb_suplier3.satuan',
+            'xtb_suplier3.harga_beli',
+            'xtb_suplier3.diskon'
+        )
+        ->get();
+    
+        return view('penerimaan.create', compact('penerimaan_detail', 'penerimaan', 'po', 'poDetail', 'satuan', 'barang', 'suplier1Items', 'suplier2Items', 'suplier3Items', 'jumlahPo'));
     }
 
     /**
@@ -71,8 +116,8 @@ class PenerimaanBarangController extends Controller
                 'tgl_faktur' => 'required|date',
                 'user' => 'required|string',
                 'nominal.*' => 'required|numeric|min:1',
-                'tipe_penerimaan' => 'required|string',
-                'tipe_pembayaran' => 'required|string',
+                'tipe_penerimaan' => 'required|in:Purchase Order,Transfer Masuk',
+                'tipe_pembayaran' => 'required|in:Cash,Non Cash',
                 'kode_barang' => 'required|string|max:20',
                 'nama_barang' => 'required|string',
                 'satuan' => 'required|string',
@@ -81,7 +126,7 @@ class PenerimaanBarangController extends Controller
                 'jumlah_po' => 'required|numeric|min:1',
                 'belum_terima' => 'required|numeric|min:1',
                 'jumlah_terima' => 'required|numeric|min:1',
-                'harga' => 'required|numeric|min:0',
+                'harga_beli' => 'required|numeric|min:0',
                 'diskon' => 'required|numeric|min:0',
                 'diskon_rp' => 'required|numeric|min:0',
                 'subtotal' => 'required|numeric|min:0',
@@ -120,7 +165,7 @@ class PenerimaanBarangController extends Controller
                     'jumlah_po' => $request->jumlah_po[$key],
                     'belum_terima' => $request->belum_terima[$key],
                     'jumlah_terima' => $request->jumlah_terima[$key],
-                    'harga' => $request->harga[$key],
+                    'harga_beli' => $request->harga[$key],
                     'diskon' => $request->diskon[$key],
                     'diskon_rp' => $request->diskon_rp[$key],
                     'subtotal' => $request->subtotal[$key],
@@ -128,6 +173,8 @@ class PenerimaanBarangController extends Controller
                     // 'updated_at' => now(),
                 ]);
             }
+
+            session(['kode_po' => $request->kode_po]);
     
             DB::commit();
     

@@ -20,7 +20,7 @@ class PenerimaanDetail extends Model
         'jumlah_po',
         'belum_terima',
         'jumlah_terima',
-        'harga',
+        'harga_beli',
         'diskon',
         'diskon_rp',
         'subtotal',

@@ -61,6 +61,7 @@
                                             <th>Tanggal</th>
                                             <th>Gudang Pengirim</th>
                                             <th>Customer</th>
+                                            <th>Total Transaksi</th>
                                             <th>Keterangan</th>
                                             <th class="text-center">Fungsi</th>
                                         </tr>
@@ -68,15 +69,14 @@
                                     <tbody>
                                         @foreach ($penjualan as $item)
                                         <tr>
-                                            <td>{{$loop->iteration}}</td>
-                                            <td>{{$item->kode}}</td>
-                                            <td>{{$item->tanggal}}</td>
-                                            <td>{{$item->gudang_asal}}</td>
-                                            <td>{{$item->customer_name}}</td>
-                                            <td>{{$item->keterangan_header}}</td>
+                                            <td>{{ $loop->iteration }}</td>
+                                            <td>{{ $item->kode }}</td>
+                                            <td>{{ $item->tanggal }}</td>
+                                            <td>{{ $item->gudang_asal }}</td>
+                                            <td>{{ $item->customer_name }}</td>
+                                            <td>{{ 'Rp. ' . number_format($item->totalTransaksi, 0, ',', '.') }}</td>
+                                            <td>{{ $item->keterangan_header }}</td>
                                             <td align="middle">
-                                                <a href="{{ url('penjualan/' . $item->kode . '/edit')}}" class="btn btn-outline-success bi bi-pencil-square">
-                                                </a>
                                                 &nbsp;&nbsp;
                                                 <button class="btn btn-outline-danger bi bi-trash"
                                                     onclick="confirmDelete('{{ $item->kode }}')">
@@ -88,7 +88,7 @@
                                         </tr>
                                         @endforeach
                                     </tbody>
-                                </table>
+                                </table>                                                                
                             </div>
                         </div>
                     </div>

@@ -22,7 +22,7 @@ class PenjualanHeader extends Model
 
     public function customer()
     {
-        return $this->hasOne(Customer::class, 'customer_name', 'customer_name');
+        return $this->belongsTo(Customer::class, 'customer_name', 'customer_name');
     }
 
     public $timestamps = false;
