@@ -61,22 +61,35 @@
                                             <th>Tanggal</th>
                                             <th>Gudang Pengirim</th>
                                             <th>Customer</th>
+                                            <th>Total Transaksi</th>
                                             <th>Keterangan</th>
                                             <th class="text-center">Fungsi</th>
                                         </tr>
                                     </thead>
                                     <tbody>
                                         @foreach ($penjualan as $item)
+                                        @php
+                                            $totalTransaksi = 0;
+                                            $diskon = 0;
+                                            if ($item->penjualanDetail) {
+                                                foreach ($item->penjualanDetail as $detail) {
+                                                    $totalTransaksi += $detail->quantity * $detail->harga_jual;
+                                                }
+                                            }
+                                            $customer = \App\Models\Customer::where('customer_name', $item->customer_name)->first();
+                                            if ($customer) {
+                                                $diskon = $totalTransaksi * $customer->diskon / 100;
+                                            }
+                                        @endphp
                                         <tr>
                                             <td>{{$loop->iteration}}</td>
                                             <td>{{$item->kode}}</td>
                                             <td>{{$item->tanggal}}</td>
                                             <td>{{$item->gudang_asal}}</td>
                                             <td>{{$item->customer_name}}</td>
+                                            <td>{{'Rp. ' . number_format($totalTransaksi - $diskon, 0, ',', '.')}}</td>
                                             <td>{{$item->keterangan_header}}</td>
                                             <td align="middle">
-                                                <a href="{{ url('penjualan/' . $item->kode . '/edit')}}" class="btn btn-outline-success bi bi-pencil-square">
-                                                </a>
                                                 &nbsp;&nbsp;
                                                 <button class="btn btn-outline-danger bi bi-trash"
                                                     onclick="confirmDelete('{{ $item->kode }}')">
