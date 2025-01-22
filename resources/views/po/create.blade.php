@@ -117,7 +117,7 @@
                                 <th>Kode Barang</th>
                                 <th>Nama Barang</th>
                                 <th>Satuan</th>
-                                <th>Quantity PO</th>
+                                <th>Qty PO</th>
                                 <th>Harga</th>
                                 <th>Subtotal</th>
                                 <th>Aksi</th>
@@ -134,10 +134,10 @@
                                     <input type="text" class="form-control nama-barang" name="nama_barang[]">
                                 </td>
                                 <td>
-                                    <input type="text" class="form-control satuan" name="satuan[]" readonly>
+                                    <input type="text" class="form-control satuan" name="satuan[]" style="width: 60px;" readonly>
                                 </td>
                                 <td>
-                                    <input type="number" class="form-control qty" name="quantity[]" required>
+                                    <input type="number" class="form-control qty" name="quantity[]" style="width: 60px;" required>
                                 </td>
                                 <td>
                                     <input type="number" class="form-control harga" name="harga_beli[]" readonly>
@@ -211,7 +211,7 @@ document.addEventListener('DOMContentLoaded', function () {
             suplierData[selectedSuplier].forEach(item => {
                 const option = document.createElement('option');
                 option.value = item.kode_barang;
-                option.textContent = ${item.kode_barang} - ${item.nama_barang};
+                option.textContent = `${item.kode_barang} - ${item.nama_barang}`;
                 selectElement.appendChild(option);
             });
         }
