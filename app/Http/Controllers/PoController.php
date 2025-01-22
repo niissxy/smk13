@@ -6,6 +6,7 @@ use App\Models\PoHeader;
 use App\Models\PoDetail;
 use App\Models\User;
 use App\Models\Satuan;
+use App\Models\Suplier;
 use GuzzleHttp\RetryMiddleware;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
@@ -39,7 +40,39 @@ class PoController extends Controller
         $po_header = PoHeader::all();
         $po_detail = PoDetail::all();
         $satuan = Satuan::all();
-        return view('po.create', ['user' => $user, 'po_header' => $po_header, 'po_detail' => $po_detail, 'satuan' => $satuan]);
+        $suplier = Suplier::all();
+        
+        // Basic supplier data without joins
+        // $suplier1 = DB::table('xtb_suplier1')->get();
+        // $suplier2 = DB::table('xtb_suplier2')->get();
+        // $suplier3 = DB::table('xtb_suplier3')->get();
+    
+        // Modified queries with BINARY to handle collation
+        $suplier1Items = DB::table('xtb_suplier1')
+            ->join('po_detail', 'xtb_suplier1.nama_barang', '=', 'po_detail.nama_barang')
+            ->select('po_detail.nama_barang', 'xtb_suplier1.satuan', 'po_detail.harga_beli')
+            ->get();
+
+        $suplier2Items = DB::table('xtb_suplier2')
+            ->join('po_detail', 'xtb_suplier2.nama_barang', '=', 'po_detail.nama_barang')
+            ->select('po_detail.nama_barang', 'xtb_suplier2.satuan', 'po_detail.harga_beli')
+            ->get();
+
+        $suplier3Items = DB::table('xtb_suplier3')
+            ->join('po_detail', 'xtb_suplier3.nama_barang', '=', 'po_detail.nama_barang')
+            ->select('po_detail.nama_barang', 'xtb_suplier3.satuan', 'po_detail.harga_beli')
+        ->get();
+    
+        return view('po.create', compact(
+            'user', 
+            'po_header', 
+            'po_detail', 
+            'satuan',
+            'suplier',
+            'suplier1Items', 
+            'suplier2Items', 
+            'suplier3Items'
+        ));
     }
 
     /**
@@ -51,25 +84,16 @@ class PoController extends Controller
             'kode_po' => 'required|unique:po_headers,kode_po',
             'tgl_po' => 'required|date',
             'tgl_kirim' => 'nullable|date',
-            'suplier' => 'required|string',
+            'suplier' => 'required|string|in:xtb_suplier1,xtb_suplier2,xtb_suplier3',
             'nominal' => 'nullable|numeric',
             'tipe_po' => 'required|in:Normal,Urgent',
             'top' => 'required|in:1 Hari,7 Hari,14 Hari,30 Hari',
             'tipe_top' => 'required|in:Sebelum Terima Barang,Setelah Terima Barang',
             'pic_terima' => 'nullable|string',
-            'kode_pr' => 'required|array', // Menangani banyak kode PR
-            'nama_barang' => 'required|array', // Menangani banyak barang
-            'satuan' => 'required|array', // Menangani banyak satuan
-            'quantity' => 'required|array', // Menangani banyak quantity
-            'harga' => 'required|array', // Menangani banyak harga
-            'disc' => 'nullable|array', // Diskon dalam persentase
-            'disc_nominal' => 'nullable|array', // Diskon nominal
-            'subtotal' => 'required|array', // Subtotal untuk setiap barang
+            'kode_pr' => 'required|array',
         ]);
     
-        $user = auth()->user();
-    
-        DB::transaction(function () use ($request, $user) {
+        DB::transaction(function () use ($request) {
             // Simpan data header PO
             $poHeader = PoHeader::create([
                 'kode_po' => $request->kode_po,
@@ -81,26 +105,38 @@ class PoController extends Controller
                 'top' => $request->top,
                 'tipe_top' => $request->tipe_top,
                 'pic_terima' => $request->pic_terima,
-                'created_at' => now(),
-                'updated_at' => now(),
             ]);
     
-            // Simpan data detail PO
-            foreach ($request->kode_pr as $key => $kodePr) {
-                PoDetail::create([
-                    'kode_pr' => $kodePr,
-                    'nama_barang' => $request->nama_barang[$key],
-                    'satuan' => $request->satuan[$key],
-                    'qty_po' => $request->quantity[$key],
-                    'harga' => $request->harga[$key],
-                    'disc' => $request->disc[$key] ?? null,
-                    'disc_nominal' => $request->disc_nominal[$key] ?? null,
-                    'subtotal' => $request->subtotal[$key],
-                ]);
+            // Ambil data barang dari tabel suplier yang dipilih
+            $suplierTable = $request->suplier;
+            foreach($request->kode_pr as $index => $kodePR) {
+                $barangData = DB::table($suplierTable)
+                    ->where('kode_barang', $kodePR)
+                    ->first();
+    
+                if ($barangData) {
+                    $harga = floatval($barangData->harga_jual);
+                    $qty = floatval($request->quantity[$index]);
+                    $disc = floatval($barangData->diskon);
+                    $discNominal = ($harga * $disc) / 100;
+                    $subtotal = ($harga - $discNominal) * $qty;
+    
+                    PoDetail::create([
+                        'kode_po' => $request->kode_po,
+                        'kode_pr' => $kodePR,
+                        'nama_barang' => $barangData->nama_barang,
+                        'satuan' => $barangData->satuan,
+                        'qty_po' => $qty,
+                        'harga' => $harga,
+                        'disc' => $disc,
+                        'disc_nominal' => $discNominal,
+                        'subtotal' => $subtotal,
+                    ]);
+                }
             }
         });
-
-        return redirect()->back()->with('success', 'Purchase Order berhasil dibuat.');
+    
+        return redirect()->route('po.index')->with('success', 'Purchase Order berhasil dibuat.');
     }
 
     /**
@@ -158,4 +194,15 @@ class PoController extends Controller
         $po = DB::table('po_header')->where('kode_po', $kode_po)->delete();
         return redirect()->route('po.index')->with('status', 'Data PO barang berhasil dihapus.');
     }
+
+    public function getSupplierItems($supplier)
+{
+    // Sesuaikan dengan struktur database Anda
+    $items = DB::table('barang')
+        ->where('supplier', $supplier)
+        ->select('kode_barang', 'nama_barang', 'harga_jual', 'stok', 'disc')
+        ->get();
+
+    return response()->json($items);
+}
 }
