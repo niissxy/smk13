@@ -1,5 +1,5 @@
 @extends('admin.admin')
-@section('title', 'Data Barang')
+@section('title', 'Data Distribusi')
 @section('content')
     <main class="main" id="main">
         <div class="app-content-header"> <!--begin::Container-->
@@ -12,7 +12,7 @@
                         <ol class="breadcrumb float-sm-end">
                             <li class="breadcrumb-item"><a href="#">Home</a></li>
                             <li aria-current="page" class="breadcrumb-item active">
-                                Data Barang
+                                Data Distribusi
                             </li>
                         </ol>
                     </div>
@@ -26,7 +26,6 @@
                     <div class="card top-selling overflow-auto">
                         <div class="content mt-3">
                             <div class="animated fadeIn">
-
                                 <div class="card-header">
                                     <table border="0" cellpadding="0" cellspacing="0" width="100%">
                                         <tr>
