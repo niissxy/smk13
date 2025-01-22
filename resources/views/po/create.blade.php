@@ -51,14 +51,14 @@
                     
                     <div class="row mb-3">
                         <label class="col-sm-2 col-form-label" for="suplier">Suplier</label>
-                            <div class="col-sm-4">
-                                <select class="form-select" name="suplier" id="suplier">
-                                    <option value="">-- Pilih Suplier --</option>
-                                    <option value="suplier1" {{ old('suplier') == 'suplier1' ? 'selected' : '' }}>suplier 1</option>
-                                    <option value="suplier2" {{ old('suplier') == 'suplier2' ? 'selected' : '' }}>suplier 2</option>
-                                    <option value="suplier3" {{ old('suplier') == 'suplier3' ? 'selected' : '' }}>suplier 3</option>
-                                </select>
-                            </div>
+                        <div class="col-sm-4">
+                            <select id="suplier" class="form-select">
+                                <option value="">-- Pilih Supplier --</option>
+                                <option value="suplier1">Supplier 1</option>
+                                <option value="suplier2">Supplier 2</option>
+                                <option value="suplier3">Supplier 3</option>
+                            </select>                            
+                        </div>
                         <label class="col-sm-2 col-form-label" for="tgl_kirim">Tanggal Kirim</label>
                         <div class="col-sm-4">
                             <input class="form-control @error('tgl_kirim') is-invalid @enderror"
@@ -114,63 +114,33 @@
                     <table class="table">
                         <thead>
                             <tr>
-                                <th>Kode Barang</th>
+                                <th>Kode PR</th>
                                 <th>Nama Barang</th>
                                 <th>Satuan</th>
-                                <th>Qty PO</th>
+                                <th>Quantity PO</th>
                                 <th>Harga</th>
-                                <th>Subtotal</th>
                                 <th>Aksi</th>
                             </tr>
                         </thead>
                         <tbody id="purchase_order">
-                            <tr class="item-row">
-                                <td>
-                                    <select class="form-select kode-barang" name="kode_barang[]" required>
-                                        <option value="">Pilih Kode Barang</option>
-                                    </select>
-                                </td>
-                                <td>
-                                    <input type="text" class="form-control nama-barang" name="nama_barang[]">
-                                </td>
-                                <td>
-                                    <input type="text" class="form-control satuan" name="satuan[]" style="width: 60px;" readonly>
-                                </td>
-                                <td>
-                                    <input type="number" class="form-control qty" name="quantity[]" style="width: 60px;" required>
-                                </td>
-                                <td>
-                                    <input type="number" class="form-control harga" name="harga_beli[]" readonly>
-                                </td>
-                                <td>
-                                    <input type="number" class="form-control subtotal" name="subtotal[]" readonly>
-                                </td>
-                                <td>
-                                    <button type="button" class="btn btn-outline-danger btn-sm delete-row">
-                                        <span class="bi bi-x-circle" style="font-size: 16px"></span>
-                                    </button>
-                                </td>
+                            <tr>
+
                             </tr>
                         </tbody>
                         <tfoot>
                             <tr>
-                                <td colspan="5" class="text-end"><strong>Disc % :</strong></td>
+                                <td colspan="4" class="text-end"><strong>Disc %:</strong></td>
                                 <td><input type="number" class="form-control disc" name="disc[]" readonly></td>
                                 <td></td>
                             </tr>
                             <tr>
-                                <td colspan="5" class="text-end"><strong>Disc Nominal :</strong></td>
+                                <td colspan="4" class="text-end"><strong>Disc Nominal:</strong></td>
                                 <td><input type="number" class="form-control disc-nominal" name="disc_nominal[]" readonly></td>
                                 <td></td>
                             </tr>
                             <tr>
-                                <td colspan="5" class="text-end"><strong>Ongkir :</strong></td>
-                                <td><input type="number" class="form-control ongkir" name="ongkir[]"></td>
-                                <td></td>
-                            </tr>
-                            <tr>
-                                <td colspan="5" class="text-end"><strong>Total :</strong></td>
-                                <td><input type="number" class="form-control total" name="total[]"></td>
+                                <td colspan="4" class="text-end"><strong>Subtotal:</strong></td>
+                                <td><input type="number" class="form-control subtotal" name="subtotal[]" readonly></td>
                                 <td></td>
                             </tr>
                         </tfoot>
@@ -186,192 +156,113 @@
     </section> 
 </main> 
 @endsection
-
-@push('scripts')
 <script>
-document.addEventListener('DOMContentLoaded', function () {
-    const suplierSelect = document.getElementById('suplier');
-    const poDetail = document.getElementById('po_detail');
-    const addRowBtn = document.getElementById('addRow');
-    const nominalInput = document.querySelector('input[name="nominal"]');
-    const kodePoInput = document.querySelector('input[name="kode_po"]');
+    document.addEventListener('DOMContentLoaded', function () {
+    const suplierSelect = document.getElementById('suplier'); // Supplier dropdown
+    const poDetailTable = document.getElementById('purchase_order'); // Table body for purchase order rows
 
+    // Supplier items data passed from the server
     const suplierData = {
         suplier1: @json($suplier1Items),
         suplier2: @json($suplier2Items),
         suplier3: @json($suplier3Items),
     };
 
-    // Fungsi untuk memperbarui opsi kode barang
-    function updateKodeBarang(selectElement) {
+    // Function to update 'nama_barang' dropdown based on selected supplier
+    function updateNamaBarangDropdown(selectElement) {
         const selectedSuplier = suplierSelect.value;
-        selectElement.innerHTML = '<option value="">-- Pilih Kode Barang --</option>'; // Reset options
+        selectElement.innerHTML = '<option value="">Pilih Barang</option>'; // Clear previous options
 
         if (suplierData[selectedSuplier]) {
             suplierData[selectedSuplier].forEach(item => {
                 const option = document.createElement('option');
-                option.value = item.kode_barang;
-                option.textContent = `${item.kode_barang} - ${item.nama_barang}`;
+                option.value = item.nama_barang;
+                option.textContent = ${item.nama_barang} - ${item.harga_beli};
                 selectElement.appendChild(option);
             });
         }
     }
 
-    function updateKodePo(row) {
-        const kodePoValue = kodePoInput.value;
-        const kodePoInputRow = row.querySelector('input[name="kode_po[]"]');
-        kodePoInputRow.value = kodePoValue;
-    }
-
-    // Fungsi untuk menghitung disc dan subtotal
-    function calculateValues(row) {
-        const hargaInput = row.querySelector('input[name="harga_beli[]"]');
-        const discInput = row.querySelector('input[name="disc[]"]');
-        const discNominalInput = row.querySelector('input[name="disc_nominal[]"]');
-        const subtotalInput = row.querySelector('input[name="subtotal[]"]');
-
-        const hargaBeli = parseFloat(hargaInput.value) || 0;
-        const discPersen = parseFloat(discInput.value) || 0;
-
-        // Hitung disc dalam Rp
-        const discNominal = (hargaBeli * (discPersen / 100)).toFixed(2);
-        discNominalInput.value = discNominal;
-
-        // Hitung subtotal
-        const subtotal = (quantityPo * (hargaBeli - discNominal)).toFixed(2);
-        subtotalInput.value = subtotal;
-
-        // Update total nominal
-        updateTotalNominal();
-    }
-
-    // Fungsi untuk menghitung total nominal
-    function updateTotalNominal() {
-        let totalNominal = 0;
-        const subtotalInputs = document.querySelectorAll('input[name="subtotal[]"]');
-
-        subtotalInputs.forEach(input => {
-            totalNominal += parseFloat(input.value) || 0;
-        });
-
-        nominalInput.value = totalNominal.toFixed(2); // Set nilai nominal
-    }
-
-    // Fungsi untuk mengisi nama barang, satuan, harga, dan disc berdasarkan kode barang
+    // Function to handle row data update
     function updateRowData(selectElement) {
-        const selectedKode = selectElement.value;
+        const selectedItem = selectElement.value;
         const selectedSuplier = suplierSelect.value;
         const row = selectElement.closest('tr');
-        const namaBarangInput = row.querySelector('input[name="nama_barang[]"]');
-        const satuanInput = row.querySelector('input[name="satuan[]"]');
-        const hargaInput = row.querySelector('input[name="harga_beli[]"]');
-        const discInput = row.querySelector('input[name="disc[]"]');
+        const satuanInput = row.querySelector('.satuan');
+        const hargaInput = row.querySelector('.harga');
+        const quantityInput = row.querySelector('.qty');
 
         if (suplierData[selectedSuplier]) {
-            const suplier = suplierData[selectedSuplier].find(item => item.kode_barang === selectedKode);
-            if (suplier) {
-                namaBarangInput.value = suplier.nama_barang;
-                satuanInput.value = suplier.satuan; // Ambil satuan dari data barang
-                hargaInput.value = suplier.harga_beli; // Ambil harga dari data suplier
-                discInput.value = suplier.disc; // Ambil disc dari data suplier
-
-                // Hitung nilai awal
-                calculateValues(row);
-
-                updateKodePo(row);
+            const selectedItemData = suplierData[selectedSuplier].find(item => item.nama_barang === selectedItem);
+            if (selectedItemData) {
+                satuanInput.value = selectedItemData.satuan || '';
+                hargaInput.value = selectedItemData.harga_beli || '';
+                quantityInput.value = ''; // Reset quantity
             } else {
-                namaBarangInput.value = '';
                 satuanInput.value = '';
-                hargaInput.value = '';  
-                discInput.value = '';
-                row.querySelector('input[name="disc_nominal[]"]').value = '';
-                row.querySelector('input[name="subtotal[]"]').value = '';
+                hargaInput.value = '';
+                quantityInput.value = '';
             }
         }
     }
 
-    kodePoInput.addEventListener('input', function () {
-        const allRows = poDetail.querySelectorAll('tr');
-        allRows.forEach(row => {
-            updateKodePo(row);
-        });
-    });
-
-    // Event listener untuk dropdown suplier
-    suplierSelect.addEventListener('change', function () {
-        const allKodeBarangDropdowns = poDetail.querySelectorAll('.kode_barang');
-        allKodeBarangDropdowns.forEach(dropdown => {
-            updateKodeBarang(dropdown);
-            // Reset nama, satuan, harga, dan disc saat suplier berubah
-            const row = dropdown.closest('tr');
-            row.querySelector('input[name="nama_barang[]"]').value = '';
-            row.querySelector('input[name="satuan[]"]').value = '';
-            row.querySelector('input[name="harga_beli[]"]').value = '';
-            row.querySelector('input[name="disc[]"]').value = '';
-            row.querySelector('input[name="disc_nominal[]"]').value = '';
-            row.querySelector('input[name="subtotal[]"]').value = '';
-        });
-    });
-
-    // Tambah baris baru
-    addRowBtn.addEventListener('click', function () {
+    // Handle add row functionality
+    document.getElementById('addRow').addEventListener('click', function () {
         const newRow = document.createElement('tr');
         newRow.innerHTML = `
             <td>
-                <select class="form-select kode_barang" name="kode_barang[]">
-                    <option value="">-- Pilih Kode Barang --</option>
+                <input type="text" class="form-control kode-pr" name="kode_pr[]">
+            </td>
+            <td>
+                <select class="form-select nama-barang" name="nama_barang[]" required>
+                    <option value="">Pilih Barang</option>
                 </select>
             </td>
-            <td><input type="text" class="form-control" name="nama_barang[]" readonly></td>
-            <td><input type="text" class="form-control" name="satuan[]" readonly></td>
-            <td><input type="number" class="form-control" name="quantity[]" value="{{ $quantityPo ?? 0 }}" style="width: 80px;"></td>
-            <td><input type="number" class="form-control" name="harga_beli[]" readonly></td>
-            <td><input type="number" class="form-control" name="disc[]" readonly></td>
-            <td><input type="number" class="form-control" name="disc_nominal[]" readonly></td>
-            <td><input type="number" class="form-control" name="subtotal[]" readonly></td>
             <td>
-                <button type="button" class="btn btn-outline-danger btn-sm" onclick="deleteRow(this)">
+                <input type="text" class="form-control satuan" name="satuan[]" readonly>
+            </td>
+            <td>
+                <input type="number" class="form-control qty" name="quantity[]" required>
+            </td>
+            <td>
+                <input type="number" class="form-control harga" name="harga_beli[]" readonly>
+            </td>
+            <td>
+                <button type="button" class="btn btn-outline-danger btn-sm delete-row">
                     <span class="bi bi-x-circle" style="font-size: 16px"></span>
                 </button>
-            </td>`;
-        poDetail.appendChild(newRow);
+            </td>
+        `;
+        poDetailTable.appendChild(newRow);
 
-        // Tambahkan event listener untuk dropdown baru
-        const newKodeBarangDropdown = newRow.querySelector('.kode_barang');
-        updateKodeBarang(newKodeBarangDropdown);
+        // Add event listener to the new dropdown
+        const newNamaBarangDropdown = newRow.querySelector('.nama-barang');
+        updateNamaBarangDropdown(newNamaBarangDropdown); // Populate the new dropdown
 
-        // Tambahkan event listener untuk mengisi nama barang, satuan, harga, dan disc
-        newKodeBarangDropdown.addEventListener('change', function () {
-            updateRowData(newKodeBarangDropdown);
+        newNamaBarangDropdown.addEventListener('change', function () {
+            updateRowData(newNamaBarangDropdown);
         });
 
-        // Tambahkan event listener untuk menghitung subtotal saat jumlah terima diubah
-        const quantityPoInput = newRow.querySelector('input[name="quantity[]"]');
-        quantityPoInput.addEventListener('input', function () {
-            calculateValues(newRow);
+        // Add event listener for the delete button
+        newRow.querySelector('.delete-row').addEventListener('click', function () {
+            newRow.remove();
         });
     });
 
-    // Tambahkan event listener untuk semua dropdown kode barang saat ini
-    poDetail.addEventListener('change', function (event) {
-        if (event.target.classList.contains('kode_barang')) {
-            updateRowData(event.target);
-        }
+    // Handle supplier change
+    suplierSelect.addEventListener('change', function () {
+        const kodeBarangDropdowns = poDetailTable.querySelectorAll('.nama-barang');
+        kodeBarangDropdowns.forEach(dropdown => {
+            updateNamaBarangDropdown(dropdown); // Update all dropdowns based on selected supplier
+        });
     });
 
-    // Tambahkan event listener untuk menghitung subtotal saat jumlah terima diubah
-    poDetail.addEventListener('input', function (event) {
-        if (event.target.name === 'quantity[]') {
-            const row = event.target.closest('tr');
-            calculateValues(row);
-        }
+    // Initial setup: update existing rows
+    const kodeBarangDropdowns = poDetailTable.querySelectorAll('.nama-barang');
+    kodeBarangDropdowns.forEach(dropdown => {
+        updateNamaBarangDropdown(dropdown);
     });
 });
 
-// Fungsi untuk menghapus baris
-function deleteRow(button) {
-    const row = button.closest('tr');
-    row.remove();
-}
+
 </script>
-@endpush
