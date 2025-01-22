@@ -49,15 +49,18 @@ class PenerimaanBarangController extends Controller
         $penerimaan = PenerimaanBarang::all();
         $poDetail = DB::table('po_detail')->select('qty_po')->get();
 
-        $kodePo = request()->query('kode_po'); // Menggunakan helper request() untuk mendapatkan query string
-        $jumlahPo = null;
-    
-        // Jika ada kode PO yang dipilih, ambil jumlah PO
-        if ($kodePo) {
-            $jumlahPo = DB::table('po_detail')
-                ->where('kode_po', $kodePo)
-                ->sum('qty_po'); // Mengambil jumlah qty_po berdasarkan kode_po
-        }
+        $jumlahPo = 0; // Default nilai
+
+    // Ambil kode PO dari query string
+    $kodePo = request()->query('kode_po'); // Menggunakan helper request() untuk mendapatkan query string
+    $jumlahPo = 0; // Default nilai
+
+    // Jika ada kode PO yang dipilih, ambil jumlah PO
+    if ($kodePo) {
+        $jumlahPo = DB::table('po_detail')
+            ->where('kode_po', $kodePo)
+            ->sum('qty_po'); // Mengambil jumlah qty_po berdasarkan kode_po
+    }
 
         $suplier1Items = DB::table('xtb_suplier1')
         ->join('xtb_barang', 'xtb_suplier1.kode_barang', '=', DB::raw("xtb_barang.kode_barang COLLATE utf8mb4_general_ci"))
@@ -93,7 +96,7 @@ class PenerimaanBarangController extends Controller
         )
         ->get();
     
-        return view('penerimaan.create', compact('penerimaan_detail', 'penerimaan', 'po', 'poDetail', 'satuan', 'barang', 'suplier1Items', 'suplier2Items', 'suplier3Items', 'jumlahPo'));
+        return view('penerimaan.create', compact('penerimaan_detail', 'penerimaan', 'po', 'poDetail', 'satuan', 'barang', 'suplier1Items', 'suplier2Items', 'suplier3Items', 'jumlahPo', 'kodePo'));
     }
 
     /**
@@ -118,7 +121,7 @@ class PenerimaanBarangController extends Controller
                 'nominal.*' => 'required|numeric|min:1',
                 'tipe_penerimaan' => 'required|in:Purchase Order,Transfer Masuk',
                 'tipe_pembayaran' => 'required|in:Cash,Non Cash',
-                'kode_barang' => 'required|string|max:20',
+                'kode_barang.*' => 'required|string|max:20',
                 'nama_barang' => 'required|string',
                 'satuan' => 'required|string',
                 'exp_date' => 'required|date',

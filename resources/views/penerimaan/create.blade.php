@@ -67,10 +67,14 @@
                             </div>
                             <label class="col-sm-2 col-form-label" for="kode_po">Kode PO</label>
                             <div class="col-sm-4">
-                            <input autofocus
-                                    class="form-control @error('kode_po') is-invalid @enderror"
-                                    name="kode_po" required type="text"
-                                    value="{{ old('kode_po') }}">
+                            <select class="form-control" id="kode_po" name="kode_po" required>
+                                        <option value="">Pilih Kode PO</option>
+                                        @foreach ($po as $item)
+                                            <option value="{{ $item->kode_po }}">
+                                                {{ $item->kode_po }}
+                                            </option>
+                                        @endforeach
+                                    </select>
                             </div>
                         </div>
                         
