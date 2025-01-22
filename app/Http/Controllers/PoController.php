@@ -7,6 +7,7 @@ use App\Models\PoDetail;
 use App\Models\User;
 use App\Models\Satuan;
 use App\Models\Suplier;
+use App\Models\Barang;
 use GuzzleHttp\RetryMiddleware;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
@@ -24,11 +25,9 @@ class PoController extends Controller
      */
     public function index()
     {
-        $user = User::all();
         $po_header = PoHeader::all();
         $po_detail = PoDetail::all();
-        $satuan = Satuan::all();
-        return view('po.index', ['user' => $user, 'po_header' => $po_header, 'po_detail' => $po_detail, 'satuan' => $satuan]);
+        return view('po.index', ['po_header' => $po_header, 'po_detail' => $po_detail]);
     }
 
     /**
@@ -39,38 +38,58 @@ class PoController extends Controller
         $user = User::all();
         $po_header = PoHeader::all();
         $po_detail = PoDetail::all();
+        $barang = Barang::all();
         $satuan = Satuan::all();
         $suplier = Suplier::all();
-        
-        // Basic supplier data without joins
-        // $suplier1 = DB::table('xtb_suplier1')->get();
-        // $suplier2 = DB::table('xtb_suplier2')->get();
-        // $suplier3 = DB::table('xtb_suplier3')->get();
-    
-        // Modified queries with BINARY to handle collation
+
+        // Fetch data for each supplier table
+        $suplier1Items = DB::table('xtb_suplier1')->select('kode_barang', 'nama_barang', 'satuan', 'diskon', 'harga_beli')->get();
+        $suplier2Items = DB::table('xtb_suplier2')->select('kode_barang', 'nama_barang', 'satuan', 'diskon', 'harga_beli')->get();
+        $suplier3Items = DB::table('xtb_suplier3')->select('kode_barang', 'nama_barang', 'satuan', 'diskon', 'harga_beli')->get();
+
         $suplier1Items = DB::table('xtb_suplier1')
-            ->join('po_detail', 'xtb_suplier1.nama_barang', '=', 'po_detail.nama_barang')
-            ->select('po_detail.nama_barang', 'xtb_suplier1.satuan', 'po_detail.harga_beli')
-            ->get();
-
-        $suplier2Items = DB::table('xtb_suplier2')
-            ->join('po_detail', 'xtb_suplier2.nama_barang', '=', 'po_detail.nama_barang')
-            ->select('po_detail.nama_barang', 'xtb_suplier2.satuan', 'po_detail.harga_beli')
-            ->get();
-
-        $suplier3Items = DB::table('xtb_suplier3')
-            ->join('po_detail', 'xtb_suplier3.nama_barang', '=', 'po_detail.nama_barang')
-            ->select('po_detail.nama_barang', 'xtb_suplier3.satuan', 'po_detail.harga_beli')
+        ->join('xtb_barang', 'xtb_suplier1.kode_barang', '=', DB::raw("xtb_barang.kode_barang COLLATE utf8mb4_general_ci"))
+        ->select(
+            'xtb_suplier1.kode_barang AS kode_barang',
+            'xtb_barang.nama_barang AS nama_barang',
+            'xtb_suplier1.satuan',
+            'xtb_suplier1.harga_beli',
+            'xtb_suplier1.diskon'
+        )
         ->get();
     
+
+        $suplier2Items = DB::table('xtb_suplier2')
+        ->join('xtb_barang', 'xtb_suplier2.kode_barang', '=', DB::raw("xtb_barang.kode_barang COLLATE utf8mb4_general_ci"))
+        ->select(
+            'xtb_suplier2.kode_barang AS kode_barang',
+            'xtb_barang.nama_barang AS nama_barang',
+            'xtb_suplier2.satuan',
+            'xtb_suplier2.harga_beli',
+            'xtb_suplier2.diskon'
+        )
+        ->get();
+
+        $suplier3Items = DB::table('xtb_suplier3')
+        ->join('xtb_barang', 'xtb_suplier3.kode_barang', '=', DB::raw("xtb_barang.kode_barang COLLATE utf8mb4_general_ci"))
+        ->select(
+            'xtb_suplier3.kode_barang AS kode_barang',
+            'xtb_barang.nama_barang AS nama_barang',
+            'xtb_suplier3.satuan',
+            'xtb_suplier3.harga_beli',
+            'xtb_suplier3.diskon'
+        )
+        ->get();
+
         return view('po.create', compact(
             'user', 
             'po_header', 
             'po_detail', 
+            'barang',
             'satuan',
             'suplier',
-            'suplier1Items', 
-            'suplier2Items', 
+            'suplier1Items',
+            'suplier2Items',
             'suplier3Items'
         ));
     }
