@@ -101,7 +101,7 @@
                         </div>
 
                             <div class="row mb-3">
-                            <label class="col-sm-2 col-form-label" for="pic_penerimaan">PIC Penerimaan</label>
+                            <label class="col-sm-2 col-form-label" for="pic_penerima">PIC Penerimaan</label>
                             <div class="col-sm-4">
                             <input type="text" class="form-control" name="pic_penerima" value="{{ Auth::user()->name }}" readonly>
                             </div>

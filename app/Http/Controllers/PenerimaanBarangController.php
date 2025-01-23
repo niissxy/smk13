@@ -105,92 +105,91 @@ class PenerimaanBarangController extends Controller
 
     // Store the penerimaan data
     public function store(Request $request)
-    {
-        // Menampilkan data request yang diterima di log
-        Log::debug('Request Data: ', $request->all());
+{
+    // Menampilkan data request yang diterima di log
+    Log::debug('Request Data: ', $request->all());
 
-        try {
-            // Validasi data
-            $validatedData = $request->validateData([
-                'tgl_penerimaan' => 'required|date',
-                'kode_penerimaan' => 'required|string',
-                'suplier' => 'required|string',
-                'kode_po' => 'required|string',
-                'no_faktur' => 'required|string',
-                'tgl_faktur' => 'required|date',
-                'pic_penerimaan' => 'required|string',
-                'nominal' => 'required|numeric',
-                'tipe_penerimaan' => 'required|string',
-                'tipe_pembayaran' => 'required|string',
-                'kode_barang' => 'required|array',
-                'nama_barang' => 'required|array',
-                'satuan' => 'required|array',
-                'exp_date' => 'nullable|array',
-                'jumlah_po' => 'required|array',
-                'belum_terima' => 'nullable|array',
-                'jumlah_terima' => 'nullable|array',
-                'harga_beli' => 'nullable|array',
-                'diskon' => 'nullable|array',
-                'diskon_rp' => 'nullable|array',
-                'subtotal' => 'nullable|array',
-            ]);
+    try {
+        // Validasi data
+        $validatedData = $request->validate([
+            'tgl_penerimaan' => 'required|date',
+            'kode_penerimaan' => 'required|array',
+            'kode_penerimaan.*' => 'required|string',
+            'suplier' => 'required|string',
+            'kode_po' => 'required|string',
+            'no_faktur' => 'required|string',
+            'tgl_faktur' => 'required|date',
+            'pic_penerima' => 'required|string',
+            'nominal' => 'required|numeric',
+            'tipe_penerimaan' => 'required|string',
+            'tipe_pembayaran' => 'required|string',
+            'kode_barang' => 'required|array',
+            'nama_barang' => 'required|array',
+            'satuan' => 'required|array',
+            'exp_date' => 'nullable|array',
+            'jumlah_po' => 'required|array',
+            'belum_terima' => 'nullable|array',
+            'jumlah_terima' => 'nullable|array',
+            'harga_beli' => 'nullable|array',
+            'diskon' => 'nullable|array',
+            'diskon_rp' => 'nullable|array',
+            'subtotal' => 'nullable|array',
+        ]);
 
-            // Menyimpan penerimaan data
-            $penerimaan = new PenerimaanBarang();
-            $penerimaan->tgl_penerimaan = $request->tgl_penerimaan;
-            $penerimaan->kode_penerimaan = $request->kode_penerimaan;
-            $penerimaan->suplier = $request->suplier;
-            $penerimaan->kode_po = $request->kode_po;
-            $penerimaan->no_faktur = $request->no_faktur;
-            $penerimaan->tgl_faktur = $request->tgl_faktur;
-            $penerimaan->pic_penerimaan = $request->pic_penerimaan;
-            $penerimaan->nominal = $request->nominal;
-            $penerimaan->tipe_penerimaan = $request->tipe_penerimaan;
-            $penerimaan->tipe_pembayaran = $request->tipe_pembayaran;
+        // Menyimpan penerimaan data
+        $penerimaan = new PenerimaanBarang();
+        $penerimaan->tgl_penerimaan = $request->tgl_penerimaan;
+        $penerimaan->kode_penerimaan = implode(',', $request->kode_penerimaan); // Gabungkan array ke string
+        $penerimaan->suplier = $request->suplier;
+        $penerimaan->kode_po = $request->kode_po;
+        $penerimaan->no_faktur = $request->no_faktur;
+        $penerimaan->tgl_faktur = $request->tgl_faktur;
+        $penerimaan->pic_penerima = $request->pic_penerima;
+        $penerimaan->nominal = $request->nominal;
+        $penerimaan->tipe_penerimaan = $request->tipe_penerimaan;
+        $penerimaan->tipe_pembayaran = $request->tipe_pembayaran;
 
-            if (!$penerimaan->save()) {
-                Log::error('Failed to save penerimaan', ['data' => $request->all()]);
-                return redirect()->back()->with('error', 'Failed to save penerimaan data.');
-            }
-
-            $penerimaan = PenerimaanBarang::create($validatedData);
-
-            // Menyimpan data detail penerimaan
-            foreach ($request->kode_barang as $key => $kode_barang) {
-                $penerimaanDetail = new PenerimaanDetail();
-                $penerimaanDetail->kode_penerimaan = $penerimaan->kode_penerimaan;
-                $penerimaanDetail->kode_barang = $kode_barang;
-                $penerimaanDetail->nama_barang = $request->nama_barang[$key];
-                $penerimaanDetail->satuan = $request->satuan[$key];
-                $penerimaanDetail->exp_date = $request->exp_date[$key];
-                $penerimaanDetail->jumlah_po = $request->jumlah_po[$key];
-                $penerimaanDetail->belum_terima = $request->belum_terima[$key];
-                $penerimaanDetail->jumlah_terima = $request->jumlah_terima[$key];
-                $penerimaanDetail->harga_beli = $request->harga_beli[$key];
-                $penerimaanDetail->diskon = $request->diskon[$key];
-                $penerimaanDetail->diskon_rp = $request->diskon_rp[$key];
-                $penerimaanDetail->subtotal = $request->subtotal[$key];
-
-                if (!$penerimaanDetail->save()) {
-                    Log::error('Failed to save penerimaan detail', ['detail' => $request->all()]);
-                    return redirect()->back()->with('error', 'Failed to save penerimaan detail.');
-                }
-            }
-
-            Log::info('Penerimaan data successfully saved', ['kode_penerimaan' => $penerimaan->kode_penerimaan]);
-
-            // Log::info('Redirecting to index after store', ['kode_penerimaan' => $penerimaan->kode_penerimaan]);
-            return redirect('penerimaan.index')->with('success', 'Data Penerimaan Barang berhasil disimpan!');
-        } catch (\Exception $e) {
-            // Menangkap exception dan mencatatnya di log
-            Log::error('Error during saving penerimaan data', [
-                'message' => $e->getMessage(),
-                'stack' => $e->getTraceAsString(),
-                'data' => $request->all(),
-            ]);
-            return redirect()->back()->with('error', 'Something went wrong. Please try again later.');
+        if (!$penerimaan->save()) {
+            Log::error('Failed to save penerimaan', ['data' => $request->all()]);
+            return redirect()->back()->with('error', 'Failed to save penerimaan data.');
         }
+
+        // Menyimpan data detail penerimaan
+        foreach ($request->kode_barang as $key => $kode_barang) {
+            $penerimaanDetail = new PenerimaanDetail();
+            $penerimaanDetail->kode_penerimaan = $penerimaan->kode_penerimaan;
+            $penerimaanDetail->kode_barang = $kode_barang;
+            $penerimaanDetail->nama_barang = $request->nama_barang[$key];
+            $penerimaanDetail->satuan = $request->satuan[$key];
+            $penerimaanDetail->exp_date = $request->exp_date[$key] ?? null;
+            $penerimaanDetail->jumlah_po = $request->jumlah_po[$key];
+            $penerimaanDetail->belum_terima = $request->belum_terima[$key] ?? null;
+            $penerimaanDetail->jumlah_terima = $request->jumlah_terima[$key] ?? null;
+            $penerimaanDetail->harga_beli = $request->harga_beli[$key] ?? null;
+            $penerimaanDetail->diskon = $request->diskon[$key] ?? null;
+            $penerimaanDetail->diskon_rp = $request->diskon_rp[$key] ?? null;
+            $penerimaanDetail->subtotal = $request->subtotal[$key] ?? null;
+
+            if (!$penerimaanDetail->save()) {
+                Log::error('Failed to save penerimaan detail', ['detail' => $request->all()]);
+                return redirect()->back()->with('error', 'Failed to save penerimaan detail.');
+            }
+        }
+
+        Log::info('Penerimaan data successfully saved', ['kode_penerimaan' => $penerimaan->kode_penerimaan]);
+        return redirect()->route('penerimaan.index')
+                ->with('success', 'Penerimaan barang berhasil disimpan.');
+    } catch (\Exception $e) {
+        // Menangkap exception dan mencatatnya di log
+        Log::error('Error during saving penerimaan data', [
+            'message' => $e->getMessage(),
+            'stack' => $e->getTraceAsString(),
+            'data' => $request->all(),
+        ]);
+        return redirect()->back()->with('error', 'Something went wrong. Please try again later.');
     }
+}
+
 
     // Helper function to fetch items for a specific supplier
     private function getSuplierItems($suplier)
