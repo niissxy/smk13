@@ -31,8 +31,8 @@
                     <div class="card-title">Tambah Data Purchase Order</div>
                 </div>
 
-                <form action="{{ url('po') }}" method="post">
-                    @csrf
+                <form action="{{ url('po') }}" enctype="multipart/form-data" method="post">
+                    {{ csrf_field() }}
                     <div class="card-body">
                         <div class="row mb-3">
                             <label class="col-sm-2 col-form-label" for="kode_po">Kode PO</label>
@@ -50,17 +50,17 @@
                         <div class="row mb-3">
                             <label class="col-sm-2 col-form-label" for="suplier">Suplier</label>
                             <div class="col-sm-4">
-                                <select id="suplier" class="form-select">
-                                    <option value="">-- Pilih Supplier --</option>
-                                    <option value="suplier1">Supplier 1</option>
-                                    <option value="suplier2">Supplier 2</option>
-                                    <option value="suplier3">Supplier 3</option>
+                                <select id="suplier" class="form-select" name="suplier" id="suplier">
+                                    <option value="">-- Pilih Suplier --</option>
+                                    <option value="suplier1">Suplier 1</option>
+                                    <option value="suplier2">Suplier 2</option>
+                                    <option value="suplier3">Suplier 3</option>
                                 </select>
                             </div>
                             <label class="col-sm-2 col-form-label" for="tgl_kirim">Tanggal Kirim</label>
                             <div class="col-sm-4">
                                 <input class="form-control @error('tgl_kirim') is-invalid @enderror" name="tgl_kirim"
-                                    required type="date" value="'tgl_kirim', date('Y-m-d')">
+                                    required type="date">
                             </div>
                         </div>
 
@@ -224,7 +224,7 @@
             const hargaInput = row.querySelector('.harga');
             const diskonInput = row.querySelector('.diskon');
             const diskonRpInput = row.querySelector('.diskon_rp');
-            const quantityInput = row.querySelector('.qty');
+            const quantityInput = row.querySelector('.qty_po');
 
             if (suplierData[selectedSuplier]) {
                 const selectedItemData = suplierData[selectedSuplier].find(item => item.nama_barang ===
