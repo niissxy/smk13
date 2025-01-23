@@ -81,6 +81,9 @@ class PoController extends Controller
                 'pic_terima' => 'nullable|string',
                 'qty_po' => 'required|array',
                 'qty_po.*' => 'required|string',
+                'harga_beli' => 'nullable|array',
+                'diskon' => 'nullable|array',
+                'diskon_rp' => 'nullable|array',
             ]);
 
             DB::beginTransaction();
@@ -127,9 +130,9 @@ class PoController extends Controller
                     'nama_barang' => $namaBarang,
                     'satuan' => $barang->satuan,
                     'qty_po' => $request->qty_po[$key],
-                    'diskon' => $barang->diskon,
+                    'diskon' => $request->diskon[$key],
                     'diskon_rp' => $request->diskon_rp[$key],
-                    'harga_beli' => $barang->harga_beli,  // Ambil harga dari request
+                    'harga_beli' => $request->harga_beli[$key],  // Ambil harga dari request
                     'subtotal' => $request->subtotal[$key],  // Hitung subtotal
                 ]);
             }
