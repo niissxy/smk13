@@ -67,14 +67,18 @@
                             </div>
                             <label class="col-sm-2 col-form-label" for="kode_po">Kode PO</label>
                             <div class="col-sm-4">
-                            <select class="form-control" id="kode_po" name="kode_po" required>
+                            <input autofocus
+                                    class="form-control @error('kode_po') is-invalid @enderror"
+                                    name="kode_po" required type="text"
+                                    value="{{ old('kode_po') }}">
+                            <!-- <select class="form-control" id="kode_po" name="kode_po" required>
                                         <option value="">Pilih Kode PO</option>
                                         @foreach ($po as $item)
                                             <option value="{{ $item->kode_po }}">
                                                 {{ $item->kode_po }}
                                             </option>
                                         @endforeach
-                                    </select>
+                                    </select> -->
                             </div>
                         </div>
                         
@@ -206,9 +210,9 @@
     const kodePenerimaanInput = document.querySelector('input[name="kode_penerimaan"]');
 
     const suplierData = {
-        suplier1: @json($suplier1Items),
-        suplier2: @json($suplier2Items),
-        suplier3: @json($suplier3Items),
+        suplier1: @json($suplier1Items ?? []),
+        suplier2: @json($suplier2Items ?? []),
+        suplier3: @json($suplier3Items ?? []),
     };
 
     // Fungsi untuk memperbarui opsi kode barang
