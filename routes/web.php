@@ -147,8 +147,8 @@ Route::put('penjualan/{kode}', [PenjualanController::class, 'update'])->name('pe
 Route::get('/penjualan/{kode}', [PenjualanController::class, 'show'])->name('penjualan.show');
 
 
-Route::get('/distribusi', [DistribusiController::class, 'index'])->name('distribusi.index');
-Route::get('/distribusi/create', [DistribusiController::class, 'create'])->name('distribusi.create');
+Route::get('distribusi', [DistribusiController::class, 'index'])->name('distribusi.index');
+Route::get('distribusi/create', [DistribusiController::class, 'create'])->name('distribusi.create');
 Route::post('distribusi', [DistribusiController::class, 'store'])->name('distribusi.store');
-Route::get('/get-stok/{kode_barang}', [DistribusiController::class, 'getStok'])->name('distribusi.getStok');
-
+Route::get('get-stok/{kode_barang}', [DistribusiController::class, 'getStok'])->name('distribusi.getStok');
+Route::delete('distribusi/{kode}', [DistribusiController::class, 'destroy'])->name('distribusi.destroy');

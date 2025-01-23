@@ -18,7 +18,8 @@ return [
     |
     */
 
-    'default' => env('LOG_CHANNEL', 'stack'),
+    'log_channel' => env('LOG_CHANNEL', 'stack'),
+
 
     /*
     |--------------------------------------------------------------------------
@@ -49,6 +50,7 @@ return [
     |                    "errorlog", "monolog", "custom", "stack"
     |
     */
+    
 
     'channels' => [
 
@@ -64,6 +66,7 @@ return [
             'level' => env('LOG_LEVEL', 'debug'),
             'replace_placeholders' => true,
         ],
+
 
         'daily' => [
             'driver' => 'daily',

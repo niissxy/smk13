@@ -19,6 +19,11 @@ class DistribusiDetail extends Model
         'keterangan_detail',
     ];
     
+    public function distribusiHeader()
+    {
+        return $this->belongsTo(DistribusiHeader::class, 'kode');
+    }
 
     public $timestamps = false;
 }
+
