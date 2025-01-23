@@ -231,28 +231,30 @@ class PenerimaanBarangController extends Controller
     public function destroy(string $kode_penerimaan)
     {
         try {
-            // Hapus detail penerimaan terlebih dahulu
+            // Mulai transaksi
+            DB::beginTransaction();
+    
+            // Hapus data dari tabel PenerimaanDetail
             $detailDeleted = PenerimaanDetail::where('kode_penerimaan', $kode_penerimaan)->delete();
             Log::info('Deleted details for kode_penerimaan: ' . $kode_penerimaan);
     
-            // Hapus header penerimaan
-            $penerimaanBarang = PenerimaanBarang::where('kode_penerimaan', $kode_penerimaan)->first();
-            Log::info('Attempting to delete header for kode_penerimaan: ' . $kode_penerimaan);
+            // Hapus data dari tabel PenerimaanBarang
+            $headerDeleted = PenerimaanBarang::where('kode_penerimaan', $kode_penerimaan)->delete();
+            Log::info('Deleted header for kode_penerimaan: ' . $kode_penerimaan);
     
-            if ($penerimaanBarang) {
-                $penerimaanBarang->delete();
-                Log::info('Successfully deleted header for kode_penerimaan: ' . $kode_penerimaan);
-                return redirect()->route('penerimaan.index')->with('success', 'Data penerimaan berhasil dihapus.');
-            } else {
-                Log::warning('Data penerimaan tidak ditemukan untuk kode_penerimaan: ' . $kode_penerimaan);
-                return redirect()->route('penerimaan.index')->with('error', 'Data penerimaan tidak ditemukan.');
-            }
+            // Commit transaksi jika berhasil
+            DB::commit();
+            return redirect()->route('penerimaan.index')->with('success', 'Data penerimaan berhasil dihapus.');
         } catch (\Exception $e) {
-            // Menangkap exception dan mencatatnya di log
+            // Rollback transaksi jika ada kesalahan
+            DB::rollBack();
+    
+            // Catat error ke dalam log
             Log::error('Error during deleting penerimaan data', [
                 'message' => $e->getMessage(),
                 'kode_penerimaan' => $kode_penerimaan,
             ]);
+    
             return redirect()->route('penerimaan.index')->with('error', 'Terjadi kesalahan saat menghapus data. Silakan coba lagi.');
         }
     }
