@@ -9,25 +9,14 @@ class PenerimaanDetail extends Model
 {
     use HasFactory;
 
-    protected $table = 'pb_detail';
-    protected $primaryKey = 'kode_penerimaan';
-    public $incrementing = false;
-    protected $keyType = 'string';
-
     protected $fillable = [
-        'kode_barang',
-        'nama_barang',
-        'satuan',
-        'exp_date',
-        'kode_penerimaan',
-        'jumlah_po',
-        'belum_terima',
-        'jumlah_terima',
-        'harga_beli',
-        'diskon',
-        'diskon_rp',
-        'subtotal'
+        'kode_penerimaan', 'kode_barang', 'nama_barang', 'satuan', 'exp_date', 'jumlah_po', 'belum_terima', 'jumlah_terima', 'harga_beli', 'diskon', 'diskon_rp', 'subtotal',
     ];
 
-    public $timestamps = false;
+    protected $table = "pb_detail";
+    // Define the relationship back to penerimaan
+    public function penerimaan()
+    {
+        return $this->belongsTo(PenerimaanBarang::class);
+    }
 }
