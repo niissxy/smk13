@@ -34,7 +34,7 @@
                                 </div> <!--end::Header--> <!--begin::Form-->
 
 
-                                <form action="{{ url('penerimaan') }}" enctype="multipart/form-data"
+                                <form action="{{ url('./penerimaan') }}" enctype="multipart/form-data"
                                 method="post">
                                 {{ csrf_field() }}
                                         <div class="card-body">
@@ -133,9 +133,8 @@
                                                    
                                     </div> <!--end::Body--> <!--begin::Footer-->
                                     <div class="card-footer"> 
-                                    <form action="{{ route('penerimaan.store') }}" method="POST">
                                     @csrf
-                                    <form action="{{ route('penerimaan.store') }}" method="POST"><button type="submit" class="btn btn-warning">Save</button></form> <a href="{{ route('penerimaan.index') }}"><button type="button" class="btn float-end">Cancel</button></a> 
+                                    <form action="{{ route('penerimaan.index') }}" method="POST"><button type="submit" class="btn btn-warning">Save</button></form> <a href="{{ route('penerimaan.index') }}"><button type="button" class="btn float-end">Cancel</button></a> 
                                     </form>
                                     </div>
                                      <!--end::Footer-->

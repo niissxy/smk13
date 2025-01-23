@@ -40,13 +40,14 @@ class PenerimaanBarangController extends Controller
      */
     public function create()
     {
+        $user = User::all();
         $barang = Barang::all();
         $satuan = Satuan::all();
         $po = PoHeader::all();
         $suplier1Items = DB::table('xtb_suplier1')->select('kode_barang', 'nama_barang', 'satuan', 'diskon', 'harga_beli')->get();
         $suplier2Items = DB::table('xtb_suplier2')->select('kode_barang', 'nama_barang', 'satuan', 'diskon', 'harga_beli')->get();
         $suplier3Items = DB::table('xtb_suplier3')->select('kode_barang', 'nama_barang', 'satuan', 'diskon', 'harga_beli')->get();
-        $penerimaan_detail = PenerimaanDetail::all();
+        $penerimaanDetail = PenerimaanDetail::all();
         $penerimaan = PenerimaanBarang::all();
         $poDetail = DB::table('po_detail')->select('qty_po')->get();
 
@@ -98,7 +99,7 @@ class PenerimaanBarangController extends Controller
         ->get();
 
     
-        return view('penerimaan.create', compact('penerimaan_detail', 'penerimaan', 'po', 'poDetail', 'satuan', 'barang', 'suplier1Items', 'suplier2Items', 'suplier3Items', 'jumlahPo', 'kodePo'));
+        return view('penerimaan.create', compact('penerimaanDetail', 'penerimaan', 'po', 'poDetail', 'satuan', 'barang', 'suplier1Items', 'suplier2Items', 'suplier3Items', 'jumlahPo', 'kodePo'));
     }
 
 
@@ -110,7 +111,7 @@ class PenerimaanBarangController extends Controller
 
         try {
             // Validasi data
-            $validated = $request->validate([
+            $validatedData = $request->validateData([
                 'tgl_penerimaan' => 'required|date',
                 'kode_penerimaan' => 'required|string',
                 'suplier' => 'required|string',
@@ -152,10 +153,12 @@ class PenerimaanBarangController extends Controller
                 return redirect()->back()->with('error', 'Failed to save penerimaan data.');
             }
 
+            $penerimaan = PenerimaanBarang::create($validatedData);
+
             // Menyimpan data detail penerimaan
             foreach ($request->kode_barang as $key => $kode_barang) {
                 $penerimaanDetail = new PenerimaanDetail();
-                $penerimaanDetail->kode_penerimaan = $penerimaan->id;
+                $penerimaanDetail->kode_penerimaan = $penerimaan->kode_penerimaan;
                 $penerimaanDetail->kode_barang = $kode_barang;
                 $penerimaanDetail->nama_barang = $request->nama_barang[$key];
                 $penerimaanDetail->satuan = $request->satuan[$key];
@@ -174,11 +177,10 @@ class PenerimaanBarangController extends Controller
                 }
             }
 
-            // Menambahkan log ketika data berhasil disimpan
             Log::info('Penerimaan data successfully saved', ['kode_penerimaan' => $penerimaan->kode_penerimaan]);
 
-            Log::info('Redirecting to index after store', ['kode_penerimaan' => $penerimaan->kode_penerimaan]);
-            return redirect('/penerimaan.index')->with('success', 'Data Penerimaan Barang berhasil disimpan!');
+            // Log::info('Redirecting to index after store', ['kode_penerimaan' => $penerimaan->kode_penerimaan]);
+            return redirect('penerimaan.index')->with('success', 'Data Penerimaan Barang berhasil disimpan!');
         } catch (\Exception $e) {
             // Menangkap exception dan mencatatnya di log
             Log::error('Error during saving penerimaan data', [
