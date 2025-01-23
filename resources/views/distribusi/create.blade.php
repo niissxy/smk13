@@ -139,6 +139,7 @@
                                 <thead>
                                     <tr>
                                         <th>Barang</th>
+                                        <th>Kode Barang</th>
                                         <th>Stok</th>
                                         <th>Quantity</th>
                                         <th>Keterangan</th>
@@ -190,89 +191,66 @@
 
 <script>
     document.addEventListener('DOMContentLoaded', function () {
-    // Mendapatkan elemen-elemen yang diperlukan
-    const addRowBtn = document.getElementById('addRow');
-    const distribusiDetail = document.getElementById('distribusi_detail');
+        // Mendapatkan elemen-elemen yang diperlukan
+        const addRowBtn = document.getElementById('addRow');
+        const distribusiDetail = document.getElementById('distribusi_detail');
 
-    // Event delegation: tangkap perubahan pada semua select[name="barang[]"]
-    distribusiDetail.addEventListener('change', function (event) {
-            if (event.target && event.target.name === 'barang[]') {
+        // Event delegation: tangkap perubahan pada semua select[name="nama_barang[]"]
+        distribusiDetail.addEventListener('change', function (event) {
+            if (event.target && event.target.name === 'nama_barang[]') {
                 const selectedOption = event.target.selectedOptions[0];
                 const stokBarang = selectedOption.getAttribute('data-stok');
+                const kodeBarang = selectedOption.getAttribute('data-kode');
                 const stokInput = event.target.closest('tr').querySelector('input[name="stok_barang[]"]');
+                const kodeBarangInput = event.target.closest('tr').querySelector('input[name="kode_barang[]"]');
 
                 stokInput.value = stokBarang || '0'; // Isi stok barang sesuai data
+                kodeBarangInput.value = kodeBarang || ''; // Isi kode barang sesuai data
             }
         });
 
+        // Menambahkan event listener pada tombol Add More Row
+        addRowBtn.addEventListener('click', function () {
+            // Membuat baris baru
+            const newRow = document.createElement('tr');
+            newRow.innerHTML = `
+                <td>
+                    <select name="nama_barang[]" class="form-control">
+                        <option value="" data-kode="" data-stok="">-- Pilih Nama Barang --</option>
+                        @foreach ($barang as $item)
+                            <option value="{{ $item->nama_barang }}" data-kode="{{ $item->kode_barang }}" data-stok="{{ $item->stok_barang }}">
+                                {{ $item->nama_barang }}
+                            </option>
+                        @endforeach
+                    </select>
+                </td>
+                <td>
+                    <input type="text" class="form-control" name="kode_barang[]" readonly>
+                </td>
+                <td>
+                    <input type="text" class="form-control" name="stok_barang[]" readonly>
+                </td>
+                <td><input type="number" class="form-control" name="quantity[]" min="1"></td>
+                <td><input type="text" class="form-control" name="keterangan[]"></td>
+                <td>
+                    <button type="button" class="btn btn-outline-danger btn-sm delete-row-btn">
+                        <span class="bi bi-x-circle" style="font-size: 16px"></span>
+                    </button>
+                </td>`;
 
-    // Menambahkan event listener pada tombol Add More Row
-    addRowBtn.addEventListener('click', function () {
-        // Membuat baris baru
-        const newRow = document.createElement('tr');
-        newRow.innerHTML = `
-           <td>
-                <select name="barang[]" class="form-control">
-                    @foreach ($barang as $item)
-                        <option value="{{ $item->kode_barang }}" data-stok="{{ $item->stok_barang }}">
-                            {{ $item->nama_barang }}
-                        </option>
-                    @endforeach
-                </select>
-            </td>
-            <td>
-                <input type="text" class="form-control" name="stok_barang[]" value="{{ $item->stok_barang }}" readonly>
-            </td>
-            <td><input type="number" class="form-control" name="quantity[]"></td>
-            <td><input type="text" class="form-control" name="keterangan[]"></td>
-            <td>
-                <button type="button" class="btn btn-outline-danger btn-sm delete-row-btn">
-                    <span class="bi bi-x-circle" style="font-size: 16px"></span>
-                </button>
-            </td>`;
+            // Menambahkan baris baru ke tabel
+            distribusiDetail.appendChild(newRow);
 
-
-
-        // Menambahkan baris baru ke tabel
-        distribusiDetail.appendChild(newRow);
-
-        // Menambahkan event listener untuk tombol delete pada baris baru
-        const deleteButton = newRow.querySelector('.delete-row-btn');
-        deleteButton.addEventListener('click', function () {
-            newRow.remove(); // Menghapus baris saat tombol delete diklik
-        });
-
-
-        function updateStok(selectElement) {
-        // Dapatkan kode_barang yang dipilih
-        const kodeBarang = selectElement.value;
-
-        // Temukan input stok terdekat
-        const stokInput = selectElement.closest('tr').querySelector('input[name="stok_barang"]');
-
-        if (!kodeBarang) {
-            // Kosongkan input stok jika tidak ada barang yang dipilih
-            stokInput.value = '';
-            return;
-        }
-
-        // Lakukan AJAX request untuk mendapatkan stok
-        fetch(`/get-stok/${kodeBarang}`)
-            .then(response => response.json())
-            .then(data => {
-                // Tampilkan stok di input
-                stokInput.value = data.stok;
-            })
-            .catch(error => {
-                console.error('Error fetching stok:', error);
-                stokInput.value = 'Error'; // Tampilkan pesan error jika gagal
+            // Menambahkan event listener untuk tombol delete pada baris baru
+            const deleteButton = newRow.querySelector('.delete-row-btn');
+            deleteButton.addEventListener('click', function () {
+                newRow.remove(); // Menghapus baris saat tombol delete diklik
             });
-    }
-
+        });
     });
-});
-
 </script>
+
+
 
 
 

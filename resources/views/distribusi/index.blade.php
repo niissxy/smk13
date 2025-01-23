@@ -30,18 +30,16 @@
                                     <table border="0" cellpadding="0" cellspacing="0" width="100%">
                                         <tr>
                                             <td>
-                                                <h5 class="card-title">Data Distribusi</span></h5>
+                                                <h5 class="card-title">Data Distribusi</h5>
                                             </td>
                                             <td>
                                                 <div align="right">
                                                     <a class="btn btn-warning btn-sm" href="{{ url('distribusi/create') }}">
-                                                        <span class="bi bi-plus-circle" style="font-size:16px">
-                                                            New</span></a>
+                                                        <span class="bi bi-plus-circle" style="font-size:16px"> New</span></a>
                                                 </div>
                                             </td>
                                         </tr>
                                     </table>
-
                                 </div>
                                 <div class="card-body table-responsive">
                                     <table class="table table-borderless datatable">
@@ -65,17 +63,16 @@
                                                     <td>{{ $item->keterangan_header }}</td>
                                                     <td align="end">
                                                         <a class="btn btn-outline-success"
-                                                            href="{{ url('distribusi/' . $item->kode_distribusi . '/edit') }}">
+                                                            href="{{ url('distribusi/' . $item->kode . '/edit') }}">
                                                             <span class="bi bi-pencil-square" style="font-size:12px"></span></a>
                                                         &nbsp;&nbsp;
+                                                        <!-- Tombol delete yang telah diperbaiki -->
                                                         <button class="btn btn-outline-danger bi bi-trash"
-                                                            onclick="confirmDelete('{{ $item->kode_distribusi }}')"></button>
+                                                            onclick="confirmDelete('{{ $item->kode }}')"></button>
                                                     </td>
                                                 </tr>
                                             @endforeach
                                         </tbody>
-                                        
-
                                     </table>
                                 </div>
 
@@ -85,39 +82,53 @@
                 </div>
             </div>
         </section>
+
         <script src="https://unpkg.com/sweetalert/dist/sweetalert.min.js"></script>
         <script src="https://code.jquery.com/jquery-3.6.0.min.js"
             integrity="sha256-/xUj+3OJU5yExlq6GSYGSHk7tPXikynS7ogEvDej/m4=" crossorigin="anonymous"></script>
-        <script>
-            function confirmDelete(kode_barang) {
-                Swal.fire({
-                    title: 'Yakin Hapus Data?',
-                    text: "Data yang dihapus tidak dapat dikembalikan!",
-                    icon: 'warning',
-                    showCancelButton: true,
-                    confirmButtonColor: '#3085d6',
-                    cancelButtonColor: '#d33',
-                    confirmButtonText: 'Ya, Hapus!'
-                }).then((result) => {
-                    if (result.isConfirmed) {
-                        var form = document.createElement('form');
-                        form.action = "{{ route('barang.destroy', ':kode_barang') }}".replace(':kode_barang', kode_barang);
-                        form.method = 'POST';
-                        form.innerHTML = `
-                            @csrf
-                            @method('DELETE')
-                            `;
-                        document.body.appendChild(form);
-                        form.submit();
-                        Swal.fire({
-                            title: 'Berhasil!',
-                            text: 'Data berhasil dihapus',
-                            icon: 'success',
-                        })
-                    }
-                })
-            }
-        </script>
+
+            <script>
+                function confirmDelete(kode) {
+                    Swal.fire({
+                        title: 'Yakin Hapus Data?',
+                        text: "Data yang dihapus tidak dapat dikembalikan!",
+                        icon: 'warning',
+                        showCancelButton: true,
+                        confirmButtonColor: '#3085d6',
+                        cancelButtonColor: '#d33',
+                        confirmButtonText: 'Ya, Hapus!'
+                    }).then((result) => {
+                        if (result.isConfirmed) {
+                            $.ajax({
+                                url: "{{ url('distribusi') }}/" + kode,
+                                type: 'DELETE',
+                                data: {
+                                    "_token": "{{ csrf_token() }}",
+                                },
+                                success: function (response) {
+                                    console.log(response);  // Debugging log
+                                    Swal.fire({
+                                        title: 'Berhasil!',
+                                        text: response.message,
+                                        icon: 'success',
+                                    }).then(() => {
+                                        location.reload();  // Reload halaman setelah berhasil
+                                    });
+                                },
+                                error: function (xhr, status, error) {
+                                    console.log(xhr.responseText);  // Debugging error
+                                    Swal.fire({
+                                        title: 'Gagal!',
+                                        text: 'Gagal menghapus data. ' + xhr.status + ': ' + xhr.statusText,
+                                        icon: 'error',
+                                    });
+                                }
+                            });
+                        }
+                    });
+                }
+            </script>
+            
+
     </main>
 @endsection
-
