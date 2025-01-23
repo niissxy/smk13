@@ -11,15 +11,18 @@ class PoDetail extends Model
     use HasFactory;
 
     protected $fillable = [
-        'kode_pr',
-        'nama_barang',
-        'satuan',
-        'qty_po',
-        'harga',
-        'disc',
-        'disc_nominal',
-        'subtotal',
+        'kode_pr', 
+        'kode_po',
+        'kode_barang', 
+        'nama_barang', 
+        'satuan', 
+        'qty_po', 
+        'harga', 
+        'disc', 
+        'disc_nominal', 
+        'subtotal'
     ];
+
 
     public $timestamp = false;
 

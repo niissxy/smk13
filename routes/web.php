@@ -130,12 +130,12 @@ Route::post('/get-supplier-items/{supplier}', [PoController::class, 'getSupplier
 Route::get('gudang', [GudangController::class, 'index'])->name('gudang.index');
 
 //penerimaan barang
-Route::get('penerimaan', [PenerimaanBarangController::class, 'index'])->name('penerimaan.index')->middleware('auth');
-Route::delete('penerimaan/{kode_penerimaan}', [PenerimaanBarangController::class, 'destroy'])->name('penerimaan.destroy')->middleware('auth');
-Route::get('penerimaan/create', [PenerimaanBarangController::class, 'create'])->name('penerimaan.create')->middleware('auth');
-Route::post('penerimaan', [PenerimaanBarangController::class, 'store'])->name('penerimaan.store')->middleware('auth');
-Route::get('penerimaan/{kode_penerimaan}/edit', [PenerimaanBarangController::class, 'edit'])->name('penerimaan.edit')->middleware('auth');
-Route::put('penerimaan/{kode_penerimaan}', [PenerimaanBarangController::class, 'update'])->name('penerimaan.update')->middleware('auth');
+Route::get('/penerimaan', [PenerimaanBarangController::class, 'index'])->name('penerimaan.index')->middleware('auth');
+Route::delete('/penerimaan/{kode_penerimaan}', [PenerimaanBarangController::class, 'destroy'])->name('penerimaan.destroy')->middleware('auth');
+Route::get('/penerimaan/create', [PenerimaanBarangController::class, 'create'])->name('penerimaan.create')->middleware('auth');
+Route::post('/penerimaan', [PenerimaanBarangController::class, 'store'])->name('penerimaan.store')->middleware('auth');
+Route::get('/penerimaan/{kode_penerimaan}/edit', [PenerimaanBarangController::class, 'edit'])->name('penerimaan.edit')->middleware('auth');
+Route::put('/penerimaan/{kode_penerimaan}', [PenerimaanBarangController::class, 'update'])->name('penerimaan.update')->middleware('auth');
 
 //penjualanapp/Http/Controllers/PenjualanController.php
 Route::get('penjualan', [PenjualanController::class, 'index'])->name('penjualan.index')->middleware('auth');

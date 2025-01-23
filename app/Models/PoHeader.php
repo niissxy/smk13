@@ -22,6 +22,11 @@ class PoHeader extends Model
         'pic_terima',
     ];
 
+    public function poDetails()
+    {
+        return $this->hasMany(PoDetail::class, 'kode_po', 'kode_po');
+    }
+
     public $timestamp = false;
 
     protected $table = 'po_header';

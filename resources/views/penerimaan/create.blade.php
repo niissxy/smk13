@@ -34,7 +34,7 @@
                                 </div> <!--end::Header--> <!--begin::Form-->
 
 
-                                <form action="{{ url('penerimaan') }}" enctype="multipart/form-data"
+                                <form action="{{ url('./penerimaan') }}" enctype="multipart/form-data"
                                 method="post">
                                 {{ csrf_field() }}
                                         <div class="card-body">
@@ -44,14 +44,15 @@
                                 <input autofocus
                                     class="form-control @error('tgl_penerimaan') is-invalid @enderror"
                                     name="tgl_penerimaan" required type="date"
-                                    value="{{ old('tgl_penerimaan') }}">
+                                    value="{{ old('tgl_penerimaan.0', '') }}">
                             </div>
                             <label class="col-sm-2 col-form-label" for="kode_penerimaan">Kode Penerimaan</label>
                             <div class="col-sm-4">
                                 <input autofocus
                                     class="form-control @error('kode_penerimaan') is-invalid @enderror"
                                     name="kode_penerimaan" required type="text"
-                                    value="{{ old('kode_penerimaan') }}">
+                                    value="{{ old('kode_penerimaan.0', '') }}">
+
                             </div>
                         </div>
                         
@@ -70,7 +71,15 @@
                             <input autofocus
                                     class="form-control @error('kode_po') is-invalid @enderror"
                                     name="kode_po" required type="text"
-                                    value="{{ old('kode_po') }}">
+                                    value="{{ old('kode_po.0', '') }}">
+                            <!-- <select class="form-control" id="kode_po" name="kode_po" required>
+                                        <option value="">Pilih Kode PO</option>
+                                        @foreach ($po as $item)
+                                            <option value="{{ $item->kode_po }}">
+                                                {{ $item->kode_po }}
+                                            </option>
+                                        @endforeach
+                                    </select> -->
                             </div>
                         </div>
                         
@@ -80,19 +89,19 @@
                                 <input autofocus
                                     class="form-control @error('no_faktur') is-invalid @enderror"
                                     name="no_faktur" required type="text"
-                                    value="{{ old('no_faktur') }}">
+                                    value="{{ old('no_faktur.0', '') }}">
                             </div>
                             <label class="col-sm-2 col-form-label" for="tgl_faktur">Tanggal Faktur</label>
                             <div class="col-sm-4">
                                 <input autofocus
                                     class="form-control @error('tgl_faktur') is-invalid @enderror"
                                     name="tgl_faktur" required type="date"
-                                    value="{{ old('tgl_faktur') }}">
+                                    value="{{ old('tgl_faktur.0', '') }}">
                             </div>
                         </div>
 
                             <div class="row mb-3">
-                            <label class="col-sm-2 col-form-label" for="pic_penerimaan">PIC Penerimaan</label>
+                            <label class="col-sm-2 col-form-label" for="pic_penerima">PIC Penerimaan</label>
                             <div class="col-sm-4">
                             <input type="text" class="form-control" name="pic_penerima" value="{{ Auth::user()->name }}" readonly>
                             </div>
@@ -101,7 +110,7 @@
                                 <input autofocus
                                     class="form-control @error('nominal') is-invalid @enderror"
                                     name="nominal" required type="text"
-                                    value="{{ old('nominal') }}" readonly>
+                                    value="{{ old('nominal.0', '') }}" readonly>
                             </div>
                             </div>
                             <div class="row mb-3">
@@ -123,8 +132,13 @@
                             </div>
                                                    
                                     </div> <!--end::Body--> <!--begin::Footer-->
-                                    <div class="card-footer"> <button type="submit" class="btn btn-warning">Save</button> <button type="submit" class="btn float-end">Cancel</button> </div> <!--end::Footer-->
-                                    <div class="card-header">
+                                    <div class="card-footer"> 
+                                    @csrf
+                                    <form action="{{ route('penerimaan.index') }}" method="POST"><button type="submit" class="btn btn-warning">Save</button></form> <a href="{{ route('penerimaan.index') }}"><button type="button" class="btn float-end">Cancel</button></a> 
+                                    </form>
+                                    </div>
+                                     <!--end::Footer-->
+                                        <div class="card-header">
                             <table width="100%" border="0" cellpading="0" cellspacing="0">
                                 <tr>
                                     <td>
@@ -132,6 +146,7 @@
                                             <button type="button" class="btn btn-outline-warning btn-sm add_item_btn" id="addRow">
                                                 <span class="bi bi-plus-circle" style="font-size: 16px"> Add More Row</span>
                                             </button>
+                                        </form>
                                         </div>
                                     </td>
                                 </tr>
@@ -159,22 +174,22 @@
                                 </thead>
                                 <tbody id="penerimaan_detail">
                                     <tr>
-                                    <td> 
-                                            <select class="form-select kode_barang" name="kode_barang[]" id="kode_barang" style="width: 100px;">
+                                      <td> 
+                                            <select class="form-select kode_barang" name="kode_barang[]" id="kode_barang" value="{{ old('kode_barang.0', '') }}" style="width: 100px;">
                                                 <option value="">Pilih Kode Barang</option>
                                             </select>
                                         </td>
-                                        <td><input type="text" class="form-control" name="nama_barang[]" style="width: 100px;" readonly></td>
-                                        <td><input type="text" class="form-control" name="satuan[]" readonly></td>
-                                        <td><input type="date" class="form-control" name="exp_date[]"></td>
-                                        <td><input type="text" class="form-control" name="kode_penerimaan[]" readonly></td>
+                                        <td><input type="text" class="form-control" name="nama_barang[]" value="{{ old('nama_barang.0', '') }}" style="width: 100px;" readonly></td>
+                                        <td><input type="text" class="form-control" name="satuan[]" value="{{ old('satuan.0', '') }}" readonly></td>
+                                        <td><input type="date" class="form-control" name="exp_date[]" value="{{ old('exp_date.0', '') }}"></td>
+                                        <td><input type="text" class="form-control" name="kode_penerimaan[]" value="{{ old('kode_penerimaan.0', '') }}" readonly></td>
                                         <td><input type="number" class="form-control" name="jumlah_po[]" value="{{ $jumlahPo ?? 0 }}" style="width: 80px;"></td>
-                                        <td><input type="number" class="form-control" name="belum_terima[]" style="width: 80px;"></td>
-                                        <td><input type="number" class="form-control" name="jumlah_terima[]" style="width: 80px;"></td>
-                                        <td><input type="number" class="form-control" name="harga_beli[]" style="width: 100px;" readonly></td>
-                                        <td><input type="number" class="form-control" name="diskon[]" readonly></td>
-                                        <td><input type="number" class="form-control" name="diskon_rp[]" style="width: 100px;" readonly></td>
-                                        <td><input type="number" class="form-control" name="subtotal[]" style="width: 100px;" readonly></td>
+                                        <td><input type="number" class="form-control" name="belum_terima[]" value="{{ old('belum_terima.0', '') }}" style="width: 80px;"></td>
+                                        <td><input type="number" class="form-control" name="jumlah_terima[]" value="{{ old('jumlah_terima.0', '') }}" style="width: 80px;"></td>
+                                        <td><input type="number" class="form-control" name="harga_beli[]" value="{{ old('harga_beli.0', '') }}" style="width: 100px;" readonly></td>
+                                        <td><input type="number" class="form-control" name="diskon[]" value="{{ old('diskon.0', '') }}" readonly></td>
+                                        <td><input type="number" class="form-control" name="diskon_rp[]" value="{{ old('diskon_rp.0', '') }}" style="width: 100px;" readonly></td>
+                                        <td><input type="number" class="form-control" name="subtotal[]" value="{{ old('subtotal.0', '') }}" style="width: 100px;" readonly></td>
                                         <td>
                     <button type="button" class="btn btn-outline-danger btn-sm" onclick="deleteRow(this)">
                         <span class="bi bi-x-circle" style="font-size: 16px"></span>
