@@ -253,15 +253,15 @@
             const newRow = document.createElement('tr');
             newRow.innerHTML = `
             <td>
-                <input type="text" class="form-control kode-pr" style="width: 100px;" name="kode_pr[]">
+                <input type="text" class="form-control kode-pr" style="width: 110px;" name="kode_pr[]">
             </td>
             <td>
-                <select class="form-select nama-barang" style="width: 100px;" name="nama_barang[]" required>
+                <select class="form-select nama-barang" style="width: 140px;" name="nama_barang[]" required>
                     <option value="">Pilih Barang</option>
                 </select>
             </td>
             <td>
-                <input type="text" class="form-control satuan" style="width: 100px;" name="satuan[]" readonly>
+                <input type="text" class="form-control satuan" style="width: 50px;" name="satuan[]" readonly>
             </td>
             <td>
                 <input type="number" class="form-control qty" style="width: 60px;" name="qty_po[]" required>

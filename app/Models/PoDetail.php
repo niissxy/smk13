@@ -17,9 +17,9 @@ class PoDetail extends Model
         'nama_barang', 
         'satuan', 
         'qty_po', 
-        'harga', 
-        'disc', 
-        'disc_nominal', 
+        'harga_beli', 
+        'diskon', 
+        'diskon_rp', 
         'subtotal'
     ];
 

@@ -130,7 +130,7 @@ class PoController extends Controller
                     'nama_barang' => $namaBarang,
                     'satuan' => $barang->satuan,
                     'qty_po' => $request->qty_po[$key],
-                    'diskon' => $request->diskon[$key],
+                    'diskon' => $barang->diskon,
                     'diskon_rp' => $request->diskon_rp[$key],
                     'harga_beli' => $request->harga_beli[$key],  // Ambil harga dari request
                     'subtotal' => $request->subtotal[$key],  // Hitung subtotal
