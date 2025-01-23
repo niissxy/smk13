@@ -49,20 +49,7 @@ class PenerimaanBarangController extends Controller
         $suplier3Items = DB::table('xtb_suplier3')->select('kode_barang', 'nama_barang', 'satuan', 'diskon', 'harga_beli')->get();
         $penerimaanDetail = PenerimaanDetail::all();
         $penerimaan = PenerimaanBarang::all();
-        $poDetail = DB::table('po_detail')->select('qty_po')->get();
-
-        $jumlahPo = 0; // Default nilai
-
-    // Ambil kode PO dari query string
-    $kodePo = request()->query('kode_po'); // Menggunakan helper request() untuk mendapatkan query string
-    $jumlahPo = 0; // Default nilai
-
-    // Jika ada kode PO yang dipilih, ambil jumlah PO
-    if ($kodePo) {
-        $jumlahPo = DB::table('po_detail')
-            ->where('kode_po', $kodePo)
-            ->sum('qty_po'); // Mengambil jumlah qty_po berdasarkan kode_po
-    }
+        $poDetails = PoDetail::all(); 
 
         $suplier1Items = DB::table('xtb_suplier1')
         ->join('xtb_barang', 'xtb_suplier1.kode_barang', '=', DB::raw("xtb_barang.kode_barang COLLATE utf8mb4_general_ci"))
@@ -99,7 +86,7 @@ class PenerimaanBarangController extends Controller
         ->get();
 
     
-        return view('penerimaan.create', compact('penerimaanDetail', 'penerimaan', 'po', 'poDetail', 'satuan', 'barang', 'suplier1Items', 'suplier2Items', 'suplier3Items', 'jumlahPo', 'kodePo'));
+        return view('penerimaan.create', compact('penerimaanDetail', 'penerimaan', 'po', 'satuan', 'barang', 'suplier1Items', 'suplier2Items', 'suplier3Items', 'poDetails'));
     }
 
 
@@ -241,8 +228,32 @@ class PenerimaanBarangController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(PenerimaanBarang $penerimaanBarang)
+    public function destroy(string $kode_penerimaan)
     {
-        //
+        try {
+            // Hapus detail penerimaan terlebih dahulu
+            $detailDeleted = PenerimaanDetail::where('kode_penerimaan', $kode_penerimaan)->delete();
+            Log::info('Deleted details for kode_penerimaan: ' . $kode_penerimaan);
+    
+            // Hapus header penerimaan
+            $penerimaanBarang = PenerimaanBarang::where('kode_penerimaan', $kode_penerimaan)->first();
+            Log::info('Attempting to delete header for kode_penerimaan: ' . $kode_penerimaan);
+    
+            if ($penerimaanBarang) {
+                $penerimaanBarang->delete();
+                Log::info('Successfully deleted header for kode_penerimaan: ' . $kode_penerimaan);
+                return redirect()->route('penerimaan.index')->with('success', 'Data penerimaan berhasil dihapus.');
+            } else {
+                Log::warning('Data penerimaan tidak ditemukan untuk kode_penerimaan: ' . $kode_penerimaan);
+                return redirect()->route('penerimaan.index')->with('error', 'Data penerimaan tidak ditemukan.');
+            }
+        } catch (\Exception $e) {
+            // Menangkap exception dan mencatatnya di log
+            Log::error('Error during deleting penerimaan data', [
+                'message' => $e->getMessage(),
+                'kode_penerimaan' => $kode_penerimaan,
+            ]);
+            return redirect()->route('penerimaan.index')->with('error', 'Terjadi kesalahan saat menghapus data. Silakan coba lagi.');
+        }
     }
 }

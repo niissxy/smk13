@@ -114,6 +114,7 @@
                                 <span class="bi bi-pencil-square" style="font-size: 12px"></span></a>
                                 &nbsp;&nbsp;
                                     @csrf
+                                    @method('DELETE')
                                     <button class="btn btn-outline-danger bi bi-trash"
                                     onclick="confirmDelete('{{ $item->kode_penerimaan }}')"></button>
                                 </td>
