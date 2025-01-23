@@ -39,6 +39,7 @@ class PoController extends Controller
         // Fetch necessary data
         $user = User::all();
         $po_header = PoHeader::all();
+        $po_detail = PoDetail::all();
         $satuan = Satuan::all();
         $suplier = Suplier::all();
 
@@ -54,7 +55,8 @@ class PoController extends Controller
             'suplier', 
             'suplier1Items', 
             'suplier2Items', 
-            'suplier3Items'
+            'suplier3Items',
+            'po_detail'
         ));
     }
 
@@ -64,7 +66,7 @@ class PoController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'kode_po' => 'required|unique:po_headers,kode_po',
+            'kode_po' => 'required|unique:po_header,kode_po',
             'tgl_po' => 'required|date',
             'tgl_kirim' => 'nullable|date',
             'suplier' => 'required|string|in:xtb_suplier1,xtb_suplier2,xtb_suplier3',
@@ -74,53 +76,82 @@ class PoController extends Controller
             'tipe_top' => 'required|in:Sebelum Terima Barang,Setelah Terima Barang',
             'pic_terima' => 'nullable|string',
             'kode_pr' => 'required|array',
+        ], [
+            'kode_po.required' => 'Kode PO wajib diisi.',
+            'kode_po.unique' => 'Kode PO sudah digunakan, gunakan kode yang lain.',
+            'tgl_po.required' => 'Tanggal PO wajib diisi.',
+            'tgl_po.date' => 'Tanggal PO harus berupa tanggal yang valid.',
+            'tgl_kirim.date' => 'Tanggal Kirim harus berupa tanggal yang valid.',
+            'suplier.required' => 'Supplier wajib dipilih.',
+            'suplier.in' => 'Supplier yang dipilih tidak valid.',
+            'nominal.numeric' => 'Nominal harus berupa angka.',
+            'tipe_po.required' => 'Tipe PO wajib dipilih.',
+            'tipe_po.in' => 'Tipe PO harus salah satu dari: Normal atau Urgent.',
+            'top.required' => 'TOP (Term of Payment) wajib dipilih.',
+            'top.in' => 'TOP harus salah satu dari: 1 Hari, 7 Hari, 14 Hari, atau 30 Hari.',
+            'tipe_top.required' => 'Tipe TOP wajib dipilih.',
+            'tipe_top.in' => 'Tipe TOP harus salah satu dari: Sebelum Terima Barang atau Setelah Terima Barang.',
+            'pic_terima.string' => 'PIC Terima harus berupa teks.',
+            'kode_pr.required' => 'Kode PR wajib diisi.',
+            'kode_pr.array' => 'Kode PR harus berupa array.',
         ]);
     
-        DB::transaction(function () use ($request) {
-            // Simpan data header PO
-            $poHeader = PoHeader::create([
-                'kode_po' => $request->kode_po,
-                'tgl_po' => $request->tgl_po,
-                'tgl_kirim' => $request->tgl_kirim,
-                'suplier' => $request->suplier,
-                'nominal' => $request->nominal,
-                'tipe_po' => $request->tipe_po,
-                'top' => $request->top,
-                'tipe_top' => $request->tipe_top,
-                'pic_terima' => $request->pic_terima,
-            ]);
+        try {
+            DB::transaction(function () use ($request) {
+                // Simpan data header PO
+                $poHeader = PoHeader::create([
+                    'kode_po' => $request->kode_po,
+                    'tgl_po' => $request->tgl_po,
+                    'tgl_kirim' => $request->tgl_kirim,
+                    'suplier' => $request->suplier,
+                    'nominal' => $request->nominal,
+                    'tipe_po' => $request->tipe_po,
+                    'top' => $request->top,
+                    'tipe_top' => $request->tipe_top,
+                    'pic_terima' => $request->pic_terima,
+                ]);
     
-            // Ambil data barang dari tabel suplier yang dipilih
-            $suplierTable = $request->suplier;
-            foreach($request->kode_pr as $index => $kodePR) {
-                $barangData = DB::table($suplierTable)
-                    ->where('kode_barang', $kodePR)
-                    ->first();
+                // Ambil data barang dari tabel suplier yang dipilih
+                $suplierTable = $request->suplier;
+                foreach ($request->kode_pr as $index => $kodePR) {
+                    $barangData = DB::table($suplierTable)
+                        ->where('kode_barang', $kodePR)
+                        ->first();
     
-                if ($barangData) {
-                    $harga = floatval($barangData->harga_jual);
-                    $qty = floatval($request->quantity[$index]);
-                    $disc = floatval($barangData->diskon);
-                    $discNominal = ($harga * $disc) / 100;
-                    $subtotal = ($harga - $discNominal) * $qty;
+                    if ($barangData) {
+                        $harga = floatval($barangData->harga_jual);
+                        $qty = floatval($request->quantity[$index]);
+                        $disc = floatval($barangData->diskon);
+                        $discNominal = ($harga * $disc) / 100;
+                        $subtotal = ($harga - $discNominal) * $qty;
     
-                    PoDetail::create([
-                        'kode_po' => $request->kode_po,
-                        'kode_pr' => $kodePR,
-                        'nama_barang' => $barangData->nama_barang,
-                        'satuan' => $barangData->satuan,
-                        'qty_po' => $qty,
-                        'harga' => $harga,
-                        'disc' => $disc,
-                        'disc_nominal' => $discNominal,
-                        'subtotal' => $subtotal,
-                    ]);
+                        PoDetail::create([
+                            'kode_po' => $request->kode_po,
+                            'kode_pr' => $kodePR,
+                            'nama_barang' => $barangData->nama_barang,
+                            'satuan' => $barangData->satuan,
+                            'qty_po' => $qty,
+                            'harga' => $harga,
+                            'disc' => $disc,
+                            'disc_nominal' => $discNominal,
+                            'subtotal' => $subtotal,
+                        ]);
+                    }
                 }
-            }
-        });
+            });
     
-        return redirect()->route('po.index')->with('success', 'Purchase Order berhasil dibuat.');
+            return redirect()->route('po.index')->with('success', 'Purchase Order berhasil dibuat.');
+        } catch (\Exception $e) {
+            // Log error jika diperlukan
+            \Log::error('Error saat menyimpan PO: ' . $e->getMessage());
+    
+            return redirect()->back()->withInput()->withErrors([
+                'error' => 'Terjadi kesalahan saat menyimpan data. Silakan coba lagi.',
+            ]);
+        }
     }
+    
+    
 
     /**
      * Display the specified resource.
