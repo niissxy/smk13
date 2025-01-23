@@ -10,6 +10,9 @@ class PenerimaanBarang extends Model
     use HasFactory;
 
     protected $table = 'pb_header';
+    protected $primaryKey = 'kode_penerimaan';
+    public $incrementing = false;
+    protected $keyType = 'string';
 
     protected $fillable = [
         'tgl_penerimaan',
@@ -18,12 +21,10 @@ class PenerimaanBarang extends Model
         'kode_po',
         'no_faktur',
         'tgl_faktur',
-        'user',
+        'pic_penerima',
         'nominal',
         'tipe_penerimaan',
-        'tipe_pembayaran',
-        'created_id'
+        'tipe_pembayaran'
     ];
-
     public $timestamps = false;
 }

@@ -105,50 +105,62 @@ class PenerimaanBarangController extends Controller
     public function store(Request $request)
     {
 
+        Log::info('Request Data:', $request->all());
+
         $user = User::all();
         $user = auth()->user();
     
         try {
             // Validasi input
             $request->validate([
-                'tgl_penerimaan' => 'required|date',
-                'kode_penerimaan' => 'required|string|max:20',
-                'suplier' => 'required|string|in:suplier1,suplier2,suplier3',
-                'kode_po' => 'required|string|max:255',
-                'no_faktur' => 'required|string',
-                'tgl_faktur' => 'required|date',
-                'user' => 'required|string',
-                'nominal.*' => 'required|numeric|min:1',
-                'tipe_penerimaan' => 'required|in:Purchase Order,Transfer Masuk',
-                'tipe_pembayaran' => 'required|in:Cash,Non Cash',
-                'kode_barang.*' => 'required|string|max:20',
-                'nama_barang' => 'required|string',
-                'satuan' => 'required|string',
-                'exp_date' => 'required|date',
-                'kode_penerimaan.*' => 'required|string|max:20',
-                'jumlah_po' => 'required|numeric|min:1',
-                'belum_terima' => 'required|numeric|min:1',
-                'jumlah_terima' => 'required|numeric|min:1',
-                'harga_beli' => 'required|numeric|min:0',
-                'diskon' => 'required|numeric|min:0',
-                'diskon_rp' => 'required|numeric|min:0',
-                'subtotal' => 'required|numeric|min:0',
+            'tgl_penerimaan' => 'required|date',
+            'kode_penerimaan.*' => 'required|string', // Validasi elemen array
+            'suplier' => 'required|string|in:suplier1,suplier2,suplier3',
+            'kode_po' => 'required|string|max:255',
+            'no_faktur' => 'required|string|max:255',
+            'tgl_faktur' => 'required|date',
+            'pic_penerima' => 'required|string|max:255',
+            'nominal' => 'required|numeric',
+            'tipe_penerimaan' => 'required|string|in:Purchase Order,Transfer Masuk',
+            'tipe_pembayaran' => 'required|string|in:Cash,Non Cash',
+            'kode_barang' => 'array', 
+            'kode_barang.*' => 'string', 
+            'nama_barang' => 'array', 
+            'nama_barang.*' => 'string',
+            'satuan' => 'array',  
+            'satuan.*' => 'required|string',
+            'exp_date' => 'array', 
+            'exp_date.*' => 'nullable|date', 
+            'jumlah_po' => 'array', 
+            'jumlah_po.*' => 'required|numeric',
+            'belum_terima' => 'array', 
+            'belum_terima.*' => 'required|numeric',
+            'jumlah_terima' => 'array', 
+            'jumlah_terima.*' => 'required|numeric',
+            'harga_beli' => 'array', 
+            'harga_beli.*' => 'required|numeric',
+            'diskon' => 'array', 
+            'diskon.*' => 'required|numeric',
+            'diskon_rp' => 'array', 
+            'diskon_rp.*' => 'required|numeric',
+            'subtotal' => 'array', 
+            'subtotal.*' => 'required|numeric',
             ]);
     
             DB::beginTransaction();
     
             // Simpan Header
             $penerimaanBarang = PenerimaanBarang::create([
-                'tgl_penerimaan' => $request->tgl_penerimaan,
-                'kode_penerimaan' => $request->kode_penerimaan,
-                'suplier' => $request->suplier,
-                'kode_po' => $request->kode_po,
-                'no_faktur' => $request->no_faktur,
-                'tgl_faktur' => $request->tgl_faktur,
-                'user' => $request->user,
-                'nominal' => $request->nominal,
-                'tipe_penerimaan' => $request->tipe_penerimaan,
-                'tipe_pembayaran' => $request->tipe_pembayaran,
+            'tgl_penerimaan' => $request->tgl_penerimaan,
+            'kode_penerimaan' => implode(',', $request->kode_penerimaan), // Gabungkan array menjadi string
+            'suplier' => $request->suplier,
+            'kode_po' => $request->kode_po,
+            'no_faktur' => $request->no_faktur,
+            'tgl_faktur' => $request->tgl_faktur,
+            'pic_penerima' => $request->pic_penerima,
+            'nominal' => $request->nominal,
+            'tipe_penerimaan' => $request->tipe_penerimaan,
+            'tipe_pembayaran' => $request->tipe_pembayaran,
             ]);
     
             if (!$penerimaanBarang) {
@@ -160,20 +172,18 @@ class PenerimaanBarangController extends Controller
     
                 // Insert detail penerimaan
                 DB::table('penerimaan_detail')->insert([
-                    'kode_penerimaan' => $penerimaanBarang->kode_penerimaan,
+                    'kode_penerimaan' => $request->kode_penerimaan[0], // Ambil elemen pertama kode_penerimaan
                     'kode_barang' => $kode_barang,
                     'nama_barang' => $request->nama_barang[$key],
                     'satuan' => $request->satuan[$key],
-                    'exp_date' => $request->exp_date[$key],
+                    'exp_date' => $request->exp_date[$key] ?? null, 
                     'jumlah_po' => $request->jumlah_po[$key],
                     'belum_terima' => $request->belum_terima[$key],
                     'jumlah_terima' => $request->jumlah_terima[$key],
-                    'harga_beli' => $request->harga[$key],
+                    'harga_beli' => $request->harga_beli[$key],
                     'diskon' => $request->diskon[$key],
                     'diskon_rp' => $request->diskon_rp[$key],
                     'subtotal' => $request->subtotal[$key],
-                    // 'created_at' => now(),
-                    // 'updated_at' => now(),
                 ]);
             }
 

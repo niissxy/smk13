@@ -10,6 +10,9 @@ class PenerimaanDetail extends Model
     use HasFactory;
 
     protected $table = 'pb_detail';
+    protected $primaryKey = 'kode_penerimaan';
+    public $incrementing = false;
+    protected $keyType = 'string';
 
     protected $fillable = [
         'kode_barang',
@@ -23,8 +26,7 @@ class PenerimaanDetail extends Model
         'harga_beli',
         'diskon',
         'diskon_rp',
-        'subtotal',
-        'created_id'
+        'subtotal'
     ];
 
     public $timestamps = false;
