@@ -17,7 +17,7 @@
                 <div class="card top-selling overflow-auto">
                     <div class="content mt-3">
                         <div class="animated fadeIn">
-                        <!-- <script src="https://unpkg.com/sweetalert/dist/sweetalert.min.js"></script>
+                        <script src="https://unpkg.com/sweetalert/dist/sweetalert.min.js"></script>
         <script src="https://code.jquery.com/jquery-3.6.0.min.js"
             integrity="sha256-/xUj+3OJU5yExlq6GSYGSHk7tPXikynS7ogEvDej/m4=" crossorigin="anonymous"></script>
 
@@ -39,8 +39,8 @@
                                 confirmButtonText:'OK'
                             });
                          </script>
-                        @endif -->
-                        <!-- <script>
+                        @endif
+                        <script>
             function confirmDelete(kode_penerimaan) {
                 Swal.fire({
                     title: 'Yakin Hapus Data?',
@@ -69,13 +69,13 @@
                     }
                 })
             }
-        </script> -->
+        </script>
                     <div class="card-header">
                         <table width="100%" border="0" cellpading="0" cellspacing="0">
                             <tr>
                             <td>
                                     <div align="">
-                                        <a href="{{url('penerimaan/create')}}" class="btn btn-warning btn-sm">
+                                        <a href="{{url('./penerimaan/create')}}" class="btn btn-warning btn-sm">
                                             <span class="bi bi-plus-circle" style="font-size: 16px"> Tambah Data</span> </a>
                                     </div>
                                 </td>
