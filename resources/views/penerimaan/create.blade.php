@@ -68,18 +68,14 @@
                             </div>
                             <label class="col-sm-2 col-form-label" for="kode_po">Kode PO</label>
                             <div class="col-sm-4">
-                            <input autofocus
-                                    class="form-control @error('kode_po') is-invalid @enderror"
-                                    name="kode_po" required type="text"
-                                    value="{{ old('kode_po.0', '') }}">
-                            <!-- <select class="form-control" id="kode_po" name="kode_po" required>
-                                        <option value="">Pilih Kode PO</option>
-                                        @foreach ($po as $item)
-                                            <option value="{{ $item->kode_po }}">
-                                                {{ $item->kode_po }}
-                                            </option>
-                                        @endforeach
-                                    </select> -->
+                            <select class="form-control" id="kode_po" name="kode_po" required>
+                                <option value="">Pilih Kode PO</option>
+                                @foreach ($po as $item)
+                                <option value="{{ $item->kode_po }}" data-jumlah-po="{{ $item->jumlah_po }}">
+                                 {{ $item->kode_po }}
+                                </option>
+                                @endforeach
+                            </select>
                             </div>
                         </div>
                         
@@ -215,6 +211,10 @@
     const addRowBtn = document.getElementById('addRow');
     const nominalInput = document.querySelector('input[name="nominal"]');
     const kodePenerimaanInput = document.querySelector('input[name="kode_penerimaan"]');
+    const kodePoInput = document.getElementById('kode_po');
+    const jumlahPoInput = document.querySelector('input[name="jumlah_po[]"]');
+
+    const poDetails = @json($poDetails);
 
     const suplierData = {
         suplier1: @json($suplier1Items),
@@ -394,6 +394,16 @@
         }
     });
 });
+
+kodePoInput.addEventListener('change', function () {
+        const selectedOption = kodePoInput.options[kodePoInput.selectedIndex];
+
+        // Ambil jumlah PO dari atribut data
+        const jumlahPo = selectedOption.getAttribute('data-jumlah-po');
+
+        // Set nilai jumlah PO
+        jumlahPoInput.value = jumlahPo ? jumlahPo : 0; // Jika tidak ada, set ke 0
+    });
 
 // Fungsi untuk menghapus baris
 function deleteRow(button) {

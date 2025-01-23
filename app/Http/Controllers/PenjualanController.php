@@ -86,11 +86,14 @@ class PenjualanController extends Controller
         $request->validate([
             'kode' => 'required|string|max:20',
             'tanggal' => 'required|date',
-            'gudang_tujuan' => 'required|string|in:gudang1,gudang2,gudang3',
+            'gudang_asal' => 'required|string|in:gudang1,gudang2,gudang3',
+            'customer_name' => 'required|string|max:255',
             'kode_barang' => 'required|array',
             'kode_barang.*' => 'required|string|max:20',
             'quantity' => 'required|array',
             'quantity.*' => 'required|numeric|min:1',
+            'harga' => 'required|array',
+            'harga.*' => 'required|numeric|min:0',
         ]);
 
         DB::beginTransaction();
@@ -99,16 +102,19 @@ class PenjualanController extends Controller
         $penjualanHeader = PenjualanHeader::create([
             'kode' => $request->kode,
             'tanggal' => $request->tanggal,
-            'gudang_tujuan' => $request->gudang_tujuan,
+            'gudang_asal' => $request->gudang_asal,
+            'customer_name' => $request->customer_name,
             'keterangan_header' => $request->keterangan_header,
+            'total' => $request->total,
+            'diskon' => $request->diskon,
         ]);
 
         if (!$penjualanHeader) {
             throw new \Exception('Gagal menyimpan header penjualan');
         }
 
-        // Tentukan tabel stok berdasarkan gudang_tujuan
-        $stockTable = 'xtb_stok' . substr($request->gudang_tujuan, -1);
+        // Tentukan tabel stok berdasarkan gudang_asal
+        $stockTable = 'xtb_stok' . substr($request->gudang_asal, -1);
 
         // Proses Detail
         foreach ($request->kode_barang as $key => $kode_barang) {
@@ -141,6 +147,7 @@ class PenjualanController extends Controller
                 'nama_barang' => $request->nama_barang[$key],
                 'stok' => $barang->stok - $requestedQuantity,
                 'quantity' => $requestedQuantity,
+                'harga' => $request->harga[$key],
                 'keterangan_detail' => $request->keterangan_detail[$key] ?? null,
                 'created_at' => now(),
                 'updated_at' => now(),
