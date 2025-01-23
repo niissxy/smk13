@@ -50,12 +50,12 @@ class PoController extends Controller
         $suplier3Items = DB::table('xtb_suplier3')->get();
 
         return view('po.create', compact(
-            'user', 
-            'po_header', 
-            'satuan', 
-            'suplier', 
-            'suplier1Items', 
-            'suplier2Items', 
+            'user',
+            'po_header',
+            'satuan',
+            'suplier',
+            'suplier1Items',
+            'suplier2Items',
             'suplier3Items',
             'po_detail'
         ));
@@ -70,6 +70,8 @@ class PoController extends Controller
             // Validasi input
             $request->validate([
                 'kode_po' => 'required|string|max:20',
+                'nama_barang' => 'required|array',
+                'nama_barang.*' => 'required|string',
                 'tgl_po' => 'required|date',
                 'tgl_kirim' => 'nullable|date',
                 'suplier' => 'required|string|in:suplier1,suplier2,suplier3',
@@ -77,8 +79,8 @@ class PoController extends Controller
                 'top' => 'required|in:1 Hari,7 Hari,14 Hari,30 Hari',
                 'tipe_top' => 'required|in:Sebelum Terima Barang,Setelah Terima Barang',
                 'pic_terima' => 'nullable|string',
-                'kode_pr' => 'required|array',
-                'kode_pr.*' => 'required|string|max:20',
+                'qty_po' => 'required|array',
+                'qty_po.*' => 'required|string',
             ]);
 
             DB::beginTransaction();
@@ -107,35 +109,29 @@ class PoController extends Controller
             ][$request->suplier];
 
             // Proses Detail PO
-            foreach ($request->kode_pr as $key => $kode_pr) {
+            foreach ($request->nama_barang as $key => $namaBarang) {
                 // Ambil data barang dari tabel supplier berdasarkan kode_pr
                 $barang = DB::table($suplierTable)
-                    ->where('kode_pr', $kode_pr) // Mencari berdasarkan kode_pr
+                    ->where('nama_barang', $namaBarang) // Mencari berdasarkan kode_pr
                     ->first();
 
                 if (!$barang) {
-                    throw new \Exception("Barang tidak ditemukan untuk kode PR {$kode_pr}");
+                    throw new \Exception("Barang tidak ditemukan untuk nama barang {$namaBarang}");
                 }
-
-                $requestedQuantity = $barang->stok;  // Gunakan stok yang ada dari supplier
 
                 // Insert detail PO
                 PoDetail::create([
                     'kode_po' => $poHeader->kode_po,
-                    'kode_pr' => $kode_pr,
-                    'nama_barang' => $barang->nama_barang,
+                    'kode_pr' => $request->kode_pr[$key],
+                    'kode_barang' => $barang->kode_barang,
+                    'nama_barang' => $namaBarang,
                     'satuan' => $barang->satuan,
-                    'qty_po' => $requestedQuantity,
-                    'harga' => $harga_beli,  // Ambil harga dari barang supplier
-                    'subtotal' => $harga_beli * $requestedQuantity,  // Hitung subtotal
+                    'qty_po' => $request->qty_po[$key],
+                    'diskon' => $barang->diskon,
+                    'diskon_rp' => $request->diskon_rp[$key],
+                    'harga_beli' => $barang->harga_beli,  // Ambil harga dari request
+                    'subtotal' => $request->subtotal[$key],  // Hitung subtotal
                 ]);
-
-                // Update stok barang pada tabel suplier
-                DB::table($suplierTable)
-                    ->where('kode_barang', $barang->kode_barang)
-                    ->update([
-                        'stok' => DB::raw("stok - {$requestedQuantity}"),
-                    ]);
             }
 
             DB::commit();
@@ -155,7 +151,7 @@ class PoController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show (string $kode_po)
+    public function show(string $kode_po)
     {
         //
     }
@@ -163,7 +159,7 @@ class PoController extends Controller
     /**
      * Show the form for editing the specified resource.
      */
-    public function edit (string $kode_po)
+    public function edit(string $kode_po)
     {
         $user = User::all();
         $po = DB::table('po_header')->where('kode_po', $kode_po)->first();
@@ -202,20 +198,20 @@ class PoController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy (string $kode_po)
+    public function destroy(string $kode_po)
     {
         $po = DB::table('po_header')->where('kode_po', $kode_po)->delete();
         return redirect()->route('po.index')->with('status', 'Data PO barang berhasil dihapus.');
     }
 
     public function getSupplierItems($supplier)
-{
-    // Sesuaikan dengan struktur database Anda
-    $items = DB::table('barang')
-        ->where('supplier', $supplier)
-        ->select('kode_barang', 'nama_barang', 'harga_beli', 'stok', 'disc')
-        ->get();
+    {
+        // Sesuaikan dengan struktur database Anda
+        $items = DB::table('barang')
+            ->where('supplier', $supplier)
+            ->select('kode_barang', 'nama_barang', 'harga_beli', 'stok', 'disc')
+            ->get();
 
-    return response()->json($items);
-}
+        return response()->json($items);
+    }
 }
