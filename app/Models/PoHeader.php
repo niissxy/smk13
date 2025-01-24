@@ -23,13 +23,20 @@ class PoHeader extends Model
         'ongkir',
     ];
 
-    public function poDetails()
+    public function poDetail()
     {
         return $this->hasMany(PoDetail::class, 'kode_po', 'kode_po');
     }
 
+    public function suplier()
+    {
+        return $this->belongsTo(Suplier::class, 'id_suplier', 'kode_po');
+    }
 
-    public $timestamp = false;
+    public $timestamps = false;
 
     protected $table = 'po_header';
+    protected $primaryKey = 'kode_po'; // Ganti dengan nama kolom primary key
+    public $incrementing = false; // Jika primary key bukan angka auto increment
+    protected $keyType = 'string'; // Jika primary key berupa string
 }

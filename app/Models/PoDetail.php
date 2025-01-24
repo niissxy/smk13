@@ -24,7 +24,7 @@ class PoDetail extends Model
     ];
 
 
-    public $timestamp = false;
+    public $timestamps = false;
 
     protected $table = 'po_detail';
 

@@ -122,6 +122,7 @@ Route::get('po/create', [PoController::class, 'create'])->name('po.create')->mid
 Route::post('po', [PoController::class, 'store'])->name('po.store')->middleware('auth');
 Route::get('po/{kode_po}/edit', [PoController::class, 'edit'])->name('po.edit')->middleware('auth');
 Route::put('po/{kode_po}', [PoController::class, 'update'])->name('po.update')->middleware('auth');
+Route::get('po/{kode_po}', [PoController::class, 'show'])->name('po.show')->middleware('auth');
 Route::post('/get-supplier-items/{supplier}', [PoController::class, 'getSupplierItems'])
     ->name('po.get-supplier-items')
     ->middleware('auth');
