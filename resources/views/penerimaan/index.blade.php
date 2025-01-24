@@ -118,7 +118,6 @@
                                     <button class="btn btn-outline-danger bi bi-trash"
                                     onclick="confirmDelete('{{ $item->kode_penerimaan }}')"></button>
                                     &nbsp;&nbsp;
-                                    <a href="{{ route('penerimaan.show', $item->kode_penerimaan) }}" class="btn btn-outline-primary bi bi-printer">
                                 </td>
                                 </td>
                             </tr>

@@ -168,11 +168,16 @@
                                 </thead>
                                 <tbody id="penerimaan_detail">
                                     <tr>
-                                      <td> 
-                                            <select class="form-select kode_barang" name="kode_barang[]" id="kode_barang" value="{{ old('kode_barang.0', '') }}" style="width: 100px;">
-                                                <option value="">Pilih Kode Barang</option>
-                                            </select>
+                                      <!-- <td> 
+                                    <select class="form-select kode_barang" name="kode_barang[]" id="kode_barang" style="width: 100px;">
+                                        <option value="">Pilih Kode Barang</option>
+                                        @foreach ($poDetails as $po)
+                                        <option value="{{ $po->kode_barang }}">{{ $po->kode_barang }}</option>
+                                        @endforeach
+                                    </select> -->
+
                                         </td>
+                                        <td><input type="text" class="form-control" name="nama_barang[]" value="{{ old('kode_barang.0', '') }}" style="width: 100px;" readonly></td>
                                         <td><input type="text" class="form-control" name="nama_barang[]" value="{{ old('nama_barang.0', '') }}" style="width: 100px;" readonly></td>
                                         <td><input type="text" class="form-control" name="satuan[]" value="{{ old('satuan.0', '') }}" readonly></td>
                                         <td><input type="date" class="form-control" name="exp_date[]" value="{{ old('exp_date.0', '') }}"></td>

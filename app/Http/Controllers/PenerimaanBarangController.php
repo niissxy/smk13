@@ -40,7 +40,7 @@ class PenerimaanBarangController extends Controller
      */
     public function create()
     {
-        $user = User::all();
+    $user = User::all();
     $barang = Barang::all();
     $satuan = Satuan::all();
 
@@ -82,7 +82,7 @@ class PenerimaanBarangController extends Controller
             'satuan' => 'required|array',
             'exp_date' => 'nullable|array',
             'qty_po' => 'required|array',
-            'belum_terima' => 'nullable|array',
+            'belum_terima' => 'nullable|array', 
             'jumlah_terima' => 'nullable|array',
             'harga_beli' => 'nullable|array',
             'diskon' => 'nullable|array',
@@ -180,7 +180,10 @@ class PenerimaanBarangController extends Controller
         ->select('po_header.kode_po', 'po_header.suplier', 'po_detail.kode_barang', 'po_detail.nama_barang', 'po_detail.satuan', 'po_detail.qty_po', 'po_detail.harga_beli', 'po_detail.diskon')
         ->get();
 
-    return view('penerimaan.edit', compact('penerimaan', 'penerimaanDetails', 'po'));
+        $poDetails = PoDetail::all();
+
+
+    return view('penerimaan.edit', compact('penerimaan', 'penerimaanDetails', 'po', 'poDetails'));
     }
 
     /**

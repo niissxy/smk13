@@ -202,71 +202,18 @@ document.addEventListener('DOMContentLoaded', function () {
     const suplierInput = document.getElementById('suplier');
     const kodePenerimaanInput = document.querySelector('input[name="kode_penerimaan"]');
 
-    // Populate the table with existing data when the page loads
-    const existingDetails = @json($penerimaanDetails); // Fetch existing details from the server
-
-    existingDetails.forEach(detail => {
-        const newRow = document.createElement('tr');
-        newRow.innerHTML = `
-            <td>${detail.kode_barang}</td>
-            <td>${detail.nama_barang}</td>
-            <td>${detail.satuan}</td>
-            <td><input type="date" class="form-control" name="exp_date[]" value="${detail.exp_date || ''}"></td>
-            <td><input type="text" class="form-control" name="kode_penerimaan[]" value="${detail.kode_penerimaan}" readonly></td>
-            <td><input type="number" class="form-control" name="jumlah_po[]" value="${detail.jumlah_po}" readonly></td>
-            <td><input type="number" class="form-control" name="belum_terima[]" value="${detail.belum_terima || 0}"></td>
-            <td><input type="number" class="form-control" name="jumlah_terima[]" value="${detail.jumlah_terima || 0}"></td>
-            <td><input type="number" class="form-control" name="harga_beli[]" value="${detail.harga_beli}" readonly></td>
-            <td><input type="number" class="form-control" name="diskon[]" value="${detail.diskon}" readonly></td>
-            <td><input type="number" class="form-control" name="diskon_rp[]" value="${detail.diskon_rp}" readonly></td>
-            <td><input type="number" class="form-control subtotal" name="subtotal[]" value="${detail.subtotal}" readonly></td>
-            <td>
-                <button type="button" class="btn btn-outline-danger btn-sm" onclick="deleteRow(this)">
-                    <span class="bi bi-x-circle" style="font-size: 16px"></span>
-                </button>
-            </td>
-        `;
-        penerimaanDetail.appendChild(newRow);
-    });
-
-    // Function to calculate total nominal from subtotals
-    function calculateTotalNominal() {
-        let totalNominal = 0;
-
-        // Get all subtotal inputs
-        const subtotalInputs = penerimaanDetail.querySelectorAll('input[name="subtotal[]"]');
-
-        subtotalInputs.forEach(input => {
-            totalNominal += parseFloat(input.value) || 0; // Sum subtotal values
-        });
-
-        // Update the nominal input with the total value
-        nominalInput.value = totalNominal.toFixed(2); // Format to 2 decimal places
-    }
-
-    // Update nominal total when a subtotal changes
-    penerimaanDetail.addEventListener('input', function (event) {
-        if (event.target.name === 'subtotal[]') {
-            calculateTotalNominal(); // Recalculate total when subtotal changes
-        }
-    });
-
-    // Handle kode_po selection change
     kodePoSelect.addEventListener('change', function () {
         const selectedKodePo = this.value;
 
-        // Clear existing rows in the table
+        // Kosongkan tabel sebelum mengisi data baru
         penerimaanDetail.innerHTML = '';
 
-        // Get the selected option
+        // Ambil data dari data attribute
         const selectedOption = this.options[this.selectedIndex];
         const suplier = selectedOption.getAttribute('data-suplier');
 
-        // Update the supplier input field with the selected supplier
-        suplierInput.value = suplier;
-
-        // Fetch new data based on selected kode_po
-        const poDetails = @json($poDetails); // Ensure this contains the relevant data
+        // Misalkan Anda memiliki data barang yang terkait dengan kode_po
+        const poDetails = @json($poDetails); // Pastikan ini berisi data yang relevan
 
         poDetails.forEach(po => {
             if (po.kode_po === selectedKodePo) {
@@ -275,15 +222,15 @@ document.addEventListener('DOMContentLoaded', function () {
                     <td>${po.kode_barang}</td>
                     <td>${po.nama_barang}</td>
                     <td>${po.satuan}</td>
-                    <td><input type="date" class="form-control" name="exp_date[]"></td>
-                    <td><input type="text" class="form-control" name="kode_penerimaan[]" readonly></td>
+                    <td><input type="date" class="form-control" name="exp_date[]" value="${po.exp_date ? po.exp_date : ''}"></td>
+                    <td><input type="text" class="form-control" name="kode_penerimaan[]" value="${po.kode_penerimaan}" readonly></td>
                     <td><input type="number" class="form-control" name="jumlah_po[]" value="${po.qty_po}" readonly></td>
                     <td><input type="number" class="form-control" name="belum_terima[]" value="0"></td>
                     <td><input type="number" class="form-control" name="jumlah_terima[]" value="0"></td>
                     <td><input type="number" class="form-control" name="harga_beli[]" value="${po.harga_beli}" readonly></td>
                     <td><input type="number" class="form-control" name="diskon[]" value="${po.diskon}" readonly></td>
                     <td><input type="number" class="form-control" name="diskon_rp[]" value="${po.diskon_rp}" readonly></td>
-                    <td><input type="number" class="form-control subtotal" name="subtotal[]" value="${po.subtotal}" readonly></td>
+                    <td><input type="number" class="form-control" name="subtotal[]" value="${po.subtotal}" readonly></td>
                     <td>
                         <button type="button" class="btn btn-outline-danger btn-sm" onclick="deleteRow(this)">
                             <span class="bi bi-x-circle" style="font-size: 16px"></span>
@@ -294,11 +241,42 @@ document.addEventListener('DOMContentLoaded', function () {
             }
         });
 
-        // Recalculate total nominal after populating new data
         calculateTotalNominal();
     });
 
-    // Initial calculation on page load
+    // Update supplier input field
+    kodePoSelect.addEventListener('change', function () {
+        const selectedOption = this.options[this.selectedIndex];
+        const suplier = selectedOption.getAttribute('data-suplier');
+        suplierInput.value = suplier;
+    });
+
+    kodePenerimaanInput.addEventListener('input', function () {
+        const kodePenerimaanValue = this.value;
+        const kodePenerimaanInputs = penerimaanDetail.querySelectorAll('input[name="kode_penerimaan[]"]');
+        kodePenerimaanInputs.forEach(input => {
+            input.value = kodePenerimaanValue;
+        });
+    });
+
+    // Function to calculate total nominal
+    function calculateTotalNominal() {
+        let totalNominal = 0;
+        const subtotalInputs = penerimaanDetail.querySelectorAll('input[name="subtotal[]"]');
+        subtotalInputs.forEach(input => {
+            totalNominal += parseFloat(input.value) || 0;
+        });
+        nominalInput.value = totalNominal.toFixed(2);
+    }
+
+    // Update nominal total when a subtotal changes
+    penerimaanDetail.addEventListener('input', function (event) {
+        if (event.target.name === 'subtotal[]') {
+            calculateTotalNominal();
+        }
+    });
+
     calculateTotalNominal();
 });
+
 </script>
