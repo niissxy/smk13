@@ -84,6 +84,8 @@ class PoController extends Controller
                 'harga_beli' => 'nullable|array',
                 'diskon' => 'nullable|array',
                 'diskon_rp' => 'nullable|array',
+                'ongkir' => 'required|array',
+                'ongkir.*' => 'required|numeric',
             ]);
 
             DB::beginTransaction();
@@ -95,7 +97,7 @@ class PoController extends Controller
                 'tgl_kirim' => $request->tgl_kirim,
                 'suplier' => $request->suplier,
                 'nominal' => $request->total[0],
-                'ongkir' => $request->ongkir,
+                'ongkir' => $request->ongkir[0],
                 'tipe_po' => $request->tipe_po,
                 'top' => $request->top,
                 'tipe_top' => $request->tipe_top,

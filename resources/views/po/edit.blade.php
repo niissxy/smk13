@@ -157,7 +157,7 @@
                         <tfoot>
                             <tr>
                                 <td colspan="7" class="text-end"><strong>Ongkir :</strong></td>
-                                <td><input type="number" class="form-control ongkir" name="ongkir[]"></td>
+                                <td><input type="number" class="form-control ongkir" name="ongkir[]" value="{{ old('ongkir', $po_header->ongkir) }}"></td>
                                 <td></td>
                             </tr>
                             <tr>
