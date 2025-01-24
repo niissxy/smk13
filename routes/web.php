@@ -154,3 +154,4 @@ Route::get('distribusi/create', [DistribusiController::class, 'create'])->name('
 Route::post('distribusi', [DistribusiController::class, 'store'])->name('distribusi.store');
 Route::get('get-stok/{kode_barang}', [DistribusiController::class, 'getStok'])->name('distribusi.getStok');
 Route::delete('distribusi/{kode}', [DistribusiController::class, 'destroy'])->name('distribusi.destroy');
+Route::get('distribusi/{kode}', [DistribusiController::class, 'show'])->name('distribusi.show');
