@@ -68,7 +68,10 @@
                                                         &nbsp;&nbsp;
                                                         <!-- Tombol delete yang telah diperbaiki -->
                                                         <button class="btn btn-outline-danger bi bi-trash"
-                                                            onclick="confirmDelete('{{ $item->kode }}')"></button>
+                                                            onclick="confirmDelete('{{ $item->kode }}')">
+                                                        </button>
+                                                        <a href="{{ route('distribusi.show', $item->kode) }}" class="btn btn-outline-primary bi bi-printer">
+                                                        </a>
                                                     </td>
                                                 </tr>
                                             @endforeach
