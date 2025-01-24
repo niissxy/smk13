@@ -132,7 +132,7 @@
                                     </form>
                                     </div>
                                      <!--end::Footer-->
-                                        <div class="card-header">
+                                        <!-- <div class="card-header">
                             <table width="100%" border="0" cellpading="0" cellspacing="0">
                                 <tr>
                                     <td>
@@ -145,7 +145,7 @@
                                     </td>
                                 </tr>
                             </table>
-                        </div>
+                        </div> -->
 
                         <div class="card-body table-responsive">
                             <table class="table" id="table">

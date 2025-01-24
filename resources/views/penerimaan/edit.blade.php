@@ -61,7 +61,7 @@
                     <input autofocus
                     class="form-control @error('suplier') is-invalid @enderror"
                     name="suplier" required type="text"
-                    id="suplier" readonly>
+                    id="suplier" value="{{ old('suplier',$penerimaan->suplier) }}" readonly>
                     </div>
                     <label class="col-sm-2 col-form-label" for="kode_po">Kode PO</label>
                     <div class="col-sm-4">
@@ -124,7 +124,7 @@
                 @csrf
                     <button type="submit" class="btn btn-warning">Save Changes</button>
                 </div>
-                <div class="card-header">
+                <!-- <div class="card-header">
                     <table width="100%" border="0" cellpading="0" cellspacing="0">
                         <tr>
                             <td>
@@ -136,7 +136,7 @@
                             </td>
                         </tr>
                     </table>
-                </div>
+                </div> -->
 
                 <div class="card-body table-responsive">
                     <table class="table" id="table">
@@ -160,22 +160,12 @@
                         <tbody id="penerimaan_detail">
                         @foreach ($penerimaanDetails as $detail)
                             <tr>
-                                <td> 
-                                    <select class="form-select kode_barang" name="kode_barang[]">
-                                        <option value="">{{ $detail->kode_barang }} - {{ $detail->nama_barang }}</option>
-                                        @foreach ($suplierData as $item)
-                                            <option value="{{ $item->kode_barang }}" {{ old('kode_barang') == $item->kode_barang ? 'selected' : '' }}>
-                                                {{ $item->kode_barang }} - {{ $item->nama_barang }}
-                                            </option>
-                                        @endforeach
-
-                                    </select>
-                                </td>
+                                <td><input type="text" class="form-control" name="kode_barang[]" value="{{ old('kode_barang', $detail->kode_barang) }}" style="width: 100px;" readonly></td>
                                 <td><input type="text" class="form-control" name="nama_barang[]" value="{{ old('nama_barang', $detail->nama_barang) }}" style="width: 100px;" readonly></td>
                                 <td><input type="text" class="form-control" name="satuan[]" value="{{ old('satuan', $detail->satuan) }}" readonly></td>
                                 <td><input type="date" class="form-control" name="exp_date[]" value="{{ old('exp_date', $detail->exp_date) }}"></td>
                                 <td><input type="text" class="form-control" name="kode_penerimaan[]" value="{{ old('kode_penerimaan', $detail->kode_penerimaan) }}" readonly></td>
-                                <td><input type="number" class="form-control" name="jumlah_po[]" value="{{ old('jumlah_po',$detail->jumlah_po) }}" style="width: 80px;"></td>
+                                <td><input type="number" class="form-control" name="qty_po[]" value="{{ old('qty_po',$detail->qty_po) }}" style="width: 80px;"></td>
                                 <td><input type="number" class="form-control" name="belum_terima[]" value="{{ old('belum_terima', $detail->belum_terima) }}" style="width: 80px;"></td>
                                 <td><input type="number" class="form-control" name="jumlah_terima[]" value="{{ old('jumlah_terima', $detail->jumlah_terima) }}" style="width: 80px;"></td>
                                 <td><input type="number" class="form-control" name="harga_beli[]" value="{{ old('harga_beli', $detail->harga_beli) }}" style="width: 100px;" readonly></td>
@@ -223,7 +213,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     <td>${po.satuan}</td>
                     <td><input type="date" class="form-control" name="exp_date[]" value="${po.exp_date ? po.exp_date : ''}"></td>
                     <td><input type="text" class="form-control" name="kode_penerimaan[]" value="${po.kode_penerimaan}" readonly></td>
-                    <td><input type="number" class="form-control" name="jumlah_po[]" value="${po.qty_po}" readonly></td>
+                    <td><input type="number" class="form-control" name="qty_po[]" value="${po.qty_po}" readonly></td>
                     <td><input type="number" class="form-control" name="belum_terima[]" value="0"></td>
                     <td><input type="number" class="form-control" name="jumlah_terima[]" value="0"></td>
                     <td><input type="number" class="form-control" name="harga_beli[]" value="${po.harga_beli}" readonly></td>
