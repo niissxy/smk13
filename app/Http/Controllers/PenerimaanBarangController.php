@@ -40,7 +40,7 @@ class PenerimaanBarangController extends Controller
      */
     public function create()
     {
-        $user = User::all();
+    $user = User::all();
     $barang = Barang::all();
     $satuan = Satuan::all();
 
@@ -81,8 +81,7 @@ class PenerimaanBarangController extends Controller
             'nama_barang' => 'required|array',
             'satuan' => 'required|array',
             'exp_date' => 'nullable|array',
-            'qty_po' => 'required|array',
-            'belum_terima' => 'nullable|array',
+            'belum_terima' => 'nullable|array', 
             'jumlah_terima' => 'nullable|array',
             'harga_beli' => 'nullable|array',
             'diskon' => 'nullable|array',
@@ -158,9 +157,20 @@ class PenerimaanBarangController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(PenerimaanBarang $penerimaanBarang)
+    public function show(string $kode_penerimaan)
     {
-        //
+       // Ambil data penerimaan barang beserta detailnya
+    $penerimaan = PenerimaanBarang::with('penerimaanDetail') // Pastikan relasi ini ada
+    ->where('kode_penerimaan', $kode_penerimaan)
+    ->first();
+
+// Jika data tidak ditemukan, kembalikan 404
+if (!$penerimaan) {
+abort(404, 'Penerimaan tidak ditemukan');
+}
+
+// Kirim data ke view
+return view('penerimaan.show', compact('penerimaan'));
     }
 
     /**
@@ -180,7 +190,10 @@ class PenerimaanBarangController extends Controller
         ->select('po_header.kode_po', 'po_header.suplier', 'po_detail.kode_barang', 'po_detail.nama_barang', 'po_detail.satuan', 'po_detail.qty_po', 'po_detail.harga_beli', 'po_detail.diskon')
         ->get();
 
-    return view('penerimaan.edit', compact('penerimaan', 'penerimaanDetails', 'po'));
+        $poDetails = PoDetail::all();
+
+
+    return view('penerimaan.edit', compact('penerimaan', 'penerimaanDetails', 'po', 'poDetails'));
     }
 
     /**
