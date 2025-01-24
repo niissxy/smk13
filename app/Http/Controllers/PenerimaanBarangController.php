@@ -81,7 +81,6 @@ class PenerimaanBarangController extends Controller
             'nama_barang' => 'required|array',
             'satuan' => 'required|array',
             'exp_date' => 'nullable|array',
-            'qty_po' => 'required|array',
             'belum_terima' => 'nullable|array', 
             'jumlah_terima' => 'nullable|array',
             'harga_beli' => 'nullable|array',

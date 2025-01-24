@@ -19,4 +19,8 @@ class PenerimaanBarang extends Model
     {
         return $this->hasMany(PenerimaanDetail::class, 'kode_penerimaan', 'kode_penerimaan');
     }
+
+    protected $primaryKey = 'kode_penerimaan'; // Ganti dengan nama kolom primary key
+    public $incrementing = false; // Jika primary key bukan angka auto increment
+    protected $keyType = 'string';
 }
