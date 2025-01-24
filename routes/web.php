@@ -137,6 +137,7 @@ Route::get('/penerimaan/create', [PenerimaanBarangController::class, 'create'])-
 Route::post('/penerimaan', [PenerimaanBarangController::class, 'store'])->name('penerimaan.store')->middleware('auth');
 Route::get('/penerimaan/{kode_penerimaan}/edit', [PenerimaanBarangController::class, 'edit'])->name('penerimaan.edit')->middleware('auth');
 Route::put('/penerimaan/{kode_penerimaan}', [PenerimaanBarangController::class, 'update'])->name('penerimaan.update')->middleware('auth');
+Route::get('/penerimaan/{kode_penerimaan}', [PenerimaanBarangController::class, 'show'])->name('penerimaan.show');
 
 //penjualanapp/Http/Controllers/PenjualanController.php
 Route::get('penjualan', [PenjualanController::class, 'index'])->name('penjualan.index')->middleware('auth');

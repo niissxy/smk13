@@ -158,9 +158,40 @@ class PenerimaanBarangController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(PenerimaanBarang $penerimaanBarang)
+    public function show(string $kode_penerimaan)
     {
-        //
+        try {
+            // Fetch the main penerimaan data by kode_penerimaan
+            $penerimaan = PenerimaanBarang::where('kode_penerimaan', $kode_penerimaan)->firstOrFail();
+    
+            // Fetch the related details for the penerimaan
+            $penerimaanDetails = PenerimaanDetail::where('kode_penerimaan', $kode_penerimaan)->get();
+    
+            // Fetch all PO data along with supplier information
+            $po = DB::table('po_header')
+                ->join('po_detail', 'po_header.kode_po', '=', 'po_detail.kode_po')
+                ->select(
+                    'po_header.kode_po',
+                    'po_header.suplier',
+                    'po_detail.kode_barang',
+                    'po_detail.nama_barang',
+                    'po_detail.satuan',
+                    'po_detail.qty_po',
+                    'po_detail.harga_beli',
+                    'po_detail.diskon'
+                )
+                ->get();
+    
+            return view('penerimaan.show', compact('penerimaan', 'penerimaanDetails', 'po'));
+        } catch (\Exception $e) {
+            // Log the error for debugging purposes
+            Log::error('Error fetching penerimaan data', [
+                'message' => $e->getMessage(),
+                'kode_penerimaan' => $kode_penerimaan,
+            ]);
+    
+            return redirect()->route('penerimaan.index')->with('error', 'Data penerimaan tidak ditemukan.');
+        }
     }
 
     /**

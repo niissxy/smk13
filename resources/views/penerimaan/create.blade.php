@@ -177,7 +177,7 @@
                                     </select> -->
 
                                         </td>
-                                        <td><input type="text" class="form-control" name="nama_barang[]" value="{{ old('kode_barang.0', '') }}" style="width: 100px;" readonly></td>
+                                        <td><input type="text" class="form-control" name="kode_barang[]" value="{{ old('kode_barang.0', '') }}" style="width: 100px;" readonly></td>
                                         <td><input type="text" class="form-control" name="nama_barang[]" value="{{ old('nama_barang.0', '') }}" style="width: 100px;" readonly></td>
                                         <td><input type="text" class="form-control" name="satuan[]" value="{{ old('satuan.0', '') }}" readonly></td>
                                         <td><input type="date" class="form-control" name="exp_date[]" value="{{ old('exp_date.0', '') }}"></td>
@@ -232,9 +232,9 @@
             if (po.kode_po === selectedKodePo) {
                 const newRow = document.createElement('tr');
                 newRow.innerHTML = `
-                    <td>${po.kode_barang}</td>
-                    <td>${po.nama_barang}</td>
-                    <td>${po.satuan}</td>
+                    <td><input type="text" class="form-control" name="kode_barang[]" value="${po.kode_barang}"></td>
+                    <td><input type="text" class="form-control" name="nama_barang[]" value="${po.nama_barang}"></td>
+                    <td><input type="text" class="form-control" name="satuan[]" value="${po.satuan}"></td>
                     <td><input type="date" class="form-control" name="exp_date[]"></td>
                     <td><input type="text" class="form-control" name="kode_penerimaan[]" readonly></td>
                     <td><input type="number" class="form-control" name="jumlah_po[]" value="${po.qty_po}" readonly></td>
