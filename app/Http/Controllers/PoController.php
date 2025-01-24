@@ -95,6 +95,7 @@ class PoController extends Controller
                 'tgl_kirim' => $request->tgl_kirim,
                 'suplier' => $request->suplier,
                 'nominal' => $request->total[0],
+                'ongkir' => $request->ongkir,
                 'tipe_po' => $request->tipe_po,
                 'top' => $request->top,
                 'tipe_top' => $request->tipe_top,
