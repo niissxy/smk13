@@ -51,6 +51,17 @@ class PenerimaanBarangController extends Controller
         $penerimaan = PenerimaanBarang::all();
         $poDetails = PoDetail::all(); 
 
+        $poDetails = DB::table('po_detail')
+        ->join('pb_header', 'pb_header.kode_po', '=', DB::raw("po_detail.kode_po COLLATE utf8mb4_general_ci"))
+        ->select(
+            'po_detail.kode_po AS kode_po',
+            'po_detail.qty_po AS jumlah_po',
+            'po_detail.kode_barang AS kode_barang' // Menambahkan kolom kode_barang
+        )
+        ->get();
+    
+
+
         $suplier1Items = DB::table('xtb_suplier1')
         ->join('xtb_barang', 'xtb_suplier1.kode_barang', '=', DB::raw("xtb_barang.kode_barang COLLATE utf8mb4_general_ci"))
         ->select(
@@ -212,7 +223,7 @@ class PenerimaanBarangController extends Controller
 
         // dd($suplierData);
 
-        return view('penerimaan.edit', compact('penerimaan', 'penerimaanDetails', 'suplierData'));
+        return view('penerimaan.edit', compact('penerimaan', 'penerimaanDetails', 'suplierData', 'suplier1Items', 'suplier2Items', 'suplier3Items'));
     }
 
     /**
@@ -284,7 +295,7 @@ class PenerimaanBarangController extends Controller
                 // Jika detail tidak ada, tidak melakukan apa-apa
             }
     
-            return redirect()->route('penerimaan.index')->with('success', 'Data penerimaan berhasil diperbarui.');
+            return redirect()->route('penerimaan.index')->with('success', 'Data berhasil diperbarui!');
         } catch (\Exception $e) {
             Log::error('Error during updating penerimaan data', [
                 'message' => $e->getMessage(),

@@ -70,8 +70,8 @@
                             <div class="col-sm-4">
                             <select class="form-control" id="kode_po" name="kode_po" required>
                                 <option value="">Pilih Kode PO</option>
-                                @foreach ($poDetails as $item)
-                                <option value="{{ $item->kode_po }}" data-jumlah-po="{{ $item->suplier }}">
+                                @foreach ($poDetails as $item), ($po as $item)
+                                <option value="{{ $item->kode_po }}" data-jumlah-po="{{ $item->jumlah_po }}">
                                  {{ $item->kode_po }} - {{ $item->kode_barang }}
                                 </option>
                                 @endforeach
@@ -211,8 +211,7 @@
     const addRowBtn = document.getElementById('addRow');
     const nominalInput = document.querySelector('input[name="nominal"]');
     const kodePenerimaanInput = document.querySelector('input[name="kode_penerimaan"]');
-    const kodePoInput = document.querySelector('input[name="kode_po"]');
-    const jumlahPoInput = document.querySelector('input[name="jumlah_po[]"]');
+    const kodePoSelects = document.querySelectorAll('.kode_po');
 
     const poDetails = @json($poDetails);
 
@@ -349,7 +348,7 @@
             <td><input type="text" class="form-control" name="satuan[]" readonly></td>
             <td><input type="date" class="form-control" name="exp_date[]"></td>
             <td><input type="text" class="form-control" name="kode_penerimaan[]"></td>
-            <td><input type="number" class="form-control" name="jumlah_po[]" value="{{ $jumlahPo ?? 0 }}" style="width: 80px;"></td>
+            <td><input type="number" class="form-control" name="jumlah_po[]" value="0" style="width: 80px;"></td>
             <td><input type="number" class="form-control" name="belum_terima[]" style="width: 80px;"></td>
             <td><input type="number" class="form-control" name="jumlah_terima[]" style="width: 80px;"></td>
             <td><input type="number" class="form-control" name="harga_beli[]" readonly></td>
@@ -395,23 +394,32 @@
     });
 });
 
-function calculateJumlahPo(kodePo) {
-            if (!kodePo) return 0;
+ // Fungsi untuk update jumlah_po berdasarkan kode_po yang dipilih
+ function updateJumlahPo(selectElement) {
+        const kodePo = selectElement.value; // Mendapatkan nilai kode_po yang dipilih
+        const row = selectElement.closest('tr'); // Mendapatkan baris yang terkait
 
-            // Filter data poDetails untuk kode_po yang cocok
-            const filteredDetails = poDetails.filter(detail => detail.kode_po === kodePo);
-
-            // Hitung total qty_po
-            return filteredDetails.reduce((total, item) => total + item.qty_po, 0);
+        // Cari jumlah_po berdasarkan kode_po
+        const poDetail = poDetails.find(po => po.kode_po === kodePo);
+        
+        // Jika ditemukan, update jumlah_po
+        if (poDetail) {
+            const jumlahPoInput = row.querySelector('input[name="jumlah_po[]"]');
+            jumlahPoInput.value = poDetail.jumlah_po; // Set jumlah_po ke input
         }
+    }
 
-        // Event listener untuk input kode_po
-        kodePoInput.addEventListener('input', function () {
-            const kodePo = kodePoInput.value;
-            const jumlahPo = calculateJumlahPo(kodePo);
+    // Event listener untuk setiap perubahan kode_po
+    kodePoSelects.forEach(selectElement => {
+        selectElement.addEventListener('change', function () {
+            updateJumlahPo(selectElement); // Update jumlah_po saat kode_po dipilih
+        });
+    });
 
-            // Tampilkan hasil pada input jumlah_po
-            jumlahPoInput.value = jumlahPo;
+    // Tambahkan event listener untuk dropdown kode_po baru
+    const newKodePoSelect = newRow.querySelector('.kode_po');
+        newKodePoSelect.addEventListener('change', function () {
+            updateJumlahPo(newKodePoSelect); // Update jumlah_po saat kode_po dipilih
         });
 
 // Fungsi untuk menghapus baris
