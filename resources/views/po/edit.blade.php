@@ -162,7 +162,7 @@
                             </tr>
                             <tr>
                                 <td colspan="7" class="text-end"><strong>Total :</strong></td>
-                                <td><input type="number" class="form-control total" name="total[]" readonly></td>
+                                <td><input type="number" class="form-control total" name="total[]" value="{{ old('nominal', $po_header->nominal) }}" readonly></td>
                                 <td></td>
                             </tr>
                         </tfoot>
