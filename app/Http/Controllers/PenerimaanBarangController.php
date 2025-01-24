@@ -197,32 +197,101 @@ class PenerimaanBarangController extends Controller
     /**
      * Show the form for editing the specified resource.
      */
-    public function edit(PenerimaanBarang $penerimaanBarang)
+    public function edit(string $kode_penerimaan)
     {
-        // $user = User::all();
-        // $barang = Barang::all();
-        // $satuan = Satuan::all();
-        // $po = PoHeader::all();
-        // $suplier = Suplier::all();
-        // $penerimaan_detail = PenerimaanDetail::all();
-        // $penerimaan = PenerimaanBarang::where('kode_penerimaan', $kode_penerimaan)->first();
-        // return  view('penerimaan/edit', [
-        //     'user' => $user,
-        //     'penerimaan' => $penerimaan,
-        //     'penerimaan_detail' => $penerimaan_detail,
-        //     'barang' => $barang,
-        //     'satuan' => $satuan,
-        //     'po' => $po,
-        //     'suplier' => $suplier,
-        // ]);
+        $penerimaan = PenerimaanBarang::findOrFail($kode_penerimaan);
+        $penerimaanDetails = PenerimaanDetail::where('kode_penerimaan', $penerimaan->kode_penerimaan)->get();
+
+        // Ambil data dari tabel suplier
+        $suplier1Items = DB::table('xtb_suplier1')->select('kode_barang', 'nama_barang', 'satuan', 'diskon', 'harga_beli')->get();
+        $suplier2Items = DB::table('xtb_suplier2')->select('kode_barang', 'nama_barang', 'satuan', 'diskon', 'harga_beli')->get();
+        $suplier3Items = DB::table('xtb_suplier3')->select('kode_barang', 'nama_barang', 'satuan', 'diskon', 'harga_beli')->get();
+
+        // Menggabungkan semua suplier ke dalam satu array
+        $suplierData = $suplier1Items->merge($suplier2Items)->merge($suplier3Items);
+
+        // dd($suplierData);
+
+        return view('penerimaan.edit', compact('penerimaan', 'penerimaanDetails', 'suplierData'));
     }
 
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, PenerimaanBarang $penerimaanBarang)
+    public function update(Request $request, string $kode_penerimaan)
     {
-        //
+        $validatedData = $request->validate([
+            'tgl_penerimaan' => 'required|date',
+            'kode_penerimaan' => 'required|string',
+            'suplier' => 'required|string',
+            'kode_po' => 'required|string',
+            'no_faktur' => 'required|string',
+            'tgl_faktur' => 'required|date',
+            'pic_penerima' => 'required|string',
+            'nominal' => 'required|numeric',
+            'tipe_penerimaan' => 'required|string',
+            'tipe_pembayaran' => 'required|string',
+            'kode_barang' => 'required|array',
+            'nama_barang' => 'required|array',
+            'satuan' => 'required|array',
+            'exp_date' => 'nullable|array',
+            'jumlah_po' => 'required|array',
+            'belum_terima' => 'nullable|array',
+            'jumlah_terima' => 'nullable|array',
+            'harga_beli' => 'nullable|array',
+            'diskon' => 'nullable|array',
+            'diskon_rp' => 'nullable|array',
+            'subtotal' => 'nullable|array',
+        ]);
+    
+        try {
+            // Update data penerimaan
+            $penerimaan = PenerimaanBarang::where('kode_penerimaan', $kode_penerimaan)->firstOrFail();
+            $penerimaan->tgl_penerimaan = $request->tgl_penerimaan;
+            $penerimaan->kode_penerimaan = $request->kode_penerimaan; // Pastikan ini sesuai dengan format yang diinginkan
+            $penerimaan->suplier = $request->suplier;
+            $penerimaan->kode_po = $request->kode_po;
+            $penerimaan->no_faktur = $request->no_faktur;
+            $penerimaan->tgl_faktur = $request->tgl_faktur;
+            $penerimaan->pic_penerima = $request->pic_penerima;
+            $penerimaan->nominal = $request->nominal;
+            $penerimaan->tipe_penerimaan = $request->tipe_penerimaan;
+            $penerimaan->tipe_pembayaran = $request->tipe_pembayaran;
+            $penerimaan->save();
+    
+            // Update detail penerimaan yang ada
+            foreach ($request->kode_barang as $key => $kode_barang) {
+                // Cek apakah detail sudah ada
+                $penerimaanDetail = PenerimaanDetail::where('kode_penerimaan', $kode_penerimaan)
+                    ->where('kode_barang', $kode_barang)
+                    ->first();
+    
+                if ($penerimaanDetail) {
+                    // Jika detail sudah ada, update
+                    $penerimaanDetail->nama_barang = $request->nama_barang[$key];
+                    $penerimaanDetail->satuan = $request->satuan[$key];
+                    $penerimaanDetail->exp_date = $request->exp_date[$key] ?? null;
+                    $penerimaanDetail->jumlah_po = $request->jumlah_po[$key];
+                    $penerimaanDetail->belum_terima = $request->belum_terima[$key] ?? null;
+                    $penerimaanDetail->jumlah_terima = $request->jumlah_terima[$key] ?? null;
+                    $penerimaanDetail->harga_beli = $request->harga_beli[$key] ?? null;
+                    $penerimaanDetail->diskon = $request->diskon[$key] ?? null;
+                    $penerimaanDetail->diskon_rp = $request->diskon_rp[$key] ?? null;
+                    $penerimaanDetail->subtotal = $request->subtotal[$key] ?? null;
+    
+                    $penerimaanDetail->save();
+                }
+                // Jika detail tidak ada, tidak melakukan apa-apa
+            }
+    
+            return redirect()->route('penerimaan.index')->with('success', 'Data penerimaan berhasil diperbarui.');
+        } catch (\Exception $e) {
+            Log::error('Error during updating penerimaan data', [
+                'message' => $e->getMessage(),
+                'data' => $request->all(),
+            ]);
+            return redirect()->back()->with('error', 'Terjadi kesalahan saat memperbarui data. Silakan coba lagi.');
+        }
     }
 
     /**

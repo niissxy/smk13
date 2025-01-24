@@ -9,7 +9,7 @@ class PenerimaanHeader extends Model
 {
     use HasFactory;
 
-    protected $table = 'pb_header';
+     protected $table = 'pb_header';
 
     protected $fillable = [
         'tgl_penerimaan',
@@ -26,4 +26,9 @@ class PenerimaanHeader extends Model
     ];
 
     public $timestamps = false;
+
+    public function penerimaanDetail()
+    {
+
+    }
 }
