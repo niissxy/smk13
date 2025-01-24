@@ -20,6 +20,7 @@ class PoHeader extends Model
         'top',
         'tipe_top',
         'pic_terima',
+        'ongkir',
     ];
 
     public function poDetails()

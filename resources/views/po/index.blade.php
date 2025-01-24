@@ -87,7 +87,10 @@
                                                 </form> --}}
                                                 <button class="btn btn-outline-danger bi bi-trash"
                                                     onclick="confirmDelete('{{ $item->kode_po}}')">
-                                                </button>                                                                               
+                                                </button>
+                                                {{-- &nbsp;&nbsp;
+                                                <a href="{{ route('po.show', $item->kode_po) }}" class="btn btn-outline-primary bi bi-printer">
+                                                </a>                                                                                --}}
                                             </td>
                                         </tr>
                                         @endforeach
@@ -135,4 +138,8 @@
             icon: 'success',
         })
     @endif
+
+    // function printPage() {
+    //     window.print(); // Fungsi untuk mencetak halaman
+    // }
 </script>

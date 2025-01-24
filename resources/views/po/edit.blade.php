@@ -47,7 +47,7 @@
                 <div class="card-title">Ubah Data Purchase Order</div>
             </div>
 
-            <form action="{{ url('po/edit' . $po->kode_po) }}" method="post" enctype="multipart/form-data">
+            <form action="{{ url('po/edit' . $po_header->kode_po) }}" method="post" enctype="multipart/form-data">
                 @method('put')                   
                 {{ csrf_field() }}
                 <div class="card-body">
@@ -55,12 +55,12 @@
                         <label class="col-sm-2 col-form-label" for="kode_po">Kode PO</label>
                         <div class="col-sm-4">
                             <input class="form-control @error('kode_po') is-invalid @enderror" name="kode_po" readonly
-                                type="text" value="{{ old('kode_po', $po->kode_po) }}">
+                                type="text" value="{{ old('kode_po', $po_header->kode_po) }}">
                         </div>
                         <label class="col-sm-2 col-form-label" for="tgl_po">Tanggal PO</label>
                         <div class="col-sm-4">
                             <input class="form-control @error('tgl_po') is-invalid @enderror" name="tgl_po" readonly
-                                type="text" value="{{ old('tgl_po', $po->tgl_po) }}">
+                                type="text" value="{{ old('tgl_po', $po_header->tgl_po) }}">
                         </div>
                     </div>
 
@@ -68,12 +68,12 @@
                         <label class="col-sm-2 col-form-label" for="suplier">Suplier</label>
                         <div class="col-sm-4">
                             <input class="form-control @error('suplier') is-invalid @enderror" name="suplier" readonly
-                                type="text" value="{{ old('suplier', $po->suplier) }}">
+                                type="text" value="{{ old('suplier', $po_header->suplier) }}">
                         </div>
                         <label class="col-sm-2 col-form-label" for="tgl_kirim">Tanggal Kirim</label>
                         <div class="col-sm-4">
                             <input class="form-control @error('tgl_kirim') is-invalid @enderror" name="tgl_kirim" readonly
-                                type="text" value="{{ old('tgl_kirim', $po->tgl_kirim) }}">
+                                type="text" value="{{ old('tgl_kirim', $po_header->tgl_kirim) }}">
                         </div>
                     </div>
 
@@ -81,7 +81,7 @@
                         <label class="col-sm-2 col-form-label">Tipe PO</label>
                         <div class="col-sm-4">
                             <input class="form-control @error('tipe_po') is-invalid @enderror" name="tipe_po" readonly
-                                type="text" value="{{ old('tipe_po', $po->tipe_po) }}">
+                                type="text" value="{{ old('tipe_po', $po_header->tipe_po) }}">
                         </div>
                         <label class="col-sm-2 col-form-label">PIC Terima</label>
                         <div class="col-sm-4">
@@ -94,12 +94,12 @@
                         <label class="col-sm-2 col-form-label">Term Of Payment</label>
                         <div class="col-sm-4">
                             <input class="form-control @error('top') is-invalid @enderror" name="top" readonly
-                                type="text" value="{{ old('top', $po->top) }}">
+                                type="text" value="{{ old('top', $po_header->top) }}">
                         </div>
                         <label class="col-sm-2 col-form-label">Tipe TOP</label>
                         <div class="col-sm-4">
                             <input class="form-control @error('tipe_top') is-invalid @enderror" name="tipe_top" readonly
-                                type="text" value="{{ old('tipe_top', $po->tipe_top) }}">
+                                type="text" value="{{ old('tipe_top', $po_header->tipe_top) }}">
                         </div>
                     </div>
                 </div>
@@ -120,7 +120,7 @@
                             </tr>
                         </thead>
                         <tbody id="purchase_order">
-                            @foreach($po->poDetails as $detail)
+                            @foreach($po_detail as $detail)
                                 <tr>
                                     <td>
                                         <input type="text" class="form-control" name="kode_pr[]" value="{{ $detail->kode_pr }}" style="width: 110px;">
@@ -157,12 +157,12 @@
                         <tfoot>
                             <tr>
                                 <td colspan="7" class="text-end"><strong>Ongkir :</strong></td>
-                                <td><input type="number" class="form-control ongkir" name="ongkir[]"></td>
+                                <td><input type="number" class="form-control ongkir" name="ongkir[]" value="{{ old('ongkir', $po_header->ongkir) }}"></td>
                                 <td></td>
                             </tr>
                             <tr>
                                 <td colspan="7" class="text-end"><strong>Total :</strong></td>
-                                <td><input type="number" class="form-control total" name="total[]" readonly></td>
+                                <td><input type="number" class="form-control total" name="total[]" value="{{ old('nominal', $po_header->nominal) }}" readonly></td>
                                 <td></td>
                             </tr>
                         </tfoot>
