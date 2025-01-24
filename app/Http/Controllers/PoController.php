@@ -203,24 +203,52 @@ class PoController extends Controller
      */
     public function update(Request $request, string $kode_po)
     {
-        $user = auth()->user();
-        $data = [
-            'kode_po' => $request->kode_po,
-            'tgl_po' => $request->tgl_po ?? date('Y-m-d'),
-            'tgl_kirim' => $request->kode_po ?? date('Y-m-d'),
-            'suplier' => $request->tgl_po,
-            'tipe_po' => $request->kode_po,
-            'top' => $request->tgl_po,
-            'tipe_top' => $request->kode_po,
-            'pic_terima' => $user->name, // Nama yang memperbarui, bisa diisi sama pada saat pembuatan
-        ];
+        try {
+            DB::beginTransaction();
 
-        PoHeader::where('kode_po', $kode_po)->update($data);
+            // Update PO Header
+            $poHeader = PoHeader::where('kode_po', $kode_po)->first();
+            
+            if (!$poHeader) {
+                return redirect()->route('po.index')->with('error', 'Purchase Order not found');
+            }
 
-        if ($data) {
-            return redirect()->route('po.index')->with('success', 'Data berhasil diubah');
-        } else {
-            return redirect()->route('po.index')->with('error', 'Data gagal diubah');
+            $poHeader->update([
+                'tgl_po' => $request->tgl_po,
+                'tgl_kirim' => $request->tgl_kirim,
+                'suplier' => $request->suplier,
+                'tipe_po' => $request->tipe_po,
+                'top' => $request->top,
+                'tipe_top' => $request->tipe_top,
+                'nominal' => $request->total[0],
+                'ongkir' => $request->ongkir[0],
+                'pic_terima' => auth()->user()->name,
+            ]);
+
+            // Delete existing details and recreate
+            PoDetail::where('kode_po', $kode_po)->delete();
+
+            // Recreate PO Details
+            foreach ($request->nama_barang as $key => $namaBarang) {
+                PoDetail::create([
+                    'kode_po' => $kode_po,
+                    'kode_pr' => $request->kode_pr[$key],
+                    'nama_barang' => $namaBarang,
+                    'satuan' => $request->satuan[$key],
+                    'qty_po' => $request->qty_po[$key],
+                    'harga_beli' => $request->harga_beli[$key],
+                    'diskon' => $request->diskon[$key],
+                    'diskon_rp' => $request->diskon_rp[$key],
+                    'subtotal' => $request->subtotal[$key],
+                ]);
+            }
+
+            DB::commit();
+
+            return redirect()->route('po.index')->with('success', 'Purchase Order updated successfully');
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return redirect()->back()->with('error', 'Update failed: ' . $e->getMessage());
         }
     }
 

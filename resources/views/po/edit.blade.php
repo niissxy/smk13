@@ -47,8 +47,8 @@
                 <div class="card-title">Ubah Data Purchase Order</div>
             </div>
 
-            <form action="{{ url('po/edit' . $po_header->kode_po) }}" method="post" enctype="multipart/form-data">
-                @method('put')                   
+            <form action="{{ route('po.update', $po_header->kode_po) }}" method="POST">
+                @method('PUT')
                 {{ csrf_field() }}
                 <div class="card-body">
                     <div class="row mb-3">
