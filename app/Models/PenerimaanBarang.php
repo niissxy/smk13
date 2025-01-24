@@ -14,6 +14,9 @@ class PenerimaanBarang extends Model
     ];
 
     protected $table = "pb_header";
+    protected $primaryKey = 'kode_penerimaan'; // Tentukan kunci utama
+    public $incrementing = false; // Jika kunci utama bukan auto-increment
+    protected $keyType = 'string'; // Jika tipe datanya string
     // Define the relationship with the details (assuming PenerimaanDetail is a related model)
     public function details()
     {

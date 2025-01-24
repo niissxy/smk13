@@ -70,9 +70,9 @@
                             <div class="col-sm-4">
                             <select class="form-control" id="kode_po" name="kode_po" required>
                                 <option value="">Pilih Kode PO</option>
-                                @foreach ($po as $item)
-                                <option value="{{ $item->kode_po }}" data-jumlah-po="{{ $item->jumlah_po }}">
-                                 {{ $item->kode_po }}
+                                @foreach ($poDetails as $item)
+                                <option value="{{ $item->kode_po }}" data-jumlah-po="{{ $item->suplier }}">
+                                 {{ $item->kode_po }} - {{ $item->kode_barang }}
                                 </option>
                                 @endforeach
                             </select>
@@ -211,7 +211,7 @@
     const addRowBtn = document.getElementById('addRow');
     const nominalInput = document.querySelector('input[name="nominal"]');
     const kodePenerimaanInput = document.querySelector('input[name="kode_penerimaan"]');
-    const kodePoInput = document.getElementById('kode_po');
+    const kodePoInput = document.querySelector('input[name="kode_po"]');
     const jumlahPoInput = document.querySelector('input[name="jumlah_po[]"]');
 
     const poDetails = @json($poDetails);
@@ -395,15 +395,24 @@
     });
 });
 
-kodePoInput.addEventListener('change', function () {
-        const selectedOption = kodePoInput.options[kodePoInput.selectedIndex];
+function calculateJumlahPo(kodePo) {
+            if (!kodePo) return 0;
 
-        // Ambil jumlah PO dari atribut data
-        const jumlahPo = selectedOption.getAttribute('data-jumlah-po');
+            // Filter data poDetails untuk kode_po yang cocok
+            const filteredDetails = poDetails.filter(detail => detail.kode_po === kodePo);
 
-        // Set nilai jumlah PO
-        jumlahPoInput.value = jumlahPo ? jumlahPo : 0; // Jika tidak ada, set ke 0
-    });
+            // Hitung total qty_po
+            return filteredDetails.reduce((total, item) => total + item.qty_po, 0);
+        }
+
+        // Event listener untuk input kode_po
+        kodePoInput.addEventListener('input', function () {
+            const kodePo = kodePoInput.value;
+            const jumlahPo = calculateJumlahPo(kodePo);
+
+            // Tampilkan hasil pada input jumlah_po
+            jumlahPoInput.value = jumlahPo;
+        });
 
 // Fungsi untuk menghapus baris
 function deleteRow(button) {
