@@ -94,6 +94,7 @@ class PoController extends Controller
                 'tgl_po' => $request->tgl_po,
                 'tgl_kirim' => $request->tgl_kirim,
                 'suplier' => $request->suplier,
+                'nominal' => $request->total[0],
                 'tipe_po' => $request->tipe_po,
                 'top' => $request->top,
                 'tipe_top' => $request->tipe_top,
@@ -164,12 +165,19 @@ class PoController extends Controller
      */
     public function edit(string $kode_po)
     {
-        $user = User::all();
-        $po = DB::table('po_header')->where('kode_po', $kode_po)->first();
-        return  view('po/edit', [
-            'user' => $user,
-            'po' => $po
-        ]);
+        // $user = User::all();
+        // $po = PoHeader::where('kode_po', $kode_po)->firstOrFail(); 
+        // return  view('po/edit', compact('user', 'po'));
+        $po_header = PoHeader::all();
+        $po_detail = PoDetail::all();
+        $suplier = Suplier::all();
+        $suplier1Items = DB::table('xtb_suplier1')->get();
+        $suplier2Items = DB::table('xtb_suplier2')->get();
+        $suplier3Items = DB::table('xtb_suplier3')->get();
+
+        $po_header = PoHeader::where('kode_po', $kode_po)->firstOrFail();
+        $po_detail = PoDetail::where('kode_po', $kode_po)->firstOrFail();
+        return view('po/edit', compact('po_detail', 'po_header', 'suplier', 'suplier1Items', 'suplier2Items', 'suplier3Items'));
     }
 
     /**
@@ -203,8 +211,24 @@ class PoController extends Controller
      */
     public function destroy(string $kode_po)
     {
-        $po = DB::table('po_header')->where('kode_po', $kode_po)->delete();
-        return redirect()->route('po.index')->with('status', 'Data PO barang berhasil dihapus.');
+        try {
+            DB::beginTransaction();
+    
+            // Delete PoDetail records associated with the PoHeader
+            PoDetail::where('kode_po', $kode_po)->delete();
+    
+            // Delete PoHeader record
+            PoHeader::where('kode_po', $kode_po)->delete();
+    
+            DB::commit();
+    
+            return redirect()->route('po.index')->with('success', 'Data PO barang berhasil dihapus.');
+    
+        } catch (\Exception $e) {
+            DB::rollBack();
+            Log::error('Terjadi kesalahan saat menghapus PO: ' . $e->getMessage());
+            return redirect()->route('po.index')->with('error', 'Gagal menghapus PO: ' . $e->getMessage());
+        }
     }
 
     public function getSupplierItems($supplier)

@@ -27,4 +27,9 @@ class PoDetail extends Model
     public $timestamp = false;
 
     protected $table = 'po_detail';
+
+    public function poHeader()
+    {
+        return $this->belongsTo(PoHeader::class, 'kode_po', 'kode_po');
+    }
 }
