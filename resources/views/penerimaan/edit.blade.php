@@ -44,32 +44,31 @@
                         <input autofocus
                             class="form-control @error('tgl_penerimaan') is-invalid @enderror"
                             name="tgl_penerimaan" required type="date"
-                            value="{{ old('tgl_penerimaan', $penerimaan->tgl_penerimaan) }}">
+                            value="{{ old('tgl_penerimaan', $penerimaan->tgl_penerimaan) }}" readonly>
                     </div>
                     <label class="col-sm-2 col-form-label" for="kode_penerimaan">Kode Penerimaan</label>
                     <div class="col-sm-4">
                         <input autofocus
                             class="form-control @error('kode_penerimaan') is-invalid @enderror"
                             name="kode_penerimaan" required type="text"
-                            value="{{ old('kode_penerimaan',$penerimaan->kode_penerimaan) }}">
+                            value="{{ old('kode_penerimaan',$penerimaan->kode_penerimaan) }}" readonly>
                     </div>
                 </div>
                         
                 <div class="row mb-3">
                     <label class="col-sm-2 col-form-label" for="suplier">Suplier</label>
                     <div class="col-sm-4">
-                        <select class="form-select" name="suplier" id="suplier">
-                        <option value="suplier1" {{ $penerimaan->suplier == 'suplier1' ? 'selected' : '' }}>Suplier 1</option>
-                        <option value="suplier2" {{ $penerimaan->suplier == 'suplier2' ? 'selected' : '' }}>Suplier 2</option>
-                        <option value="suplier3" {{ $penerimaan->suplier == 'suplier3' ? 'selected' : '' }}>Suplier 3</option> 
-                        </select>
+                    <input autofocus
+                    class="form-control @error('suplier') is-invalid @enderror"
+                    name="suplier" required type="text"
+                    id="suplier" readonly>
                     </div>
                     <label class="col-sm-2 col-form-label" for="kode_po">Kode PO</label>
                     <div class="col-sm-4">
                     <input autofocus
                             class="form-control @error('kode_po') is-invalid @enderror"
                             name="kode_po" required type="text"
-                            value="{{ old('kode_po',$penerimaan->kode_po) }}">
+                            value="{{ old('kode_po',$penerimaan->kode_po) }}" readonly>
                     </div>
                 </div>
                         
@@ -79,14 +78,14 @@
                         <input autofocus
                             class="form-control @error('no_faktur') is-invalid @enderror"
                             name="no_faktur" required type="text"
-                            value="{{ old('no_faktur',$penerimaan->no_faktur) }}">
+                            value="{{ old('no_faktur',$penerimaan->no_faktur) }}" readonly>
                     </div>
                     <label class="col-sm-2 col-form-label" for="tgl_faktur">Tanggal Faktur</label>
                     <div class="col-sm-4">
                         <input autofocus
                             class="form-control @error('tgl_faktur') is-invalid @enderror"
                             name="tgl_faktur" required type="date"
-                            value="{{ old('tgl_faktur',$penerimaan->tgl_faktur) }}">
+                            value="{{ old('tgl_faktur',$penerimaan->tgl_faktur) }}" readonly>
                     </div>
                 </div>
 

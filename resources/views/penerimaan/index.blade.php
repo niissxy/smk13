@@ -96,7 +96,7 @@
                                 <th>No Faktur</th>
                                 <th>Nominal</th>
                                 <th class="text-end">Fungsi
-                                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
                                 </th>
                             </tr>
                         </thead>
