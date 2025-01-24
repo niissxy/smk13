@@ -211,9 +211,29 @@
                 totalNominal += parseFloat(input.value) || 0;
             });
 
-            nominalInput.value = totalNominal.toFixed(2); // Set nilai nominal
-            console.log("Total Nominal Updated: ", nominalInput.value); // Debugging
+            const ongkirInput = document.querySelector('input[name="ongkir[]"]');
+            const ongkir = parseFloat(ongkirInput.value) || 0;
+            const total = totalNominal + ongkir;
+
+            document.querySelector('input[name="total[]"]').value = total.toFixed(2); // Set total value
+            console.log("Total Nominal Updated: ", total.toFixed(2)); // Debugging
         }
+
+
+        poDetailTable.addEventListener('input', function(event) {
+            if (event.target.name === 'qty_po[]' || event.target.name === 'ongkir[]') {
+                const row = event.target.closest('tr');
+                calculateValues(row); // Recalculate row values on quantity or ongkir change
+            }
+        });
+
+        poDetailTable.addEventListener('click', function(event) {
+            if (event.target.classList.contains('delete-row')) {
+                const row = event.target.closest('tr');
+                row.remove();
+                updateTotalNominal(); // Update total after row removal
+            }
+        });
 
         // Function to handle row data update
         function updateRowData(selectElement) {
@@ -236,7 +256,6 @@
                     diskonRpInput.value = selectedItemData.diskon_rp || '';
                     quantityInput.value = ''; // Reset quantity
                     calculateValues(row);
-
                 } else {
                     satuanInput.value = '';
                     hargaInput.value = '';
@@ -244,6 +263,7 @@
                     diskonInput.value = '';
                     diskonRpInput.value = '';
                     row.querySelector('input[name="subtotal[]"]').value = '';
+                    row.querySelector('input[name="total[]"]').value = '';
                 }
             }
         }
@@ -253,18 +273,18 @@
             const newRow = document.createElement('tr');
             newRow.innerHTML = `
             <td>
-                <input type="text" class="form-control kode-pr" style="width: 100px;" name="kode_pr[]">
+                <input type="text" class="form-control kode-pr" style="width: 110px;" name="kode_pr[]">
             </td>
             <td>
-                <select class="form-select nama-barang" style="width: 100px;" name="nama_barang[]" required>
+                <select class="form-select nama-barang" style="width: 140px;" name="nama_barang[]" required>
                     <option value="">Pilih Barang</option>
                 </select>
             </td>
             <td>
-                <input type="text" class="form-control satuan" style="width: 100px;" name="satuan[]" readonly>
+                <input type="text" class="form-control satuan" style="width: 50px;" name="satuan[]" readonly>
             </td>
             <td>
-                <input type="number" class="form-control qty" style="width: 60px;" name="qty_po[]" required>
+                <input type="number" class="form-control qty" style="width: 70px;" name="qty_po[]" required>
             </td>
             <td>
                 <input type="number" class="form-control harga" style="width: 100px;" name="harga_beli[]" readonly>
@@ -297,6 +317,7 @@
             // Add event listener for the delete button
             newRow.querySelector('.delete-row').addEventListener('click', function() {
                 newRow.remove();
+                updateTotalNominal(); // Update total after row removal
             });
 
             const jumlahTerimaInput = newRow.querySelector('input[name="qty_po[]"]');
@@ -319,13 +340,5 @@
         kodeBarangDropdowns.forEach(dropdown => {
             updateNamaBarangDropdown(dropdown);
         });
-
-    });
-
-    penerimaanDetail.addEventListener('input', function(event) {
-        if (event.target.name === 'qty[]') {
-            const row = event.target.closest('tr');
-            calculateValues(row);
-        }
     });
 </script>

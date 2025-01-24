@@ -81,6 +81,11 @@ class PoController extends Controller
                 'pic_terima' => 'nullable|string',
                 'qty_po' => 'required|array',
                 'qty_po.*' => 'required|string',
+                'harga_beli' => 'nullable|array',
+                'diskon' => 'nullable|array',
+                'diskon_rp' => 'nullable|array',
+                'ongkir' => 'required|array',
+                'ongkir.*' => 'required|numeric',
             ]);
 
             DB::beginTransaction();
@@ -91,6 +96,8 @@ class PoController extends Controller
                 'tgl_po' => $request->tgl_po,
                 'tgl_kirim' => $request->tgl_kirim,
                 'suplier' => $request->suplier,
+                'nominal' => $request->total[0],
+                'ongkir' => $request->ongkir[0],
                 'tipe_po' => $request->tipe_po,
                 'top' => $request->top,
                 'tipe_top' => $request->tipe_top,
@@ -129,7 +136,7 @@ class PoController extends Controller
                     'qty_po' => $request->qty_po[$key],
                     'diskon' => $barang->diskon,
                     'diskon_rp' => $request->diskon_rp[$key],
-                    'harga_beli' => $barang->harga_beli,  // Ambil harga dari request
+                    'harga_beli' => $request->harga_beli[$key],  // Ambil harga dari request
                     'subtotal' => $request->subtotal[$key],  // Hitung subtotal
                 ]);
             }
@@ -153,7 +160,19 @@ class PoController extends Controller
      */
     public function show(string $kode_po)
     {
-        //
+        $poHeader = PoHeader::with(['poDetail', 'suplier'])->findOrFail($kode_po);
+
+        $suplier1Items = DB::table('xtb_suplier1')->get();
+        $suplier2Items = DB::table('xtb_suplier2')->get();
+        $suplier3Items = DB::table('xtb_suplier3')->get();
+        
+        return view('po.show', compact('poHeader', 'suplier1Items', 'suplier2Items', 'suplier3Items'));
+
+        if (!$poHeader) {
+            abort(404, "Data dengan kode_po {$kode_po} tidak ditemukan.");
+        }
+    
+        dd($poHeader->toArray());
     }
 
     /**
@@ -161,12 +180,22 @@ class PoController extends Controller
      */
     public function edit(string $kode_po)
     {
-        $user = User::all();
-        $po = DB::table('po_header')->where('kode_po', $kode_po)->first();
-        return  view('po/edit', [
-            'user' => $user,
-            'po' => $po
-        ]);
+        // Ambil data header PO berdasarkan kode_po
+        $po_header = PoHeader::where('kode_po', $kode_po)->firstOrFail();
+
+        // Ambil data detail PO terkait
+        $po_detail = PoDetail::where('kode_po', $kode_po)->get();
+
+        // Ambil data supplier
+        $suplier = Suplier::all();
+
+        // Ambil data barang berdasarkan supplier (dummy table untuk contoh)
+        $suplier1Items = DB::table('xtb_suplier1')->get();
+        $suplier2Items = DB::table('xtb_suplier2')->get();
+        $suplier3Items = DB::table('xtb_suplier3')->get();
+
+        // Kirim data ke view
+        return view('po.edit', compact('po_header', 'po_detail', 'suplier', 'suplier1Items', 'suplier2Items', 'suplier3Items'));
     }
 
     /**
@@ -174,24 +203,52 @@ class PoController extends Controller
      */
     public function update(Request $request, string $kode_po)
     {
-        $user = auth()->user();
-        $data = [
-            'kode_po' => $request->kode_po,
-            'tgl_po' => $request->tgl_po ?? date('Y-m-d'),
-            'tgl_kirim' => $request->kode_po ?? date('Y-m-d'),
-            'suplier' => $request->tgl_po,
-            'tipe_po' => $request->kode_po,
-            'top' => $request->tgl_po,
-            'tipe_top' => $request->kode_po,
-            'pic_terima' => $user->name, // Nama yang memperbarui, bisa diisi sama pada saat pembuatan
-        ];
+        try {
+            DB::beginTransaction();
 
-        PoHeader::where('kode_po', $kode_po)->update($data);
+            // Update PO Header
+            $poHeader = PoHeader::where('kode_po', $kode_po)->first();
+            
+            if (!$poHeader) {
+                return redirect()->route('po.index')->with('error', 'Purchase Order not found');
+            }
 
-        if ($data) {
-            return redirect()->route('po.index')->with('success', 'Data berhasil diubah');
-        } else {
-            return redirect()->route('po.index')->with('error', 'Data gagal diubah');
+            $poHeader->update([
+                'tgl_po' => $request->tgl_po,
+                'tgl_kirim' => $request->tgl_kirim,
+                'suplier' => $request->suplier,
+                'tipe_po' => $request->tipe_po,
+                'top' => $request->top,
+                'tipe_top' => $request->tipe_top,
+                'nominal' => $request->total[0],
+                'ongkir' => $request->ongkir[0],
+                'pic_terima' => auth()->user()->name,
+            ]);
+
+            // Delete existing details and recreate
+            PoDetail::where('kode_po', $kode_po)->delete();
+
+            // Recreate PO Details
+            foreach ($request->nama_barang as $key => $namaBarang) {
+                PoDetail::create([
+                    'kode_po' => $kode_po,
+                    'kode_pr' => $request->kode_pr[$key],
+                    'nama_barang' => $namaBarang,
+                    'satuan' => $request->satuan[$key],
+                    'qty_po' => $request->qty_po[$key],
+                    'harga_beli' => $request->harga_beli[$key],
+                    'diskon' => $request->diskon[$key],
+                    'diskon_rp' => $request->diskon_rp[$key],
+                    'subtotal' => $request->subtotal[$key],
+                ]);
+            }
+
+            DB::commit();
+
+            return redirect()->route('po.index')->with('success', 'Purchase Order updated successfully');
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return redirect()->back()->with('error', 'Update failed: ' . $e->getMessage());
         }
     }
 
@@ -200,8 +257,24 @@ class PoController extends Controller
      */
     public function destroy(string $kode_po)
     {
-        $po = DB::table('po_header')->where('kode_po', $kode_po)->delete();
-        return redirect()->route('po.index')->with('status', 'Data PO barang berhasil dihapus.');
+        try {
+            DB::beginTransaction();
+    
+            // Delete PoDetail records associated with the PoHeader
+            PoDetail::where('kode_po', $kode_po)->delete();
+    
+            // Delete PoHeader record
+            PoHeader::where('kode_po', $kode_po)->delete();
+    
+            DB::commit();
+    
+            return redirect()->route('po.index')->with('success', 'Data PO barang berhasil dihapus.');
+    
+        } catch (\Exception $e) {
+            DB::rollBack();
+            Log::error('Terjadi kesalahan saat menghapus PO: ' . $e->getMessage());
+            return redirect()->route('po.index')->with('error', 'Gagal menghapus PO: ' . $e->getMessage());
+        }
     }
 
     public function getSupplierItems($supplier)

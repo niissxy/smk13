@@ -17,14 +17,19 @@ class PoDetail extends Model
         'nama_barang', 
         'satuan', 
         'qty_po', 
-        'harga', 
-        'disc', 
-        'disc_nominal', 
+        'harga_beli', 
+        'diskon', 
+        'diskon_rp', 
         'subtotal'
     ];
 
 
-    public $timestamp = false;
+    public $timestamps = false;
 
     protected $table = 'po_detail';
+
+    public function poHeader()
+    {
+        return $this->belongsTo(PoHeader::class, 'kode_po', 'kode_po');
+    }
 }

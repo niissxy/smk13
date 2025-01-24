@@ -62,7 +62,7 @@
                                             <th>Tipe PO</th>
                                             <th class="text-end">
                                                 Fungsi
-                                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
                                             </th>
                                         </tr>
                                     </thead>
@@ -78,8 +78,10 @@
                                             <td>{{$item ->tipe_po}}</td>
                                             <td align="end"> 
                                                 <a href="{{ url('po/' .$item->kode_po.'/edit')}}" class="btn btn-outline-success">
-                                                <span class="bi bi-pencil-square" style="font-size: 12px"></span></a>
-                                                &nbsp;&nbsp;
+                                                    <span class="bi bi-pencil-square" style="font-size: 12px"></span></a>
+                                                    &nbsp;&nbsp;
+                                                    <a href="{{ route('po.show', $item->kode_po) }}" class="btn btn-outline-primary bi bi-printer"></a>                                                                               
+                                                    &nbsp;&nbsp;
                                                 {{-- <form action="{{ url('po/' .$item->kode_po)}}" method="post" class="d-inline" onsubmit="return confirm('Yakin Hapus Data')">
                                                 @method('delete')
                                                 @csrf
@@ -87,7 +89,7 @@
                                                 </form> --}}
                                                 <button class="btn btn-outline-danger bi bi-trash"
                                                     onclick="confirmDelete('{{ $item->kode_po}}')">
-                                                </button>                                                                               
+                                                </button>
                                             </td>
                                         </tr>
                                         @endforeach
@@ -135,4 +137,8 @@
             icon: 'success',
         })
     @endif
+
+    function printPage() {
+        window.print(); // Fungsi untuk mencetak halaman
+    }
 </script>

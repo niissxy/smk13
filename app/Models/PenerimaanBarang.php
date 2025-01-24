@@ -9,14 +9,18 @@ class PenerimaanBarang extends Model
 {
     use HasFactory;
 
+    protected $table = 'pb_header';
+
     protected $fillable = [
         'tgl_penerimaan', 'kode_penerimaan', 'suplier', 'kode_po', 'no_faktur', 'tgl_faktur', 'pic_penerima', 'nominal', 'tipe_penerimaan', 'tipe_pembayaran',
     ];
 
-    protected $table = "pb_header";
-    // Define the relationship with the details (assuming PenerimaanDetail is a related model)
-    public function details()
+    public function penerimaanDetail()
     {
-        return $this->hasMany(PenerimaanDetail::class);
+        return $this->hasMany(PenerimaanDetail::class, 'kode_penerimaan', 'kode_penerimaan');
     }
+
+    protected $primaryKey = 'kode_penerimaan'; // Ganti dengan nama kolom primary key
+    public $incrementing = false; // Jika primary key bukan angka auto increment
+    protected $keyType = 'string';
 }

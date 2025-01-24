@@ -96,7 +96,7 @@
                                 <th>No Faktur</th>
                                 <th>Nominal</th>
                                 <th class="text-end">Fungsi
-                                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
                                 </th>
                             </tr>
                         </thead>
@@ -110,12 +110,15 @@
                                 <td>{{$item -> kode_po}}</td>
                                 <td>{{$item -> no_faktur}}</td>
                                 <td>{{$item -> nominal}}</td>
-                                <td align="end"> <a href="{{ url('penerimaan/' .$item->kode_penerimaan.'/edit')}}" class="btn btn-outline-success">
-                                <span class="bi bi-pencil-square" style="font-size: 12px"></span></a>
+                                <td align="end"> 
+                                &nbsp;&nbsp;
+                                <a href="{{ route('penerimaan.show', $item->kode_penerimaan) }}" class="btn btn-outline-primary bi bi-printer"></a>    
                                 &nbsp;&nbsp;
                                     @csrf
+                                    @method('DELETE')
                                     <button class="btn btn-outline-danger bi bi-trash"
                                     onclick="confirmDelete('{{ $item->kode_penerimaan }}')"></button>
+                                    &nbsp;&nbsp;
                                 </td>
                                 </td>
                             </tr>

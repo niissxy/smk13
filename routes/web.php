@@ -122,6 +122,7 @@ Route::get('po/create', [PoController::class, 'create'])->name('po.create')->mid
 Route::post('po', [PoController::class, 'store'])->name('po.store')->middleware('auth');
 Route::get('po/{kode_po}/edit', [PoController::class, 'edit'])->name('po.edit')->middleware('auth');
 Route::put('po/{kode_po}', [PoController::class, 'update'])->name('po.update')->middleware('auth');
+Route::get('po/{kode_po}', [PoController::class, 'show'])->name('po.show')->middleware('auth');
 Route::post('/get-supplier-items/{supplier}', [PoController::class, 'getSupplierItems'])
     ->name('po.get-supplier-items')
     ->middleware('auth');
@@ -134,8 +135,9 @@ Route::get('/penerimaan', [PenerimaanBarangController::class, 'index'])->name('p
 Route::delete('/penerimaan/{kode_penerimaan}', [PenerimaanBarangController::class, 'destroy'])->name('penerimaan.destroy')->middleware('auth');
 Route::get('/penerimaan/create', [PenerimaanBarangController::class, 'create'])->name('penerimaan.create')->middleware('auth');
 Route::post('/penerimaan', [PenerimaanBarangController::class, 'store'])->name('penerimaan.store')->middleware('auth');
-Route::get('/penerimaan/{kode_penerimaan}/edit', [PenerimaanBarangController::class, 'edit'])->name('penerimaan.edit')->middleware('auth');
-Route::put('/penerimaan/{kode_penerimaan}', [PenerimaanBarangController::class, 'update'])->name('penerimaan.update')->middleware('auth');
+// Route::get('/penerimaan/{kode_penerimaan}/edit', [PenerimaanBarangController::class, 'edit'])->name('penerimaan.edit')->middleware('auth');
+// Route::put('/penerimaan/{kode_penerimaan}', [PenerimaanBarangController::class, 'update'])->name('penerimaan.update')->middleware('auth');
+Route::get('/penerimaan/{kode_penerimaan}', [PenerimaanBarangController::class, 'show'])->name('penerimaan.show');
 
 //penjualanapp/Http/Controllers/PenjualanController.php
 Route::get('penjualan', [PenjualanController::class, 'index'])->name('penjualan.index')->middleware('auth');

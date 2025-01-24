@@ -40,66 +40,20 @@ class PenerimaanBarangController extends Controller
      */
     public function create()
     {
-        $user = User::all();
-        $barang = Barang::all();
-        $satuan = Satuan::all();
-        $po = PoHeader::all();
-        $suplier1Items = DB::table('xtb_suplier1')->select('kode_barang', 'nama_barang', 'satuan', 'diskon', 'harga_beli')->get();
-        $suplier2Items = DB::table('xtb_suplier2')->select('kode_barang', 'nama_barang', 'satuan', 'diskon', 'harga_beli')->get();
-        $suplier3Items = DB::table('xtb_suplier3')->select('kode_barang', 'nama_barang', 'satuan', 'diskon', 'harga_beli')->get();
-        $penerimaanDetail = PenerimaanDetail::all();
-        $penerimaan = PenerimaanBarang::all();
-        $poDetail = DB::table('po_detail')->select('qty_po')->get();
+    $user = User::all();
+    $barang = Barang::all();
+    $satuan = Satuan::all();
 
-        $jumlahPo = 0; // Default nilai
-
-    // Ambil kode PO dari query string
-    $kodePo = request()->query('kode_po'); // Menggunakan helper request() untuk mendapatkan query string
-    $jumlahPo = 0; // Default nilai
-
-    // Jika ada kode PO yang dipilih, ambil jumlah PO
-    if ($kodePo) {
-        $jumlahPo = DB::table('po_detail')
-            ->where('kode_po', $kodePo)
-            ->sum('qty_po'); // Mengambil jumlah qty_po berdasarkan kode_po
-    }
-
-        $suplier1Items = DB::table('xtb_suplier1')
-        ->join('xtb_barang', 'xtb_suplier1.kode_barang', '=', DB::raw("xtb_barang.kode_barang COLLATE utf8mb4_general_ci"))
-        ->select(
-            'xtb_suplier1.kode_barang AS kode_barang',
-            'xtb_barang.nama_barang AS nama_barang',
-            'xtb_suplier1.satuan',
-            'xtb_suplier1.harga_beli',
-            'xtb_suplier1.diskon'
-        )
-        ->get();
-    
-
-        $suplier2Items = DB::table('xtb_suplier2')
-        ->join('xtb_barang', 'xtb_suplier2.kode_barang', '=', DB::raw("xtb_barang.kode_barang COLLATE utf8mb4_general_ci"))
-        ->select(
-            'xtb_suplier2.kode_barang AS kode_barang',
-            'xtb_barang.nama_barang AS nama_barang',
-            'xtb_suplier2.satuan',
-            'xtb_suplier2.harga_beli',
-            'xtb_suplier2.diskon'
-        )
+    // Fetch all PO data along with supplier information
+    $po = DB::table('po_header')
+        ->join('po_detail', 'po_header.kode_po', '=', 'po_detail.kode_po')
+        ->select('po_header.kode_po', 'po_header.suplier', 'po_detail.kode_barang', 'po_detail.nama_barang', 'po_detail.satuan', 'po_detail.qty_po', 'po_detail.harga_beli', 'po_detail.diskon')
         ->get();
 
-        $suplier3Items = DB::table('xtb_suplier3')
-        ->join('xtb_barang', 'xtb_suplier3.kode_barang', '=', DB::raw("xtb_barang.kode_barang COLLATE utf8mb4_general_ci"))
-        ->select(
-            'xtb_suplier3.kode_barang AS kode_barang',
-            'xtb_barang.nama_barang AS nama_barang',
-            'xtb_suplier3.satuan',
-            'xtb_suplier3.harga_beli',
-            'xtb_suplier3.diskon'
-        )
-        ->get();
+    // Fetch all PO details
+    $poDetails = PoDetail::all();
 
-    
-        return view('penerimaan.create', compact('penerimaanDetail', 'penerimaan', 'po', 'poDetail', 'satuan', 'barang', 'suplier1Items', 'suplier2Items', 'suplier3Items', 'jumlahPo', 'kodePo'));
+    return view('penerimaan.create', compact('barang', 'satuan', 'po', 'poDetails'));
     }
 
 
@@ -110,7 +64,7 @@ class PenerimaanBarangController extends Controller
     Log::debug('Request Data: ', $request->all());
 
     try {
-        // Validasi data
+        // Validate the incoming request data
         $validatedData = $request->validate([
             'tgl_penerimaan' => 'required|date',
             'kode_penerimaan' => 'required|array',
@@ -127,8 +81,7 @@ class PenerimaanBarangController extends Controller
             'nama_barang' => 'required|array',
             'satuan' => 'required|array',
             'exp_date' => 'nullable|array',
-            'jumlah_po' => 'required|array',
-            'belum_terima' => 'nullable|array',
+            'belum_terima' => 'nullable|array', 
             'jumlah_terima' => 'nullable|array',
             'harga_beli' => 'nullable|array',
             'diskon' => 'nullable|array',
@@ -136,10 +89,10 @@ class PenerimaanBarangController extends Controller
             'subtotal' => 'nullable|array',
         ]);
 
-        // Menyimpan penerimaan data
+        // Create a new PenerimaanBarang instance
         $penerimaan = new PenerimaanBarang();
         $penerimaan->tgl_penerimaan = $request->tgl_penerimaan;
-        $penerimaan->kode_penerimaan = implode(',', $request->kode_penerimaan); // Gabungkan array ke string
+        $penerimaan->kode_penerimaan = implode(',', $request->kode_penerimaan); // Combine array to string
         $penerimaan->suplier = $request->suplier;
         $penerimaan->kode_po = $request->kode_po;
         $penerimaan->no_faktur = $request->no_faktur;
@@ -149,20 +102,21 @@ class PenerimaanBarangController extends Controller
         $penerimaan->tipe_penerimaan = $request->tipe_penerimaan;
         $penerimaan->tipe_pembayaran = $request->tipe_pembayaran;
 
+        // Save the main penerimaan data
         if (!$penerimaan->save()) {
             Log::error('Failed to save penerimaan', ['data' => $request->all()]);
             return redirect()->back()->with('error', 'Failed to save penerimaan data.');
         }
 
-        // Menyimpan data detail penerimaan
+        // Save the associated PenerimaanDetail records
         foreach ($request->kode_barang as $key => $kode_barang) {
             $penerimaanDetail = new PenerimaanDetail();
-            $penerimaanDetail->kode_penerimaan = $penerimaan->kode_penerimaan;
+            $penerimaanDetail->kode_penerimaan = $penerimaan->kode_penerimaan; // Link to the main penerimaan
             $penerimaanDetail->kode_barang = $kode_barang;
             $penerimaanDetail->nama_barang = $request->nama_barang[$key];
             $penerimaanDetail->satuan = $request->satuan[$key];
             $penerimaanDetail->exp_date = $request->exp_date[$key] ?? null;
-            $penerimaanDetail->jumlah_po = $request->jumlah_po[$key];
+            $penerimaanDetail->qty_po = $request->jumlah_po[$key];
             $penerimaanDetail->belum_terima = $request->belum_terima[$key] ?? null;
             $penerimaanDetail->jumlah_terima = $request->jumlah_terima[$key] ?? null;
             $penerimaanDetail->harga_beli = $request->harga_beli[$key] ?? null;
@@ -170,6 +124,7 @@ class PenerimaanBarangController extends Controller
             $penerimaanDetail->diskon_rp = $request->diskon_rp[$key] ?? null;
             $penerimaanDetail->subtotal = $request->subtotal[$key] ?? null;
 
+            // Save each detail record
             if (!$penerimaanDetail->save()) {
                 Log::error('Failed to save penerimaan detail', ['detail' => $request->all()]);
                 return redirect()->back()->with('error', 'Failed to save penerimaan detail.');
@@ -180,7 +135,7 @@ class PenerimaanBarangController extends Controller
         return redirect()->route('penerimaan.index')
                 ->with('success', 'Penerimaan barang berhasil disimpan.');
     } catch (\Exception $e) {
-        // Menangkap exception dan mencatatnya di log
+        // Log any exceptions that occur
         Log::error('Error during saving penerimaan data', [
             'message' => $e->getMessage(),
             'stack' => $e->getTraceAsString(),
@@ -202,47 +157,155 @@ class PenerimaanBarangController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(PenerimaanBarang $penerimaanBarang)
+    public function show(string $kode_penerimaan)
     {
-        //
+       // Ambil data penerimaan barang beserta detailnya
+    $penerimaan = PenerimaanBarang::with('penerimaanDetail') // Pastikan relasi ini ada
+    ->where('kode_penerimaan', $kode_penerimaan)
+    ->first();
+
+// Jika data tidak ditemukan, kembalikan 404
+if (!$penerimaan) {
+abort(404, 'Penerimaan tidak ditemukan');
+}
+
+// Kirim data ke view
+return view('penerimaan.show', compact('penerimaan'));
     }
 
     /**
      * Show the form for editing the specified resource.
      */
-    public function edit(PenerimaanBarang $penerimaanBarang)
+    public function edit(string $kode_penerimaan)
     {
-        // $user = User::all();
-        // $barang = Barang::all();
-        // $satuan = Satuan::all();
-        // $po = PoHeader::all();
-        // $suplier = Suplier::all();
-        // $penerimaan_detail = PenerimaanDetail::all();
-        // $penerimaan = PenerimaanBarang::where('kode_penerimaan', $kode_penerimaan)->first();
-        // return  view('penerimaan/edit', [
-        //     'user' => $user,
-        //     'penerimaan' => $penerimaan,
-        //     'penerimaan_detail' => $penerimaan_detail,
-        //     'barang' => $barang,
-        //     'satuan' => $satuan,
-        //     'po' => $po,
-        //     'suplier' => $suplier,
-        // ]);
+       // Fetch the main penerimaan data
+    // $penerimaan = PenerimaanBarang::findOrFail($kode_penerimaan);
+    
+    // // Fetch the related details
+    // $penerimaanDetails = PenerimaanDetail::where('kode_penerimaan', $penerimaan->kode_penerimaan)->get();
+
+    // // Fetch all PO data along with supplier information
+    // $po = DB::table('po_header')
+    //     ->join('po_detail', 'po_header.kode_po', '=', 'po_detail.kode_po')
+    //     ->select('po_header.kode_po', 'po_header.suplier', 'po_detail.kode_barang', 'po_detail.nama_barang', 'po_detail.satuan', 'po_detail.qty_po', 'po_detail.harga_beli', 'po_detail.diskon')
+    //     ->get();
+
+    //     $poDetails = PoDetail::all();
+
+
+    // return view('penerimaan.edit', compact('penerimaan', 'penerimaanDetails', 'po', 'poDetails'));
     }
 
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, PenerimaanBarang $penerimaanBarang)
+    public function update(Request $request, string $kode_penerimaan)
     {
-        //
+        // Validate the incoming request data
+    // $validatedData = $request->validate([
+    //     'tgl_penerimaan' => 'required|date',
+    //     'kode_penerimaan' => 'required|string',
+    //     'suplier' => 'required|string',
+    //     'kode_po' => 'required|string',
+    //     'no_faktur' => 'required|string',
+    //     'tgl_faktur' => 'required|date',
+    //     'pic_penerima' => 'required|string',
+    //     'nominal' => 'required|numeric',
+    //     'tipe_penerimaan' => 'required|string',
+    //     'tipe_pembayaran' => 'required|string',
+    //     'kode_barang' => 'required|array',
+    //     'nama_barang' => 'required|array',
+    //     'satuan' => 'required|array',
+    //     'exp_date' => 'nullable|array',
+    //     'qty_po' => 'required|array',
+    //     'belum_terima' => 'nullable|array',
+    //     'jumlah_terima' => 'nullable|array',
+    //     'harga_beli' => 'nullable|array',
+    //     'diskon' => 'nullable|array',
+    //     'diskon_rp' => 'nullable|array',
+    //     'subtotal' => 'nullable|array',
+    // ]);
+
+    // try {
+    //     // Update the main penerimaan data
+    //     $penerimaan = PenerimaanBarang::where('kode_penerimaan', $kode_penerimaan)->firstOrFail();
+    //     $penerimaan->tgl_penerimaan = $request->tgl_penerimaan;
+    //     $penerimaan->suplier = $request->suplier;
+    //     $penerimaan->kode_po = $request->kode_po;
+    //     $penerimaan->no_faktur = $request->no_faktur;
+    //     $penerimaan->tgl_faktur = $request->tgl_faktur;
+    //     $penerimaan->pic_penerima = $request->pic_penerima;
+    //     $penerimaan->nominal = $request->nominal;
+    //     $penerimaan->tipe_penerimaan = $request->tipe_penerimaan;
+    //     $penerimaan->tipe_pembayaran = $request->tipe_pembayaran;
+    //     $penerimaan->save();
+
+    //     // Update the details
+    //     foreach ($request->kode_barang as $key => $kode_barang) {
+    //         $penerimaanDetail = PenerimaanDetail::where('kode_penerimaan', $kode_penerimaan)
+    //             ->where('kode_barang', $kode_barang)
+    //             ->first();
+
+    //         if ($penerimaanDetail) {
+    //             // If detail exists, update it
+    //             $penerimaanDetail->nama_barang = $request->nama_barang[$key];
+    //             $penerimaanDetail->satuan = $request->satuan[$key];
+    //             $penerimaanDetail->exp_date = $request->exp_date[$key] ?? null;
+    //             $penerimaanDetail->qty_po = $request->jumlah_po[$key];
+    //             $penerimaanDetail->belum_terima = $request->belum_terima[$key] ?? null;
+    //             $penerimaanDetail->jumlah_terima = $request->jumlah_terima[$key] ?? null;
+    //             $penerimaanDetail->harga_beli = $request->harga_beli[$key] ?? null;
+    //             $penerimaanDetail->diskon = $request->diskon[$key] ?? null;
+    //             $penerimaanDetail->diskon_rp = $request->diskon_rp[$key] ?? null;
+    //             $penerimaanDetail->subtotal = $request->subtotal[$key] ?? null;
+
+    //             $penerimaanDetail->save();
+    //         } else {
+    //             // If detail does not exist, you may choose to create a new one or skip
+    //         }
+    //     }
+
+    //     return redirect()->route('penerimaan.index')->with('success', 'Data berhasil diperbarui!');
+    // } catch (\Exception $e) {
+    //     Log::error('Error during updating penerimaan data', [
+    //         'message' => $e->getMessage(),
+    //         'data' => $request->all(),
+    //     ]);
+    //     return redirect()->back()->with('error', 'Terjadi kesalahan saat memperbarui data. Silakan coba lagi.');
+    // }
     }
 
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(PenerimaanBarang $penerimaanBarang)
+    public function destroy(string $kode_penerimaan)
     {
-        //
+        try {
+            // Mulai transaksi
+            DB::beginTransaction();
+    
+            // Hapus data dari tabel PenerimaanDetail
+            $detailDeleted = PenerimaanDetail::where('kode_penerimaan', $kode_penerimaan)->delete();
+            Log::info('Deleted details for kode_penerimaan: ' . $kode_penerimaan);
+    
+            // Hapus data dari tabel PenerimaanBarang
+            $headerDeleted = PenerimaanBarang::where('kode_penerimaan', $kode_penerimaan)->delete();
+            Log::info('Deleted header for kode_penerimaan: ' . $kode_penerimaan);
+    
+            // Commit transaksi jika berhasil
+            DB::commit();
+            return redirect()->route('penerimaan.index')->with('success', 'Data penerimaan berhasil dihapus.');
+        } catch (\Exception $e) {
+            // Rollback transaksi jika ada kesalahan
+            DB::rollBack();
+    
+            // Catat error ke dalam log
+            Log::error('Error during deleting penerimaan data', [
+                'message' => $e->getMessage(),
+                'kode_penerimaan' => $kode_penerimaan,
+            ]);
+    
+            return redirect()->route('penerimaan.index')->with('error', 'Terjadi kesalahan saat menghapus data. Silakan coba lagi.');
+        }
     }
 }
