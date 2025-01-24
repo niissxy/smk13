@@ -48,15 +48,15 @@
     <div class="container mt-5">
         <div class="text-start ">
             <h2>Laporan Penerimaan Barang</h2>
-            <p><strong>Kode Penerimaan Barang :</strong> {{ $penerimaanBarang->kode_penerimaan }}</p>
-            <p><strong>Suplier:</strong> {{ $penerimaanBarang->suplier }}</p>
-            <p><strong>Kode PO:</strong> {{ $penerimaanBarang->kode_po }}</p>
-            <p><strong>No Faktur :</strong> {{ $penerimaanBarang->no_faktur }}</p>
-            <p><strong>Tanggal Faktur :</strong> {{ $penerimaanBarang->tgl_faktur }}</p>
-            <p><strong>PIC Penerima :</strong> {{ $penerimaanBarang->pic_penerima }}</p>
-            <p><strong>Nominal :</strong> {{ $penerimaanBarang->nominal }}</p>
-            <p><strong>Tipe Penerimaan :</strong> {{ $penerimaanBarang->tipe_penerimaan }}</p>
-            <p><strong>Tipe Pembayaran :</strong> {{ $penerimaanBarang->tipe_pembayaran }}</p>
+            <p><strong>Kode Penerimaan Barang :</strong> {{ $penerimaan->kode_penerimaan }}</p>
+            <p><strong>Suplier:</strong> {{ $penerimaan->suplier }}</p>
+            <p><strong>Kode PO:</strong> {{ $penerimaan->kode_po }}</p>
+            <p><strong>No Faktur :</strong> {{ $penerimaan->no_faktur }}</p>
+            <p><strong>Tanggal Faktur :</strong> {{ $penerimaan->tgl_faktur }}</p>
+            <p><strong>PIC Penerima :</strong> {{ $penerimaan->pic_penerima }}</p>
+            <p><strong>Nominal :</strong> {{ $penerimaan->nominal }}</p>
+            <p><strong>Tipe Penerimaan :</strong> {{ $penerimaan->tipe_penerimaan }}</p>
+            <p><strong>Tipe Pembayaran :</strong> {{ $penerimaan->tipe_pembayaran }}</p>
         </div>
 
         <table class="table table-bordered mt-4">
@@ -78,7 +78,7 @@
                 </tr>
             </thead>
             <tbody>
-                @foreach ($penerimaanBarang->penerimaanDetail as $detail)
+                @foreach ($penerimaan->penerimaanDetail as $detail)
                 <tr>
                     <td>{{ $loop->iteration }}</td>
                     <td>{{ $detail->kode_barang }}</td>

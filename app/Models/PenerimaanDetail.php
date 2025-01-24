@@ -15,8 +15,8 @@ class PenerimaanDetail extends Model
 
     protected $table = "pb_detail";
     // Define the relationship back to penerimaan
-    public function penerimaan()
+    public function penerimaanBarang()
     {
-        return $this->belongsTo(PenerimaanBarang::class);
+        return $this->belongsTo(PenerimaanBarang::class, 'kode_penerimaan', 'kode_penerimaan');
     }
 }
