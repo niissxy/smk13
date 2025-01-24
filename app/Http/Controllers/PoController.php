@@ -165,19 +165,22 @@ class PoController extends Controller
      */
     public function edit(string $kode_po)
     {
-        // $user = User::all();
-        // $po = PoHeader::where('kode_po', $kode_po)->firstOrFail(); 
-        // return  view('po/edit', compact('user', 'po'));
-        $po_header = PoHeader::all();
-        $po_detail = PoDetail::all();
+        // Ambil data header PO berdasarkan kode_po
+        $po_header = PoHeader::where('kode_po', $kode_po)->firstOrFail();
+
+        // Ambil data detail PO terkait
+        $po_detail = PoDetail::where('kode_po', $kode_po)->get();
+
+        // Ambil data supplier
         $suplier = Suplier::all();
+
+        // Ambil data barang berdasarkan supplier (dummy table untuk contoh)
         $suplier1Items = DB::table('xtb_suplier1')->get();
         $suplier2Items = DB::table('xtb_suplier2')->get();
         $suplier3Items = DB::table('xtb_suplier3')->get();
 
-        $po_header = PoHeader::where('kode_po', $kode_po)->firstOrFail();
-        $po_detail = PoDetail::where('kode_po', $kode_po)->firstOrFail();
-        return view('po/edit', compact('po_detail', 'po_header', 'suplier', 'suplier1Items', 'suplier2Items', 'suplier3Items'));
+        // Kirim data ke view
+        return view('po.edit', compact('po_header', 'po_detail', 'suplier', 'suplier1Items', 'suplier2Items', 'suplier3Items'));
     }
 
     /**
