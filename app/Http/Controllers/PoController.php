@@ -160,7 +160,19 @@ class PoController extends Controller
      */
     public function show(string $kode_po)
     {
-        //
+        $poHeader = PoHeader::with(['poDetail', 'suplier'])->findOrFail($kode_po);
+
+        $suplier1Items = DB::table('xtb_suplier1')->get();
+        $suplier2Items = DB::table('xtb_suplier2')->get();
+        $suplier3Items = DB::table('xtb_suplier3')->get();
+        
+        return view('po.show', compact('poHeader', 'suplier1Items', 'suplier2Items', 'suplier3Items'));
+
+        if (!$poHeader) {
+            abort(404, "Data dengan kode_po {$kode_po} tidak ditemukan.");
+        }
+    
+        dd($poHeader->toArray());
     }
 
     /**
