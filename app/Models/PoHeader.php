@@ -27,6 +27,7 @@ class PoHeader extends Model
         return $this->hasMany(PoDetail::class, 'kode_po', 'kode_po');
     }
 
+
     public $timestamp = false;
 
     protected $table = 'po_header';
