@@ -7,25 +7,63 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
 
     <style>
-        /* Gaya untuk tampilan web */
+        /* Gaya umum */
         body {
             font-family: Arial, sans-serif;
+            background-color: #f9f9f9;
+            color: #333;
+            margin: 0;
+            padding: 0;
         }
 
-        .btn {
-            display: inline-block;
+        .container {
+            max-width: 1000px; /* Lebar diperbesar */
+            margin: 20px auto;
+            background: #ffffff;
+            padding: 30px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
         }
 
-        /* Gaya khusus untuk cetak */
+        h2 {
+            font-size: 24px; /* Perbesar ukuran font judul */
+            text-align: center;
+            margin-bottom: 30px;
+            font-weight: bold;
+        }
+
+        .info-section p {
+            font-size: 16px; /* Perbesar font untuk informasi */
+            margin: 8px 0;
+        }
+
+        .info-section p strong {
+            font-weight: 600;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 30px;
+            font-size: 16px; /* Perbesar font tabel */
+        }
+
+        table th, table td {
+            border: 1px solid #ddd;
+            text-align: left;
+            padding: 12px; /* Perbesar padding untuk ruang lebih */
+        }
+
+        table th {
+            background-color: #f5f5f5;
+            font-weight: bold;
+        }
+
         @media print {
             .btn, .mt-3 { 
                 display: none; /* Sembunyikan tombol saat dicetak */
             }
-            .container {
-                width: 100%; /* Memanfaatkan seluruh lebar kertas */
-                margin: 0 auto; /* Pusatkan kontainer */
-                padding: 0; /* Hilangkan padding */
-            }
+            
             table {
                 width: 100%; /* Pastikan tabel memenuhi kertas */
                 font-size: 13px; /* Sesuaikan ukuran font untuk cetak */
@@ -42,6 +80,7 @@
                 font-size: 13px;
             }
         }
+
     </style>
 </head>
 <body>
