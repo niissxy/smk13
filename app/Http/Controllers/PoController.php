@@ -207,6 +207,13 @@ class PoController extends Controller
             DB::beginTransaction();
 
             $poHeader = PoHeader::where('kode_po', $kode_po)->first();
+
+            $suplierTable = [
+                'suplier1' => 'xtb_suplier1',
+                'suplier2' => 'xtb_suplier2',
+                'suplier3' => 'xtb_suplier3',
+            ][$request->suplier];
+
             
             if (!$poHeader) {
                 return redirect()->route('po.index')->with('error', 'Purchase Order not found');
@@ -227,9 +234,15 @@ class PoController extends Controller
             PoDetail::where('kode_po', $kode_po)->delete();
 
             foreach ($request->nama_barang as $key => $namaBarang) {
+
+                $barang = DB::table($suplierTable)
+                    ->where('nama_barang', $namaBarang) // Mencari berdasarkan nama_barang
+                    ->first();
+
                 PoDetail::create([
                     'kode_po' => $kode_po,
                     'kode_pr' => $request->kode_pr[$key],
+                    'kode_barang' => $barang->kode_barang,
                     'nama_barang' => $namaBarang,
                     'satuan' => $request->satuan[$key],
                     'qty_po' => $request->qty_po[$key],
