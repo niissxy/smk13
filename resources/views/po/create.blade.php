@@ -190,19 +190,15 @@
             const diskonPersen = parseFloat(diskonInput.value) || 0;
             const jumlahTerima = parseFloat(jumlahTerimaInput.value) || 0;
 
-            // Hitung diskon dalam Rp
             const diskonRp = (hargaBeli * (diskonPersen / 100)).toFixed(2);
             diskonRpInput.value = diskonRp;
 
-            // Hitung subtotal
             const subtotal = (jumlahTerima * (hargaBeli - diskonRp)).toFixed(2);
             subtotalInput.value = subtotal;
 
-            // Update total nominal
             updateTotalNominal();
         }
 
-        // Fungsi untuk menghitung total nominal
         function updateTotalNominal() {
             let totalNominal = 0;
             const subtotalInputs = document.querySelectorAll('input[name="subtotal[]"]');

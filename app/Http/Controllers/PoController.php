@@ -90,7 +90,7 @@ class PoController extends Controller
 
             DB::beginTransaction();
 
-            // Simpan Header PO
+            // Menyimpan Header PO
             $poHeader = PoHeader::create([
                 'kode_po' => $request->kode_po,
                 'tgl_po' => $request->tgl_po,
@@ -108,7 +108,7 @@ class PoController extends Controller
                 throw new \Exception('Gagal menyimpan header PO');
             }
 
-            // Tentukan tabel stok berdasarkan suplier yang dipilih
+            // Menentukan tabel stok berdasarkan suplier yang dipilih
             $suplierTable = [
                 'suplier1' => 'xtb_suplier1',
                 'suplier2' => 'xtb_suplier2',
@@ -117,9 +117,9 @@ class PoController extends Controller
 
             // Proses Detail PO
             foreach ($request->nama_barang as $key => $namaBarang) {
-                // Ambil data barang dari tabel supplier berdasarkan kode_pr
+                // Mengambil data barang dari tabel supplier berdasarkan nama_barang
                 $barang = DB::table($suplierTable)
-                    ->where('nama_barang', $namaBarang) // Mencari berdasarkan kode_pr
+                    ->where('nama_barang', $namaBarang) // Mencari berdasarkan nama_barang
                     ->first();
 
                 if (!$barang) {
@@ -136,8 +136,8 @@ class PoController extends Controller
                     'qty_po' => $request->qty_po[$key],
                     'diskon' => $barang->diskon,
                     'diskon_rp' => $request->diskon_rp[$key],
-                    'harga_beli' => $request->harga_beli[$key],  // Ambil harga dari request
-                    'subtotal' => $request->subtotal[$key],  // Hitung subtotal
+                    'harga_beli' => $request->harga_beli[$key],
+                    'subtotal' => $request->subtotal[$key],
                 ]);
             }
 
@@ -206,7 +206,6 @@ class PoController extends Controller
         try {
             DB::beginTransaction();
 
-            // Update PO Header
             $poHeader = PoHeader::where('kode_po', $kode_po)->first();
             
             if (!$poHeader) {
@@ -225,10 +224,8 @@ class PoController extends Controller
                 'pic_terima' => auth()->user()->name,
             ]);
 
-            // Delete existing details and recreate
             PoDetail::where('kode_po', $kode_po)->delete();
 
-            // Recreate PO Details
             foreach ($request->nama_barang as $key => $namaBarang) {
                 PoDetail::create([
                     'kode_po' => $kode_po,
@@ -259,11 +256,9 @@ class PoController extends Controller
     {
         try {
             DB::beginTransaction();
-    
-            // Delete PoDetail records associated with the PoHeader
+
             PoDetail::where('kode_po', $kode_po)->delete();
-    
-            // Delete PoHeader record
+
             PoHeader::where('kode_po', $kode_po)->delete();
     
             DB::commit();
@@ -279,7 +274,6 @@ class PoController extends Controller
 
     public function getSupplierItems($supplier)
     {
-        // Sesuaikan dengan struktur database Anda
         $items = DB::table('barang')
             ->where('supplier', $supplier)
             ->select('kode_barang', 'nama_barang', 'harga_beli', 'stok', 'disc')
