@@ -18,10 +18,11 @@ class DistribusiHeader extends Model
         'keterangan_header',
     ];
     
-    public function distribusiDetails()
-    {
-        return $this->hasMany(DistribusiDetail::class, 'distribusi_id');
-    }
+    public function distribusiDetail()
+{
+    return $this->hasMany(DistribusiDetail::class, 'kode', 'kode');
+}
+
     
     protected $primaryKey = 'kode'; // Ganti dengan nama kolom primary key
     public $incrementing = false; // Jika primary key bukan angka auto increment

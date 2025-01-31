@@ -135,8 +135,8 @@ Route::get('/penerimaan', [PenerimaanBarangController::class, 'index'])->name('p
 Route::delete('/penerimaan/{kode_penerimaan}', [PenerimaanBarangController::class, 'destroy'])->name('penerimaan.destroy')->middleware('auth');
 Route::get('/penerimaan/create', [PenerimaanBarangController::class, 'create'])->name('penerimaan.create')->middleware('auth');
 Route::post('/penerimaan', [PenerimaanBarangController::class, 'store'])->name('penerimaan.store')->middleware('auth');
-Route::get('/penerimaan/{kode_penerimaan}/edit', [PenerimaanBarangController::class, 'edit'])->name('penerimaan.edit')->middleware('auth');
-Route::put('/penerimaan/{kode_penerimaan}', [PenerimaanBarangController::class, 'update'])->name('penerimaan.update')->middleware('auth');
+// Route::get('/penerimaan/{kode_penerimaan}/edit', [PenerimaanBarangController::class, 'edit'])->name('penerimaan.edit')->middleware('auth');
+// Route::put('/penerimaan/{kode_penerimaan}', [PenerimaanBarangController::class, 'update'])->name('penerimaan.update')->middleware('auth');
 Route::get('/penerimaan/{kode_penerimaan}', [PenerimaanBarangController::class, 'show'])->name('penerimaan.show');
 
 //penjualanapp/Http/Controllers/PenjualanController.php
@@ -154,3 +154,4 @@ Route::get('distribusi/create', [DistribusiController::class, 'create'])->name('
 Route::post('distribusi', [DistribusiController::class, 'store'])->name('distribusi.store');
 Route::get('get-stok/{kode_barang}', [DistribusiController::class, 'getStok'])->name('distribusi.getStok');
 Route::delete('distribusi/{kode}', [DistribusiController::class, 'destroy'])->name('distribusi.destroy');
+Route::get('distribusi/{kode}', [DistribusiController::class, 'show'])->name('distribusi.show');

@@ -111,6 +111,7 @@ class DistribusiController extends Controller
                 // Jika barang belum ada di gudang tujuan, buat entri baru
                 DB::table($stockTableTujuan)->insert([
                     'kode_barang' => $kode_barang,
+                    'nama_barang' => DB::table('xtb_barang')->where('kode_barang', $kode_barang)->value('nama_barang'),
                     'stok' => $quantity,
                     'created_at' => now(),
                     'updated_at' => now(),
@@ -121,6 +122,7 @@ class DistribusiController extends Controller
             DistribusiDetail::create([
                 'kode' => $request->kode, // Menggunakan kode untuk relasi
                 'kode_barang' => $kode_barang,
+                'nama_barang' => DB::table('xtb_barang')->where('kode_barang', $kode_barang)->value('nama_barang'),
                 'quantity' => $quantity,
                 'keterangan' => $request->keterangan[$key] ?? null,
             ]);
@@ -210,9 +212,9 @@ class DistribusiController extends Controller
         }
 
         // Ambil data distribusi detail terkait
-        $distribusiDetails = DistribusiDetail::where('kode', $distribusiHeader->kode)->get();
+        $distribusiDetail = DistribusiDetail::where('kode', $distribusiHeader->kode)->get();
 
-        foreach ($distribusiDetails as $detail) {
+        foreach ($distribusiDetail as $detail) {
             // Kembalikan stok barang yang terdistribusi ke gudang asal
             DB::table('xtb_stok')
                 ->where('kode_barang', $detail->kode_barang)
@@ -246,6 +248,13 @@ class DistribusiController extends Controller
     }
 }
 
+public function show($kode)
+{
+    // Pastikan nama relasi sesuai dengan yang ada di model
+    $distribusiHeader = DistribusiHeader::with(['distribusiDetail'])->findOrFail($kode);
+
+    return view('distribusi.show', compact('distribusiHeader'));
+}
 
 
 
