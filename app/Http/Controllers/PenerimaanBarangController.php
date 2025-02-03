@@ -201,24 +201,30 @@ return view('penerimaan.show', compact('penerimaan'));
      */
     public function update(Request $request, string $kode_penerimaan)
     {
+
+    try {
        
         DB::beginTransaction();
 
-    try {
-        // Update the main penerimaan data
-        $penerimaan = PenerimaanBarang::where('kode_penerimaan', $kode_penerimaan)->firstOrFail();
-        $penerimaan->tgl_penerimaan = $request->tgl_penerimaan;
-        $penerimaan->suplier = $request->suplier;
-        $penerimaan->kode_po = $request->kode_po;
-        $penerimaan->no_faktur = $request->no_faktur;
-        $penerimaan->tgl_faktur = $request->tgl_faktur;
-        $penerimaan->pic_penerima = $request->pic_penerima;
-        $penerimaan->nominal = $request->nominal;
-        $penerimaan->tipe_penerimaan = $request->tipe_penerimaan;
-        $penerimaan->tipe_pembayaran = $request->tipe_pembayaran;
-        $penerimaan->save();
+        $penerimaan = PenerimaanBarang::where('kode_penerimaan', $kode_penerimaan)->first();
 
-        // Update the details
+        if (!$penerimaan) {
+            return redirect()->route('penerimaan.index')->with('error', 'Penerimaan not found');
+        }
+
+        $penerimaan->update([
+            'tgl_penerimaan' => $request->tgl_penerimaan,
+            'suplier' => $request->suplier,
+            'kode_po' => $request->kode_po,
+            'no_faktur' => $request->no_faktur,
+            'tgl_faktur' => $request->tgl_faktur,
+            'pic_penerima' => auth()->user()->name,
+            'nominal' => $request->nominal,
+            'tipe_penerimaan' => $request->tipe_penerimaan,
+            'tipe_pembayaran' => $request->tipe_pembayaran,
+    
+        ]);
+
         foreach ($request->kode_barang as $key => $kode_barang) {
             $penerimaanDetail = PenerimaanDetail::where('kode_penerimaan', $kode_penerimaan)
                 ->where('kode_barang', $kode_barang)
@@ -226,26 +232,27 @@ return view('penerimaan.show', compact('penerimaan'));
 
             if ($penerimaanDetail) {
                 // If detail exists, update it
-                $penerimaanDetail->nama_barang = $request->nama_barang[$key];
-                $penerimaanDetail->satuan = $request->satuan[$key];
-                $penerimaanDetail->exp_date = $request->exp_date[$key] ?? null;
-                $penerimaanDetail->qty_po = $request->jumlah_po[$key];
-                $penerimaanDetail->belum_terima = $request->belum_terima[$key] ?? null;
-                $penerimaanDetail->jumlah_terima = $request->jumlah_terima[$key] ?? null;
-                $penerimaanDetail->harga_beli = $request->harga_beli[$key] ?? null;
-                $penerimaanDetail->diskon = $request->diskon[$key] ?? null;
-                $penerimaanDetail->diskon_rp = $request->diskon_rp[$key] ?? null;
-                $penerimaanDetail->subtotal = $request->subtotal[$key] ?? null;
+                $penerimaanDetail->update([
+                'nama_barang' => $request->nama_barang[$key],
+                'satuan' => $request->satuan[$key],
+                'exp_date' => $request->exp_date[$key] ?? null,
+                'qty_po' => $request->qty_po[$key],
+                'belum_terima' => $request->belum_terima[$key] ?? null,
+                'jumlah_terima' => $request->jumlah_terima[$key] ?? null,
+                'harga_beli' => $request->harga_beli[$key] ?? null,
+                'diskon' => $request->diskon[$key] ?? null,
+                'diskon_rp' => $request->diskon_rp[$key] ?? null,
+                'subtotal' => $request->subtotal[$key] ?? null,
+            ]);
 
-                $penerimaanDetail->save();
             } else {
+                // If detail does not exist, you may choose to create a new one or skip
                 PenerimaanDetail::create([
-                    'kode_penerimaan' => $kode_penerimaan,
-                    'kode_barang' => $kode_barang,
+                    'kode_barang' => $request->kode_barang[$key],
                     'nama_barang' => $request->nama_barang[$key],
                     'satuan' => $request->satuan[$key],
                     'exp_date' => $request->exp_date[$key] ?? null,
-                    'qty_po' => $request->jumlah_po[$key],
+                    'qty_po' => $request->qty_po[$key],
                     'belum_terima' => $request->belum_terima[$key] ?? null,
                     'jumlah_terima' => $request->jumlah_terima[$key] ?? null,
                     'harga_beli' => $request->harga_beli[$key] ?? null,
@@ -256,15 +263,16 @@ return view('penerimaan.show', compact('penerimaan'));
             }
         }
 
-        return redirect()->route('penerimaan.index')->with('success', 'Data berhasil diperbarui!');
+
+        DB::commit();
+
+        return redirect()->route('penerimaan.index')->with('success', 'Penerimaan berhasil diperbarui');
     } catch (\Exception $e) {
-        Log::error('Error during updating penerimaan data', [
-            'message' => $e->getMessage(),
-            'data' => $request->all(),
-        ]);
-        return redirect()->back()->with('error', 'Terjadi kesalahan saat memperbarui data. Silakan coba lagi.');
+        DB::rollBack();
+        return redirect()->back()->with('error', 'Update failed: ' . $e->getMessage());
     }
-    }
+}
+
 
     /**
      * Remove the specified resource from storage.
