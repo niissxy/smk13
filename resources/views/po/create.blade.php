@@ -38,7 +38,7 @@
                             <label class="col-sm-2 col-form-label" for="kode_po">Kode PO</label>
                             <div class="col-sm-4">
                                 <input class="form-control @error('kode_po') is-invalid @enderror" name="kode_po" required
-                                    type="text" value="{{ old('kode_po') }}">
+                                    maxlength="20" type="text" value="{{ old('kode_po') }}">
                             </div>
                             <label class="col-sm-2 col-form-label" for="tgl_po">Tanggal PO</label>
                             <div class="col-sm-4">
@@ -237,8 +237,10 @@
             const selectedSuplier = suplierSelect.value;
             const row = selectElement.closest('tr');
             const satuanInput = row.querySelector('.satuan');
+            const hargaFormatInput = document.querySelector('.harga_format');
             const hargaInput = row.querySelector('.harga');
             const diskonInput = row.querySelector('.diskon');
+            const diskonRpFormatInput = row.querySelector('.diskon_rp_format'); // Format tampilan
             const diskonRpInput = row.querySelector('.diskon_rp');
             const quantityInput = row.querySelector('.qty_po');
 
@@ -246,17 +248,26 @@
                 const selectedItemData = suplierData[selectedSuplier].find(item => item.nama_barang ===
                     selectedItem);
                 if (selectedItemData) {
-                    satuanInput.value = selectedItemData.satuan || '';
-                    hargaInput.value = selectedItemData.harga_beli || '';
+                    let harga = selectedItemData.harga_beli || 0;
+                    hargaInput.value = harga; // Simpan angka asli
+                    hargaFormatInput.value = 'Rp ' + parseFloat(harga).toLocaleString('id-ID');
                     diskonInput.value = selectedItemData.diskon || '';
-                    diskonRpInput.value = selectedItemData.diskon_rp || '';
+                    satuanInput.value = selectedItemData.satuan || '';
+                    let diskonPersen = parseFloat(selectedItemData.diskon) || 0;
+                    let diskonRp = (harga * (diskonPersen / 100)).toFixed(2); // Hitung diskon dalam Rp
+
+                    diskonInput.value = diskonPersen; // Simpan angka asli diskon %
+                    diskonRpInput.value = diskonRp; // Simpan angka asli diskon Rp (tanpa format)
+                    diskonRpFormatInput.value = 'Rp ' + parseFloat(diskonRp).toLocaleString('id-ID'); // Format tampilan diskon Rp
                     quantityInput.value = ''; // Reset quantity
                     calculateValues(row);
                 } else {
                     satuanInput.value = '';
                     hargaInput.value = '';
+                    hargaFormatInput.value = '';
                     quantityInput.value = '';
                     diskonInput.value = '';
+                    diskonRpFormatInput.value = '';
                     diskonRpInput.value = '';
                     row.querySelector('input[name="subtotal[]"]').value = '';
                     row.querySelector('input[name="total[]"]').value = '';
@@ -283,16 +294,18 @@
                 <input type="number" class="form-control qty" style="width: 70px;" name="qty_po[]" required>
             </td>
             <td>
-                <input type="number" class="form-control harga" style="width: 100px;" name="harga_beli[]" readonly>
+            <input type="text" class="form-control harga_format" style="width: 100px;" readonly>
+                <input type="hidden" class="harga" name="harga_beli[]">
             </td>
             <td>
                 <input type="number" class="form-control diskon" style="width: 70px;" name="diskon[]" readonly>
             </td>
             <td>
-                <input type="number" class="form-control diskon_rp" style="width: 100px;" name="diskon_rp[]" readonly>
+                <input type="text" class="form-control diskon_rp_format" style="width: 100px;" readonly>
+                <input type="hidden" class="diskon_rp" name="diskon_rp[]">
             </td>
             <td>
-                <input type="number" class="form-control subtotal" style="width: 120px;" name="subtotal[]" readonly>
+                <input type="text" class="form-control subtotal" style="width: 120px;" name="subtotal[]" readonly>
             </td>
             <td>
                 <button type="button" class="btn btn-outline-danger btn-sm delete-row">

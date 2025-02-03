@@ -72,9 +72,9 @@
                                         <tr>
                                             <td>{{$loop ->iteration}}</td>
                                             <td>{{$item ->kode_po}}</td>
-                                            <td>{{$item ->tgl_po}}</td>
+                                            <td>{{ format('d-m-Y')($item ->tgl_po)}}</td>
                                             <td>{{$item ->suplier}}</td>
-                                            <td>{{$item ->nominal}}</td>
+                                            <td>Rp. {{ number_format($item->nominal, 0, ',', '.') }}</td>
                                             <td>{{$item ->tipe_po}}</td>
                                             <td align="end"> 
                                                 <a href="{{ url('po/' .$item->kode_po.'/edit')}}" class="btn btn-outline-success">
