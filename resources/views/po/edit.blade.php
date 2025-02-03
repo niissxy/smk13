@@ -59,7 +59,7 @@
                         </div>
                         <label class="col-sm-2 col-form-label" for="tgl_po">Tanggal PO</label>
                         <div class="col-sm-4">
-                            <input class="form-control @error('tgl_po') is-invalid @enderror" name="tgl_po" readonly
+                            <input class="form-control @error('tgl_po') is-invalid @enderror" name="tgl_po"
                                 type="text" value="{{ old('tgl_po', $po_header->tgl_po) }}">
                         </div>
                     </div>
@@ -67,12 +67,12 @@
                     <div class="row mb-3">
                         <label class="col-sm-2 col-form-label" for="suplier">Suplier</label>
                         <div class="col-sm-4">
-                            <input class="form-control @error('suplier') is-invalid @enderror" name="suplier" readonly
+                            <input class="form-control @error('suplier') is-invalid @enderror" name="suplier"
                                 type="text" value="{{ old('suplier', $po_header->suplier) }}">
                         </div>
                         <label class="col-sm-2 col-form-label" for="tgl_kirim">Tanggal Kirim</label>
                         <div class="col-sm-4">
-                            <input class="form-control @error('tgl_kirim') is-invalid @enderror" name="tgl_kirim" readonly
+                            <input class="form-control @error('tgl_kirim') is-invalid @enderror" name="tgl_kirim"
                                 type="text" value="{{ old('tgl_kirim', $po_header->tgl_kirim) }}">
                         </div>
                     </div>
@@ -80,25 +80,25 @@
                     <div class="row mb-3">
                         <label class="col-sm-2 col-form-label">Tipe PO</label>
                         <div class="col-sm-4">
-                            <input class="form-control @error('tipe_po') is-invalid @enderror" name="tipe_po" readonly
+                            <input class="form-control @error('tipe_po') is-invalid @enderror" name="tipe_po"
                                 type="text" value="{{ old('tipe_po', $po_header->tipe_po) }}">
                         </div>
                         <label class="col-sm-2 col-form-label">PIC Terima</label>
                         <div class="col-sm-4">
                             <input type="text" class="form-control" name="pic_terima"
-                                value="{{ Auth::user()->name }}" readonly>
+                                value="{{ Auth::user()->name }}">
                         </div>
                     </div>
 
                     <div class="row mb-3">
                         <label class="col-sm-2 col-form-label">Term Of Payment</label>
                         <div class="col-sm-4">
-                            <input class="form-control @error('top') is-invalid @enderror" name="top" readonly
+                            <input class="form-control @error('top') is-invalid @enderror" name="top"
                                 type="text" value="{{ old('top', $po_header->top) }}">
                         </div>
                         <label class="col-sm-2 col-form-label">Tipe TOP</label>
                         <div class="col-sm-4">
-                            <input class="form-control @error('tipe_top') is-invalid @enderror" name="tipe_top" readonly
+                            <input class="form-control @error('tipe_top') is-invalid @enderror" name="tipe_top"
                                 type="text" value="{{ old('tipe_top', $po_header->tipe_top) }}">
                         </div>
                     </div>

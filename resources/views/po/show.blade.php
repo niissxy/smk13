@@ -64,17 +64,48 @@
 <body>
     <div class="container">
         <h2>Laporan Purchase Order</h2>
-        <div class="info-section">
-            <p><strong>Kode Purchase Order:</strong> {{ $poHeader->kode_po }}</p>
-            <p><strong>Tanggal PO:</strong> {{ $poHeader->tgl_po }}</p>
-            <p><strong>Tanggal Kirim:</strong> {{ $poHeader->tgl_kirim }}</p>
-            <p><strong>Suplier:</strong> {{ $poHeader->suplier }}</p>
-            <p><strong>Ongkir:</strong> Rp. {{ number_format($poHeader->ongkir, 0, ',', '.') }}</p>
-            <p><strong>Nominal:</strong> Rp. {{ number_format($poHeader->nominal, 0, ',', '.') }}</p>
-            <p><strong>Tipe PO:</strong> {{ $poHeader->tipe_po }}</p>
-            <p><strong>Term Of Payment:</strong> {{ $poHeader->top }}</p>
-            <p><strong>Tipe Term Of Payment:</strong> {{ $poHeader->tipe_top }}</p>
-            <p><strong>PIC Terima:</strong> {{ $poHeader->pic_terima }}</p>
+
+        <div class="card-body">
+            <div class="row">
+                <div class="col-sm-6">
+                    <strong>Kode Purchase Order :</strong>
+                    <p>{{ $poHeader->kode_po }}</p>
+                </div>
+                <div class="col-sm-6">
+                    <strong>Tanggal PO :</strong>
+                    <p>{{ $poHeader->tgl_po }}</p>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-sm-6">
+                    <strong>Suplier :</strong>
+                    <p>{{ $poHeader->suplier }}</p>
+                </div>
+                <div class="col-sm-6">
+                    <strong>Tanggal Kirim :</strong>
+                    <p>{{ $poHeader->tgl_kirim }}</p>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-sm-6">
+                    <strong>Tipe PO :</strong>
+                    <p>{{ $poHeader->tipe_po }}</p>
+                </div>
+                <div class="col-sm-6">
+                    <strong>PIC Terima :</strong>
+                    <p>{{ $poHeader->pic_terima }}</p>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-sm-6">
+                    <strong>Term Of Payment :</strong>
+                    <p>{{ $poHeader->top }}</p>
+                </div>
+                <div class="col-sm-6">
+                    <strong>Tipe Term Of Payment :</strong>
+                    <p>{{ $poHeader->tipe_top }}</p>
+                </div>
+            </div>
         </div>
 
         <table>
@@ -106,6 +137,16 @@
                 </tr>
                 @endforeach
             </tbody>
+            <tfoot>
+                <tr>
+                    <td colspan="7" class="text-end"><strong>Ongkir :</strong></td>
+                    <td colspan="2"><p>Rp. {{ number_format($poHeader->ongkir, 0, ',', '.') }}</p></td>
+                </tr>
+                <tr>
+                    <td colspan="7" class="text-end"><strong>Total :</strong></td>
+                    <td colspan="2"><p>Rp. {{ number_format($poHeader->nominal, 0, ',', '.') }}</p></td>
+                </tr>
+            </tfoot>
         </table>
 
         <button class="btn btn-primary mt-3" onclick="window.print()">Print</button>
