@@ -179,21 +179,21 @@ return view('penerimaan.show', compact('penerimaan'));
     public function edit(string $kode_penerimaan)
     {
        // Fetch the main penerimaan data
-    // $penerimaan = PenerimaanBarang::findOrFail($kode_penerimaan);
+    $penerimaan = PenerimaanBarang::findOrFail($kode_penerimaan);
     
-    // // Fetch the related details
-    // $penerimaanDetails = PenerimaanDetail::where('kode_penerimaan', $penerimaan->kode_penerimaan)->get();
+    // Fetch the related details
+    $penerimaanDetails = PenerimaanDetail::where('kode_penerimaan', $penerimaan->kode_penerimaan)->get();
 
-    // // Fetch all PO data along with supplier information
-    // $po = DB::table('po_header')
-    //     ->join('po_detail', 'po_header.kode_po', '=', 'po_detail.kode_po')
-    //     ->select('po_header.kode_po', 'po_header.suplier', 'po_detail.kode_barang', 'po_detail.nama_barang', 'po_detail.satuan', 'po_detail.qty_po', 'po_detail.harga_beli', 'po_detail.diskon')
-    //     ->get();
+    // Fetch all PO data along with supplier information
+    $po = DB::table('po_header')
+        ->join('po_detail', 'po_header.kode_po', '=', 'po_detail.kode_po')
+        ->select('po_header.kode_po', 'po_header.suplier', 'po_detail.kode_barang', 'po_detail.nama_barang', 'po_detail.satuan', 'po_detail.qty_po', 'po_detail.harga_beli', 'po_detail.diskon')
+        ->get();
 
-    //     $poDetails = PoDetail::all();
+        $poDetails = PoDetail::all();
 
 
-    // return view('penerimaan.edit', compact('penerimaan', 'penerimaanDetails', 'po', 'poDetails'));
+    return view('penerimaan.edit', compact('penerimaan', 'penerimaanDetails', 'po', 'poDetails'));
     }
 
     /**
@@ -201,78 +201,69 @@ return view('penerimaan.show', compact('penerimaan'));
      */
     public function update(Request $request, string $kode_penerimaan)
     {
-        // Validate the incoming request data
-    // $validatedData = $request->validate([
-    //     'tgl_penerimaan' => 'required|date',
-    //     'kode_penerimaan' => 'required|string',
-    //     'suplier' => 'required|string',
-    //     'kode_po' => 'required|string',
-    //     'no_faktur' => 'required|string',
-    //     'tgl_faktur' => 'required|date',
-    //     'pic_penerima' => 'required|string',
-    //     'nominal' => 'required|numeric',
-    //     'tipe_penerimaan' => 'required|string',
-    //     'tipe_pembayaran' => 'required|string',
-    //     'kode_barang' => 'required|array',
-    //     'nama_barang' => 'required|array',
-    //     'satuan' => 'required|array',
-    //     'exp_date' => 'nullable|array',
-    //     'qty_po' => 'required|array',
-    //     'belum_terima' => 'nullable|array',
-    //     'jumlah_terima' => 'nullable|array',
-    //     'harga_beli' => 'nullable|array',
-    //     'diskon' => 'nullable|array',
-    //     'diskon_rp' => 'nullable|array',
-    //     'subtotal' => 'nullable|array',
-    // ]);
+       
+        DB::beginTransaction();
 
-    // try {
-    //     // Update the main penerimaan data
-    //     $penerimaan = PenerimaanBarang::where('kode_penerimaan', $kode_penerimaan)->firstOrFail();
-    //     $penerimaan->tgl_penerimaan = $request->tgl_penerimaan;
-    //     $penerimaan->suplier = $request->suplier;
-    //     $penerimaan->kode_po = $request->kode_po;
-    //     $penerimaan->no_faktur = $request->no_faktur;
-    //     $penerimaan->tgl_faktur = $request->tgl_faktur;
-    //     $penerimaan->pic_penerima = $request->pic_penerima;
-    //     $penerimaan->nominal = $request->nominal;
-    //     $penerimaan->tipe_penerimaan = $request->tipe_penerimaan;
-    //     $penerimaan->tipe_pembayaran = $request->tipe_pembayaran;
-    //     $penerimaan->save();
+    try {
+        // Update the main penerimaan data
+        $penerimaan = PenerimaanBarang::where('kode_penerimaan', $kode_penerimaan)->firstOrFail();
+        $penerimaan->tgl_penerimaan = $request->tgl_penerimaan;
+        $penerimaan->suplier = $request->suplier;
+        $penerimaan->kode_po = $request->kode_po;
+        $penerimaan->no_faktur = $request->no_faktur;
+        $penerimaan->tgl_faktur = $request->tgl_faktur;
+        $penerimaan->pic_penerima = $request->pic_penerima;
+        $penerimaan->nominal = $request->nominal;
+        $penerimaan->tipe_penerimaan = $request->tipe_penerimaan;
+        $penerimaan->tipe_pembayaran = $request->tipe_pembayaran;
+        $penerimaan->save();
 
-    //     // Update the details
-    //     foreach ($request->kode_barang as $key => $kode_barang) {
-    //         $penerimaanDetail = PenerimaanDetail::where('kode_penerimaan', $kode_penerimaan)
-    //             ->where('kode_barang', $kode_barang)
-    //             ->first();
+        // Update the details
+        foreach ($request->kode_barang as $key => $kode_barang) {
+            $penerimaanDetail = PenerimaanDetail::where('kode_penerimaan', $kode_penerimaan)
+                ->where('kode_barang', $kode_barang)
+                ->first();
 
-    //         if ($penerimaanDetail) {
-    //             // If detail exists, update it
-    //             $penerimaanDetail->nama_barang = $request->nama_barang[$key];
-    //             $penerimaanDetail->satuan = $request->satuan[$key];
-    //             $penerimaanDetail->exp_date = $request->exp_date[$key] ?? null;
-    //             $penerimaanDetail->qty_po = $request->jumlah_po[$key];
-    //             $penerimaanDetail->belum_terima = $request->belum_terima[$key] ?? null;
-    //             $penerimaanDetail->jumlah_terima = $request->jumlah_terima[$key] ?? null;
-    //             $penerimaanDetail->harga_beli = $request->harga_beli[$key] ?? null;
-    //             $penerimaanDetail->diskon = $request->diskon[$key] ?? null;
-    //             $penerimaanDetail->diskon_rp = $request->diskon_rp[$key] ?? null;
-    //             $penerimaanDetail->subtotal = $request->subtotal[$key] ?? null;
+            if ($penerimaanDetail) {
+                // If detail exists, update it
+                $penerimaanDetail->nama_barang = $request->nama_barang[$key];
+                $penerimaanDetail->satuan = $request->satuan[$key];
+                $penerimaanDetail->exp_date = $request->exp_date[$key] ?? null;
+                $penerimaanDetail->qty_po = $request->jumlah_po[$key];
+                $penerimaanDetail->belum_terima = $request->belum_terima[$key] ?? null;
+                $penerimaanDetail->jumlah_terima = $request->jumlah_terima[$key] ?? null;
+                $penerimaanDetail->harga_beli = $request->harga_beli[$key] ?? null;
+                $penerimaanDetail->diskon = $request->diskon[$key] ?? null;
+                $penerimaanDetail->diskon_rp = $request->diskon_rp[$key] ?? null;
+                $penerimaanDetail->subtotal = $request->subtotal[$key] ?? null;
 
-    //             $penerimaanDetail->save();
-    //         } else {
-    //             // If detail does not exist, you may choose to create a new one or skip
-    //         }
-    //     }
+                $penerimaanDetail->save();
+            } else {
+                PenerimaanDetail::create([
+                    'kode_penerimaan' => $kode_penerimaan,
+                    'kode_barang' => $kode_barang,
+                    'nama_barang' => $request->nama_barang[$key],
+                    'satuan' => $request->satuan[$key],
+                    'exp_date' => $request->exp_date[$key] ?? null,
+                    'qty_po' => $request->jumlah_po[$key],
+                    'belum_terima' => $request->belum_terima[$key] ?? null,
+                    'jumlah_terima' => $request->jumlah_terima[$key] ?? null,
+                    'harga_beli' => $request->harga_beli[$key] ?? null,
+                    'diskon' => $request->diskon[$key] ?? null,
+                    'diskon_rp' => $request->diskon_rp[$key] ?? null,
+                    'subtotal' => $request->subtotal[$key] ?? null,
+                ]);
+            }
+        }
 
-    //     return redirect()->route('penerimaan.index')->with('success', 'Data berhasil diperbarui!');
-    // } catch (\Exception $e) {
-    //     Log::error('Error during updating penerimaan data', [
-    //         'message' => $e->getMessage(),
-    //         'data' => $request->all(),
-    //     ]);
-    //     return redirect()->back()->with('error', 'Terjadi kesalahan saat memperbarui data. Silakan coba lagi.');
-    // }
+        return redirect()->route('penerimaan.index')->with('success', 'Data berhasil diperbarui!');
+    } catch (\Exception $e) {
+        Log::error('Error during updating penerimaan data', [
+            'message' => $e->getMessage(),
+            'data' => $request->all(),
+        ]);
+        return redirect()->back()->with('error', 'Terjadi kesalahan saat memperbarui data. Silakan coba lagi.');
+    }
     }
 
     /**
