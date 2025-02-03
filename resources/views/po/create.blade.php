@@ -76,7 +76,7 @@
                             <label class="col-sm-2 col-form-label">PIC Terima</label>
                             <div class="col-sm-4">
                                 <input type="text" class="form-control" name="pic_terima"
-                                    value="{{ Auth::user()->name }}" readonly>
+                                    value="{{ old('pic_terima') }}">
                             </div>
                         </div>
 

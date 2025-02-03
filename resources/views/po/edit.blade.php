@@ -60,46 +60,65 @@
                         <label class="col-sm-2 col-form-label" for="tgl_po">Tanggal PO</label>
                         <div class="col-sm-4">
                             <input class="form-control @error('tgl_po') is-invalid @enderror" name="tgl_po"
-                                type="text" value="{{ old('tgl_po', $po_header->tgl_po) }}">
+                                type="date" value="{{ old('tgl_po', $po_header->tgl_po) }}">
                         </div>
                     </div>
-
+                    
                     <div class="row mb-3">
                         <label class="col-sm-2 col-form-label" for="suplier">Suplier</label>
                         <div class="col-sm-4">
                             <input class="form-control @error('suplier') is-invalid @enderror" name="suplier"
-                                type="text" value="{{ old('suplier', $po_header->suplier) }}">
+                            type="text" value="{{ old('suplier', $po_header->suplier) }}">
                         </div>
                         <label class="col-sm-2 col-form-label" for="tgl_kirim">Tanggal Kirim</label>
                         <div class="col-sm-4">
                             <input class="form-control @error('tgl_kirim') is-invalid @enderror" name="tgl_kirim"
-                                type="text" value="{{ old('tgl_kirim', $po_header->tgl_kirim) }}">
+                            type="date" value="{{ old('tgl_kirim', $po_header->tgl_kirim) }}">
                         </div>
                     </div>
 
                     <div class="row mb-3">
                         <label class="col-sm-2 col-form-label">Tipe PO</label>
                         <div class="col-sm-4">
-                            <input class="form-control @error('tipe_po') is-invalid @enderror" name="tipe_po"
-                                type="text" value="{{ old('tipe_po', $po_header->tipe_po) }}">
+                            <select class="form-select @error('tipe_po') is-invalid @enderror" name="tipe_po" required> 
+                                <option value="">-- Ubah Tipe PO --</option>
+                                <option value="Normal" {{ old('tipe_po', $po_header->tipe_po) == 'Normal' ? 'selected' : '' }}>Normal</option>
+                                <option value="Urgent" {{ old('tipe_po', $po_header->tipe_po) == 'Urgent' ? 'selected' : '' }}>Urgent</option>
+                            </select>
+                            @error('tipe_po')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
                         </div>
                         <label class="col-sm-2 col-form-label">PIC Terima</label>
                         <div class="col-sm-4">
-                            <input type="text" class="form-control" name="pic_terima"
-                                value="{{ Auth::user()->name }}">
+                            <input type="text" class="form-control" name="pic_terima" value="{{ old('pic_terima', $po_header->pic_terima) }}">
                         </div>
                     </div>
 
                     <div class="row mb-3">
                         <label class="col-sm-2 col-form-label">Term Of Payment</label>
                         <div class="col-sm-4">
-                            <input class="form-control @error('top') is-invalid @enderror" name="top"
-                                type="text" value="{{ old('top', $po_header->top) }}">
+                            <select class="form-select @error('top') is-invalid @enderror" name="top" required> 
+                                <option value="">-- Ubah Term Of Payment --</option>
+                                <option value="1 Hari" {{ old('top', $po_header->top) == '1 Hari' ? 'selected' : '' }}>1 Hari</option>
+                                <option value="7 Hari" {{ old('top', $po_header->top) == '7 Hari' ? 'selected' : '' }}>7 Hari</option>
+                                <option value="14 Hari" {{ old('top', $po_header->top) == '14 Hari' ? 'selected' : '' }}>14 Hari</option>
+                                <option value="30 Hari" {{ old('top', $po_header->top) == '30 Hari' ? 'selected' : '' }}>30 Hari</option>
+                            </select>
+                            @error('top')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
                         </div>
                         <label class="col-sm-2 col-form-label">Tipe TOP</label>
                         <div class="col-sm-4">
-                            <input class="form-control @error('tipe_top') is-invalid @enderror" name="tipe_top"
-                                type="text" value="{{ old('tipe_top', $po_header->tipe_top) }}">
+                            <select class="form-select @error('tipe_top') is-invalid @enderror" name="tipe_top" required> 
+                                <option value="">-- Ubah Tipe Term Of Payment --</option>
+                                <option value="Sebelum Terima Barang" {{ old('tipe_top', $po_header->tipe_top) == 'Sebelum Terima Barang' ? 'selected' : '' }}>Sebelum Terima Barang</option>
+                                <option value="Setelah Terima Barang" {{ old('tipe_top', $po_header->tipe_top) == 'Setelah Terima Barang' ? 'selected' : '' }}>Setelah Terima Barang</option>
+                            </select>
+                            @error('tipe_top')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
                         </div>
                     </div>
                 </div>
