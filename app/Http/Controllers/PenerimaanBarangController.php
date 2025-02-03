@@ -280,32 +280,52 @@ return view('penerimaan.show', compact('penerimaan'));
      */
     public function destroy(string $kode_penerimaan)
     {
-        try {
-            // Mulai transaksi
-            DB::beginTransaction();
-    
-            // Hapus data dari tabel PenerimaanDetail
-            $detailDeleted = PenerimaanDetail::where('kode_penerimaan', $kode_penerimaan)->delete();
-            Log::info('Deleted details for kode_penerimaan: ' . $kode_penerimaan);
-    
-            // Hapus data dari tabel PenerimaanBarang
-            $headerDeleted = PenerimaanBarang::where('kode_penerimaan', $kode_penerimaan)->delete();
-            Log::info('Deleted header for kode_penerimaan: ' . $kode_penerimaan);
-    
-            // Commit transaksi jika berhasil
-            DB::commit();
-            return redirect()->route('penerimaan.index')->with('success', 'Data penerimaan berhasil dihapus.');
-        } catch (\Exception $e) {
-            // Rollback transaksi jika ada kesalahan
-            DB::rollBack();
-    
-            // Catat error ke dalam log
-            Log::error('Error during deleting penerimaan data', [
-                'message' => $e->getMessage(),
-                'kode_penerimaan' => $kode_penerimaan,
-            ]);
-    
-            return redirect()->route('penerimaan.index')->with('error', 'Terjadi kesalahan saat menghapus data. Silakan coba lagi.');
+            try {
+                // Ambil semua kode_barang yang terkait dengan kode_penerimaan
+                $kodeBarangList = PenerimaanDetail::where('kode_penerimaan', $kode_penerimaan)
+                    ->pluck('kode_barang')
+                    ->toArray();
+        
+                // Cek apakah kode_barang sudah digunakan dalam distribusi
+                $existsInDistribusi = DB::table('distribusi_detail')
+                    ->whereIn('kode_barang', $kodeBarangList)
+                    ->exists();
+        
+                // Cek apakah kode_barang sudah digunakan dalam penjualan
+                $existsInPenjualan = DB::table('penjualan_detail')
+                    ->whereIn('kode_barang', $kodeBarangList)
+                    ->exists();
+        
+                // Jika data sudah ada di distribusi atau penjualan, tidak bisa dihapus
+                if ($existsInDistribusi || $existsInPenjualan) {
+                    return redirect()->route('penerimaan.index')->with('error', 'Data penerimaan tidak bisa dihapus karena sudah digunakan dalam distribusi atau penjualan.');
+                }
+        
+                // Mulai transaksi
+                DB::beginTransaction();
+        
+                // Hapus data dari tabel PenerimaanDetail
+                PenerimaanDetail::where('kode_penerimaan', $kode_penerimaan)->delete();
+        
+                // Hapus data dari tabel PenerimaanBarang
+                PenerimaanBarang::where('kode_penerimaan', $kode_penerimaan)->delete();
+        
+                // Commit transaksi jika berhasil
+                DB::commit();
+        
+                return redirect()->route('penerimaan.index')->with('success', 'Data penerimaan berhasil dihapus.');
+            } catch (\Exception $e) {
+                // Rollback transaksi jika ada kesalahan
+                DB::rollBack();
+        
+                // Catat error ke dalam log
+                Log::error('Error during deleting penerimaan data', [
+                    'message' => $e->getMessage(),
+                    'kode_penerimaan' => $kode_penerimaan,
+                ]);
+        
+                return redirect()->route('penerimaan.index')->with('error', 'Terjadi kesalahan saat menghapus data. Silakan coba lagi.');
+            }
         }
+        
     }
-}
