@@ -364,7 +364,7 @@
                 <input type="hidden" class="harga" name="harga_beli[]">
             </td>
             <td>
-                <input type="number" class="form-control diskon" style="width: 70px;" name="diskon[]" readonly>
+                <input type="number" class="form-control diskon" style="width: 70px;" name="diskon[]" required>
             </td>
             <td>
                 <input type="text" class="form-control diskon_rp_format" style="width: 100px;" readonly>
