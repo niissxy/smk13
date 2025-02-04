@@ -17,46 +17,98 @@
         }
 
         .container {
-            max-width: 1000px; /* Lebar diperbesar */
-            margin: 30px auto;
-            background: #ffffff;
-            padding: 30px;
-            border: 1px solid #ddd;
-            border-radius: 4px;
-        }
+                max-width: 1000px; /* Lebar diperbesar */
+                margin: 30px auto;
+                background: #ffffff;
+                padding: 30px;
+                border: 1px solid #ddd;
+                border-radius: 4px;
+            }
+    
+            h2 {
+                font-size: 24px; /* Perbesar ukuran font judul */
+                text-align: center;
+                margin-bottom: 30px;
+                font-weight: bold;
+            }
+    
+            .info-section p {
+                font-size: 16px; /* Perbesar font untuk informasi */
+                margin: 8px 0;
+            }
+    
+            .info-section p strong {
+                font-weight: 600;
+            }
+    
+            table {
+                width: 100%;
+                border-collapse: collapse;
+                margin-top: 30px;
+                font-size: 16px; /* Perbesar font tabel */
+            }
+    
+            table th, table td {
+                border: 1px solid #ddd;
+                text-align: left;
+                padding: 12px; /* Perbesar padding untuk ruang lebih */
+            }
+    
+            table th {
+                background-color: #f5f5f5;
+                font-weight: bold;
+            }
 
-        h2 {
-            font-size: 24px; /* Perbesar ukuran font judul */
-            text-align: center;
-            margin-bottom: 30px;
-            font-weight: bold;
-        }
 
-        .info-section p {
-            font-size: 16px; /* Perbesar font untuk informasi */
-            margin: 8px 0;
-        }
+        @media print {
 
-        .info-section p strong {
-            font-weight: 600;
-        }
+            .btn {
+                display: none;
+            }
+    
+            .container {
+                max-width: 1000px; /* Lebar diperbesar */
+                margin: 30px auto;
+                background: #ffffff;
+                padding: 30px;
+                border: 1px solid #ddd;
+                border-radius: 4px;
+            }
+    
+            h2 {
+                font-size: 24px; /* Perbesar ukuran font judul */
+                text-align: center;
+                margin-bottom: 30px;
+                font-weight: bold;
+            }
+    
+            .info-section p {
+                font-size: 16px; /* Perbesar font untuk informasi */
+                margin: 8px 0;
+            }
+    
+            .info-section p strong {
+                font-weight: 600;
+            }
+    
+            table {
+                width: 100%;
+                border-collapse: collapse;
+                margin-top: 30px;
+                font-size: 16px; /* Perbesar font tabel */
+            }
+    
+            table th, table td {
+                border: 1px solid #ddd;
+                text-align: left;
+                padding: 12px; /* Perbesar padding untuk ruang lebih */
+            }
+    
+            table th {
+                background-color: #f5f5f5;
+                font-weight: bold;
+            }
 
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 30px;
-            font-size: 16px; /* Perbesar font tabel */
-        }
-
-        table th, table td {
-            border: 1px solid #ddd;
-            text-align: left;
-            padding: 12px; /* Perbesar padding untuk ruang lebih */
-        }
-
-        table th {
-            background-color: #f5f5f5;
-            font-weight: bold;
         }
 
     </style>
