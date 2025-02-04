@@ -17,104 +17,64 @@
         }
 
         .container {
-                max-width: 1000px; /* Lebar diperbesar */
-                margin: 30px auto;
-                background: #ffffff;
-                padding: 30px;
-                border: 1px solid #ddd;
-                border-radius: 4px;
-            }
+            max-width: 1000px; /* Lebar diperbesar */
+            margin: 30px auto;
+            background: #ffffff;
+            padding: 30px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
     
-            h2 {
-                font-size: 24px; /* Perbesar ukuran font judul */
-                text-align: center;
-                margin-bottom: 30px;
-                font-weight: bold;
-            }
-    
-            .info-section p {
-                font-size: 16px; /* Perbesar font untuk informasi */
-                margin: 8px 0;
-            }
-    
-            .info-section p strong {
-                font-weight: 600;
-            }
-    
-            table {
-                width: 100%;
-                border-collapse: collapse;
-                margin-top: 30px;
-                font-size: 16px; /* Perbesar font tabel */
-            }
-    
-            table th, table td {
-                border: 1px solid #ddd;
-                text-align: left;
-                padding: 12px; /* Perbesar padding untuk ruang lebih */
-            }
-    
-            table th {
-                background-color: #f5f5f5;
-                font-weight: bold;
-            }
+        h2 {
+            font-size: 24px; /* Perbesar ukuran font judul */
+            text-align: center;
+            margin-bottom: 30px;
+            font-weight: bold;
+        }
 
+        .info-section p {
+            font-size: 16px; /* Perbesar font untuk informasi */
+            margin: 8px 0;
+        }
+    
+        .info-section p strong {
+            font-weight: 600;
+        }
+    
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 30px;
+            font-size: 16px; /* Perbesar font tabel */
+        }
+    
+        table th, table td {
+            border: 1px solid #ddd;
+            text-align: left;
+            padding: 12px; /* Perbesar padding untuk ruang lebih */
+        }
+    
+        table th {
+            background-color: #f5f5f5;
+            font-weight: bold;
+        }
 
         @media print {
-
             .btn {
                 display: none;
             }
-    
-            .container {
-                max-width: 1000px; /* Lebar diperbesar */
-                margin: 30px auto;
-                background: #ffffff;
-                padding: 30px;
-                border: 1px solid #ddd;
-                border-radius: 4px;
-            }
-    
-            h2 {
-                font-size: 24px; /* Perbesar ukuran font judul */
-                text-align: center;
-                margin-bottom: 30px;
-                font-weight: bold;
-            }
-    
-            .info-section p {
-                font-size: 16px; /* Perbesar font untuk informasi */
-                margin: 8px 0;
-            }
-    
-            .info-section p strong {
-                font-weight: 600;
-            }
-    
-            table {
-                width: 100%;
-                border-collapse: collapse;
-                margin-top: 30px;
-                font-size: 16px; /* Perbesar font tabel */
-            }
-    
-            table th, table td {
-                border: 1px solid #ddd;
-                text-align: left;
-                padding: 12px; /* Perbesar padding untuk ruang lebih */
-            }
-    
-            table th {
-                background-color: #f5f5f5;
-                font-weight: bold;
-            }
-
         }
-
     </style>
 </head>
 <body>
     <div class="container">
+        <div class="col-sm-2 d-flex align-items-center mb-3" style="gap: 10px; flex-wrap: nowrap;">
+            <img alt="AdminLTE Logo" class="brand-image" src="{{ asset('lte/src/assets/img/AdminLTELogo.png') }}" style="max-width: 45px; height: auto;">
+            <div class="d-flex align-items-center" style="white-space: nowrap;">
+                <strong>RPL SMKN 13 &nbsp; | &nbsp; Aplikasi Barang</strong>
+            </div>
+        </div>                   
+        
         <h2>Laporan Purchase Order</h2>
 
         <div class="card-body">
