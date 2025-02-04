@@ -92,7 +92,7 @@ class PenerimaanBarangController extends Controller
         // Create a new PenerimaanBarang instance
         $penerimaan = new PenerimaanBarang();
         $penerimaan->tgl_penerimaan = $request->tgl_penerimaan;
-        $penerimaan->kode_penerimaan = implode(',', $request->kode_penerimaan); // Combine array to string
+        $penerimaan->kode_penerimaan = is_array($request->kode_penerimaan) ? $request->kode_penerimaan[0] : $request->kode_penerimaan;        // Combine array to string
         $penerimaan->suplier = $request->suplier;
         $penerimaan->kode_po = $request->kode_po;
         $penerimaan->no_faktur = $request->no_faktur;
@@ -202,6 +202,33 @@ return view('penerimaan.show', compact('penerimaan'));
     public function update(Request $request, string $kode_penerimaan)
     {
 
+        Log::debug('Request Data: ', $request->all());
+
+        // Validate the incoming request data
+        $validatedData = $request->validate([
+            'tgl_penerimaan' => 'required|date',
+            'kode_penerimaan.*' => 'required|string',
+            'suplier' => 'required|string',
+            'kode_po' => 'required|string',
+            'no_faktur' => 'required|string',
+            'tgl_faktur' => 'required|date',
+            'pic_penerima' => 'required|string',
+            'nominal' => 'required|numeric',
+            'tipe_penerimaan' => 'required|string',
+            'tipe_pembayaran' => 'required|string',
+            'kode_barang' => 'required|array',
+            'nama_barang' => 'required|array',
+            'satuan' => 'required|array',
+            'exp_date' => 'nullable|array',
+            'belum_terima' => 'nullable|array', 
+            'jumlah_terima' => 'nullable|array',
+            'harga_beli' => 'nullable|array',
+            'diskon' => 'nullable|array',
+            'diskon_rp' => 'nullable|array',
+            'subtotal' => 'nullable|array',
+        ]);
+
+
     try {
        
         DB::beginTransaction();
@@ -210,7 +237,9 @@ return view('penerimaan.show', compact('penerimaan'));
 
         if (!$penerimaan) {
             return redirect()->route('penerimaan.index')->with('error', 'Penerimaan not found');
-        }
+        }   
+
+        $penerimaan->update($validatedData);
 
         $penerimaan->update([
             'tgl_penerimaan' => $request->tgl_penerimaan,
@@ -222,8 +251,8 @@ return view('penerimaan.show', compact('penerimaan'));
             'nominal' => $request->nominal,
             'tipe_penerimaan' => $request->tipe_penerimaan,
             'tipe_pembayaran' => $request->tipe_pembayaran,
-    
         ]);
+
 
         foreach ($request->kode_barang as $key => $kode_barang) {
             $penerimaanDetail = PenerimaanDetail::where('kode_penerimaan', $kode_penerimaan)
@@ -231,8 +260,11 @@ return view('penerimaan.show', compact('penerimaan'));
                 ->first();
 
             if ($penerimaanDetail) {
-                // If detail exists, update it
-                $penerimaanDetail->update([
+            // If detail exists, update it
+                DB::table('pb_detail')
+                ->where('kode_penerimaan', $kode_penerimaan)
+                ->where('kode_barang', $kode_barang)
+                ->update([
                 'nama_barang' => $request->nama_barang[$key],
                 'satuan' => $request->satuan[$key],
                 'exp_date' => $request->exp_date[$key] ?? null,
@@ -269,6 +301,10 @@ return view('penerimaan.show', compact('penerimaan'));
         return redirect()->route('penerimaan.index')->with('success', 'Penerimaan berhasil diperbarui');
     } catch (\Exception $e) {
         DB::rollBack();
+        Log::error('Error during updating penerimaan data', [
+            'message' => $e->getMessage(),
+            'kode_penerimaan' => $kode_penerimaan,
+        ]);
         return redirect()->back()->with('error', 'Update failed: ' . $e->getMessage());
     }
 }
@@ -278,53 +314,93 @@ return view('penerimaan.show', compact('penerimaan'));
      * Remove the specified resource from storage.
      */
     public function destroy(string $kode_penerimaan)
-    {
-            try {
-                // Ambil semua kode_barang yang terkait dengan kode_penerimaan
-                $kodeBarangList = PenerimaanDetail::where('kode_penerimaan', $kode_penerimaan)
-                    ->pluck('kode_barang')
-                    ->toArray();
-        
-                // Cek apakah kode_barang sudah digunakan dalam distribusi
-                $existsInDistribusi = DB::table('distribusi_detail')
-                    ->whereIn('kode_barang', $kodeBarangList)
-                    ->exists();
-        
-                // Cek apakah kode_barang sudah digunakan dalam penjualan
-                $existsInPenjualan = DB::table('penjualan_detail')
-                    ->whereIn('kode_barang', $kodeBarangList)
-                    ->exists();
-        
-                // Jika data sudah ada di distribusi atau penjualan, tidak bisa dihapus
-                if ($existsInDistribusi || $existsInPenjualan) {
-                    return redirect()->route('penerimaan.index')->with('error', 'Data penerimaan tidak bisa dihapus karena sudah digunakan dalam distribusi atau penjualan.');
-                }
-        
-                // Mulai transaksi
-                DB::beginTransaction();
-        
-                // Hapus data dari tabel PenerimaanDetail
-                PenerimaanDetail::where('kode_penerimaan', $kode_penerimaan)->delete();
-        
-                // Hapus data dari tabel PenerimaanBarang
-                PenerimaanBarang::where('kode_penerimaan', $kode_penerimaan)->delete();
-        
-                // Commit transaksi jika berhasil
-                DB::commit();
-        
-                return redirect()->route('penerimaan.index')->with('success', 'Data penerimaan berhasil dihapus.');
-            } catch (\Exception $e) {
-                // Rollback transaksi jika ada kesalahan
-                DB::rollBack();
-        
-                // Catat error ke dalam log
-                Log::error('Error during deleting penerimaan data', [
-                    'message' => $e->getMessage(),
-                    'kode_penerimaan' => $kode_penerimaan,
-                ]);
-        
-                return redirect()->route('penerimaan.index')->with('error', 'Terjadi kesalahan saat menghapus data. Silakan coba lagi.');
-            }
+{
+    try {
+        // Ambil semua kode_barang yang terkait dengan kode_penerimaan
+        $kodeBarangList = PenerimaanDetail::where('kode_penerimaan', $kode_penerimaan)
+            ->pluck('kode_barang')
+            ->toArray();
+
+        Log::info('Kode barang yang akan diperiksa:', $kodeBarangList);
+
+        // Cek apakah ada kode_barang yang sudah digunakan dalam distribusi
+        $kodeBarangInDistribusi = DB::table('distribusi_detail')
+            ->whereIn('kode_barang', $kodeBarangList)
+            ->pluck('kode_barang')
+            ->toArray();
+
+        Log::info('Kode barang yang ada di distribusi:', $kodeBarangInDistribusi);
+
+        // Cek apakah ada kode_barang yang sudah digunakan dalam penjualan
+        $kodeBarangInPenjualan = DB::table('penjualan_detail')
+            ->whereIn('kode_barang', $kodeBarangList)
+            ->pluck('kode_barang')
+            ->toArray();
+
+        Log::info('Kode barang yang ada di penjualan:', $kodeBarangInPenjualan);
+
+        // Gabungkan kode_barang yang ada di distribusi dan penjualan
+        $kodeBarangUsed = array_merge($kodeBarangInDistribusi, $kodeBarangInPenjualan);
+
+        // Dapatkan kode_barang yang TIDAK ada di distribusi dan penjualan (yaitu yang bisa dihapus)
+        $kodeBarangCanDelete = array_diff($kodeBarangList, $kodeBarangUsed);
+
+        // Ambil kode_barang yang tidak bisa dihapus untuk ditampilkan di pesan
+        $kodeBarangCannotDelete = array_intersect($kodeBarangList, $kodeBarangUsed);
+
+        Log::info('Kode barang yang bisa dihapus:', $kodeBarangCanDelete);
+        Log::info('Kode barang yang tidak bisa dihapus:', $kodeBarangCannotDelete);
+
+        // Mulai transaksi
+        DB::beginTransaction();
+
+        // Hapus data dari tabel PenerimaanDetail yang kode_barang-nya tidak digunakan di penjualan atau distribusi
+        if (!empty($kodeBarangCanDelete)) {
+            PenerimaanDetail::where('kode_penerimaan', $kode_penerimaan)
+                ->whereIn('kode_barang', $kodeBarangCanDelete)
+                ->delete();
+
+            // Hapus data dari tabel PenerimaanBarang yang kode_barang-nya tidak digunakan di penjualan atau distribusi
+            PenerimaanBarang::where('kode_penerimaan', $kode_penerimaan)
+                ->whereIn('kode_penerimaan', $kodeBarangCanDelete)
+                ->delete();
         }
-        
+
+        // Cek apakah masih ada kode_barang yang tertinggal di PenerimaanDetail
+        $remainingKodeBarangInDetail = PenerimaanDetail::where('kode_penerimaan', $kode_penerimaan)
+            ->pluck('kode_barang')
+            ->toArray();
+
+        // Jika tidak ada kode_barang yang tersisa, hapus header Penerimaan
+        if (empty($remainingKodeBarangInDetail)) {
+            // Hapus hanya berdasarkan kode_penerimaan
+            PenerimaanBarang::where('kode_penerimaan', $kode_penerimaan)->delete();
+        }
+
+        // Commit transaksi jika berhasil
+        DB::commit();
+
+        // Menyiapkan pesan sukses
+        $message = 'Data penerimaan berhasil dihapus.';
+
+        // Jika ada kode_barang yang tidak bisa dihapus, tambahkan pesan alert
+        if (!empty($kodeBarangCannotDelete)) {
+            $message .= ' Namun, kode_barang berikut tidak dapat dihapus karena sudah digunakan di distribusi atau penjualan: ' . implode(', ', $kodeBarangCannotDelete);
+        }
+
+        return redirect()->route('penerimaan.index')->with('success', $message);
+    } catch (\Exception $e) {
+        // Rollback transaksi jika ada kesalahan
+        DB::rollBack();
+
+        // Catat error ke dalam log
+        Log::error('Error during deleting penerimaan data', [
+            'message' => $e->getMessage(),
+            'kode_penerimaan' => $kode_penerimaan,
+        ]);
+
+        return redirect()->route('penerimaan.index')->with('error', 'Terjadi kesalahan saat menghapus data. Silakan coba lagi.');
+    }
+}
+
     }
