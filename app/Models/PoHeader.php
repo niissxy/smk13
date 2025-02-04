@@ -32,7 +32,7 @@ class PoHeader extends Model
 
     public function suplier()
     {
-        return $this->belongsTo(Suplier::class, 'suplier', 'kode_suplier');  // Asumsi relasi ini benar
+        return $this->belongsTo(Suplier::class, 'suplier', 'id_suplier');  // Asumsi relasi ini benar
     }
 
     public $timestamps = false;
