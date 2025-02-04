@@ -7,6 +7,7 @@ use App\Models\PoDetail;
 use App\Models\User;
 use App\Models\Satuan;
 use App\Models\Suplier;
+use App\Models\PenerimaanBarang;
 use GuzzleHttp\RetryMiddleware;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
@@ -227,15 +228,24 @@ class PoController extends Controller
     public function destroy(string $kode_po)
     {
         try {
-            DB::beginTransaction();
 
-            PoDetail::where('kode_po', $kode_po)->delete();
+            $isUsed = PenerimaanBarang::where('kode_po', $kode_po)->exists();
 
-            PoHeader::where('kode_po', $kode_po)->delete();
+            if ($isUsed) {
+                return redirect()->route('po.index')->with('error', 'Gagal menghapus PO: PO ini sudah digunakan dalam transaksi penerimaan barang.');
+            }
+
+            else {
+                DB::beginTransaction();
     
-            DB::commit();
+                PoDetail::where('kode_po', $kode_po)->delete();
     
-            return redirect()->route('po.index')->with('success', 'Data PO barang berhasil dihapus.');
+                PoHeader::where('kode_po', $kode_po)->delete();
+        
+                DB::commit();
+        
+                return redirect()->route('po.index')->with('success', 'Data PO barang berhasil dihapus.');
+            }
     
         } catch (\Exception $e) {
             DB::rollBack();
