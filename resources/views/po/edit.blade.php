@@ -127,7 +127,6 @@
                     <table class="table">
                         <thead>
                             <tr>
-                                <th>Kode PR</th>
                                 <th>Nama Barang</th>
                                 <th>Satuan</th>
                                 <th>Qty PO</th>
@@ -141,9 +140,6 @@
                         <tbody id="purchase_order">
                             @foreach($po_detail as $detail)
                                 <tr>
-                                    <td>
-                                        <input type="text" class="form-control" name="kode_pr[]" value="{{ $detail->kode_pr }}" style="width: 110px;">
-                                    </td>
                                     <td>
                                         <input type="text" class="form-control" name="nama_barang[]" value="{{ $detail->nama_barang }}" style="width: 140px;">
                                     </td>
@@ -175,12 +171,12 @@
                         </tbody>
                         <tfoot>
                             <tr>
-                                <td colspan="7" class="text-end"><strong>Ongkir :</strong></td>
+                                <td colspan="6" class="text-end"><strong>Ongkir :</strong></td>
                                 <td><input type="number" class="form-control ongkir" name="ongkir[]" value="{{ old('ongkir', $po_header->ongkir) }}"></td>
                                 <td></td>
                             </tr>
                             <tr>
-                                <td colspan="7" class="text-end"><strong>Total :</strong></td>
+                                <td colspan="6" class="text-end"><strong>Total :</strong></td>
                                 <td><input type="number" class="form-control total" name="total[]" value="{{ old('nominal', $po_header->nominal) }}" readonly></td>
                                 <td></td>
                             </tr>
@@ -317,9 +313,6 @@
         document.getElementById('addRow').addEventListener('click', function() {
             const newRow = document.createElement('tr');
             newRow.innerHTML = `
-            <td>
-                <input type="text" class="form-control kode-pr" style="width: 110px;" name="kode_pr[]">
-            </td>
             <td>
                 <select class="form-select nama-barang" style="width: 140px;" name="nama_barang[]" required>
                     <option value="">Pilih Barang</option>

@@ -201,7 +201,6 @@ class PoController extends Controller
 
                 PoDetail::create([
                     'kode_po' => $kode_po,
-                    'kode_pr' => $request->kode_pr[$key],
                     'kode_barang' => $barang->kode_barang,
                     'nama_barang' => $namaBarang,
                     'satuan' => $request->satuan[$key],

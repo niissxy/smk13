@@ -164,7 +164,6 @@
             <thead>
                 <tr>
                     <th>No.</th>
-                    <th>Kode PR</th>
                     <th>Nama Barang</th>
                     <th>Satuan</th>
                     <th>Quantity PO</th>
@@ -178,7 +177,6 @@
                 @foreach ($poHeader->poDetail as $detail)
                 <tr>
                     <td>{{ $loop->iteration }}</td>
-                    <td>{{ $detail->kode_pr }}</td>
                     <td>{{ $detail->nama_barang }}</td>
                     <td>{{ $detail->satuan }}</td>
                     <td>{{ $detail->qty_po }}</td>
@@ -191,11 +189,11 @@
             </tbody>
             <tfoot>
                 <tr>
-                    <td colspan="7" class="text-end"><strong>Ongkir :</strong></td>
+                    <td colspan="6" class="text-end"><strong>Ongkir :</strong></td>
                     <td colspan="2"><p>Rp. {{ number_format($poHeader->ongkir, 0, ',', '.') }}</p></td>
                 </tr>
                 <tr>
-                    <td colspan="7" class="text-end"><strong>Total :</strong></td>
+                    <td colspan="6" class="text-end"><strong>Total :</strong></td>
                     <td colspan="2"><p>Rp. {{ number_format($poHeader->nominal, 0, ',', '.') }}</p></td>
                 </tr>
             </tfoot>

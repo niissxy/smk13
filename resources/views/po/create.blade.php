@@ -115,7 +115,6 @@
                         <table class="table">
                             <thead>
                                 <tr>
-                                    <th>Kode PR</th>
                                     <th>Nama Barang</th>
                                     <th>Satuan</th>
                                     <th>Qty PO</th>
@@ -134,7 +133,7 @@
                             <tfoot>
                                 <!-- Input Ongkir -->
                                 <tr>
-                                    <td colspan="7" class="text-end"><strong>Ongkir :</strong></td>
+                                    <td colspan="6" class="text-end"><strong>Ongkir :</strong></td>
                                     <td>
                                         <input type="number" class="form-control ongkir" value="0" required>
                                         <input type="hidden" class="ongkir_raw" name="ongkir" value="0">
@@ -145,7 +144,7 @@
 
                                 <!-- Total -->
                                 <tr>
-                                    <td colspan="7" class="text-end"><strong>Total :</strong></td>
+                                    <td colspan="6" class="text-end"><strong>Total :</strong></td>
                                     <td>
                                         <input type="text" class="form-control total_display" readonly>
                                         <!-- Tampilan -->
@@ -349,9 +348,6 @@
         document.getElementById('addRow').addEventListener('click', function() {
             const newRow = document.createElement('tr');
             newRow.innerHTML = `
-            <td>
-                <input type="text" class="form-control kode-pr" style="width: 110px;" name="kode_pr[]">
-            </td>
             <td>
                 <select class="form-select nama-barang" style="width: 140px;" name="nama_barang[]" required>
                     <option value="">Pilih Barang</option>
