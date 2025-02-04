@@ -239,8 +239,6 @@ return view('penerimaan.show', compact('penerimaan'));
             return redirect()->route('penerimaan.index')->with('error', 'Penerimaan not found');
         }   
 
-        $penerimaan->update($validatedData);
-
         $penerimaan->update([
             'tgl_penerimaan' => $request->tgl_penerimaan,
             'suplier' => $request->suplier,
