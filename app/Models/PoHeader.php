@@ -62,7 +62,7 @@ class PoHeader extends Model
             $poHeader = PoHeader::create([
                 'kode_po' => $kodePo,
                 'tgl_po' => $request->tgl_po,
-                'tgl_kirim' => $request->tgl_kirim,
+                'tgl_kirim' => $request->tgl_kirim ?? null,
                 'suplier' => $request->suplier,
                 'nominal' => $request->total[0],
                 'ongkir' => $request->ongkir[0],

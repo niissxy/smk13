@@ -37,8 +37,9 @@
                         <div class="row mb-3">
                             <label class="col-sm-2 col-form-label" for="kode_po">Kode PO</label>
                             <div class="col-sm-4">
-                                <input class="form-control @error('kode_po') is-invalid @enderror" name="kode_po" id="kode_po" required
-                                    maxlength="10" type="text" value="{{ $kodePo }}" readonly>
+                                <input class="form-control @error('kode_po') is-invalid @enderror" name="kode_po"
+                                    id="kode_po" required maxlength="10" type="text" value="{{ $kodePo }}"
+                                    readonly>
                                 @error('kode_po')
                                     <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
@@ -63,8 +64,12 @@
                             <label class="col-sm-2 col-form-label" for="tgl_kirim">Tanggal Kirim</label>
                             <div class="col-sm-4">
                                 <input class="form-control @error('tgl_kirim') is-invalid @enderror" name="tgl_kirim"
-                                    required type="date">
+                                    id="tgl_kirim" type="{{ old('tgl_kirim') ? 'date' : '' }}"
+                                    value="{{ old('tgl_kirim') ?? '' }}" onfocus="this.type='date'"
+                                    onblur="if(!this.value) this.type='';">
                             </div>
+
+
                         </div>
 
                         <div class="row mb-3">
@@ -147,9 +152,7 @@
                                     <td colspan="6" class="text-end"><strong>Total :</strong></td>
                                     <td>
                                         <input type="text" class="form-control total_display" readonly>
-                                        <!-- Tampilan -->
                                         <input type="hidden" class="total_raw" name="total" readonly>
-                                        <!-- Untuk dikirim ke database -->
                                     </td>
                                     <td></td>
                                 </tr>
