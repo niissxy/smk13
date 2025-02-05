@@ -67,11 +67,12 @@
                                                     </div>
                                                 </div> 
                                                 <div class="row mb-3">
-                                                  <label for="nik" class="col-sm-2 col-form-label">Stok</label>
+                                                  <label for="stok" class="col-sm-2 col-form-label">Stok</label>
                                                   <div class="col-sm-10">
-                                                      <input type="text" class="form-control"    value="{{ old('stok',$barang->stok) }}"  name="stok"  required autofocus>
-                                                    </div>
-                                                </div> 
+                                                      <input type="number" class="form-control" name="stok"
+                                                             value="{{ old('stok', $barang->stok) }}" required autofocus>
+                                                  </div>
+                                              </div>
                                                 <div class="row mb-3">
                                                   <label for="nik" class="col-sm-2 col-form-label">Harga Jual</label>
                                                   <div class="col-sm-10">
