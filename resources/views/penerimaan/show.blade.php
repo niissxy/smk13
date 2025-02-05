@@ -84,7 +84,13 @@
     </style>
 </head>
 <body>
-    <div class="container mt-5">
+<div class="container mt-5">
+        <div class="col-sm-2 d-flex align-items-center mb-3" style="gap: 10px; flex-wrap: nowrap;">
+            <img alt="AdminLTE Logo" class="brand-image" src="{{ asset('lte/src/assets/img/AdminLTELogo.png') }}" style="max-width: 45px; height: auto;">
+            <div class="d-flex align-items-center" style="white-space: nowrap;">
+                <strong>RPL SMKN 13 &nbsp; | &nbsp; Aplikasi Barang</strong>
+            </div>
+        </div>  
         <div class="text-start ">
             <h2>Laporan Penerimaan Barang</h2>
             <p><strong>Kode Penerimaan Barang :</strong> {{ $penerimaan->kode_penerimaan }}</p>

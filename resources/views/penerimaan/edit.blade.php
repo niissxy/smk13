@@ -34,9 +34,10 @@
             </div> <!--end::Header--> <!--begin::Form-->
 
 
-        <form action="{{ url('penerimaan') }}" enctype="multipart/form-data"
+        <form action="{{ route('penerimaan.update', $penerimaan->kode_penerimaan) }}" enctype="multipart/form-data"
             method="post">
             {{ csrf_field() }}
+            @method('PUT')
             <div class="card-body">
                 <div class="row mb-3">
                     <label class="col-sm-2 col-form-label" for="tgl_penerimaan">Tanggal Penerimaan</label>
@@ -90,7 +91,7 @@
                 </div>
 
                 <div class="row mb-3">
-                    <label class="col-sm-2 col-form-label" for="pic_penerimaan">PIC Penerimaan</label>
+                    <label class="col-sm-2 col-form-label" for="pic_penerima">PIC Penerimaan</label>
                     <div class="col-sm-4">
                         <input type="text" class="form-control" name="pic_penerima" value="{{ Auth::user()->name }}" readonly>
                     </div>
@@ -121,8 +122,11 @@
                     </div>                        
                 </div> <!--end::Body--> <!--begin::Footer-->
                 <div class="card-footer">
+                <form action="{{ route('penerimaan.update', $penerimaan->kode_penerimaan) }}" method="POST">
                 @csrf
+                @method('PUT')
                     <button type="submit" class="btn btn-warning">Save Changes</button>
+                </form>
                 </div>
                 <!-- <div class="card-header">
                     <table width="100%" border="0" cellpading="0" cellspacing="0">
@@ -169,7 +173,7 @@
                                 <td><input type="number" class="form-control" name="belum_terima[]" value="{{ old('belum_terima', $detail->belum_terima) }}" style="width: 80px;"></td>
                                 <td><input type="number" class="form-control" name="jumlah_terima[]" value="{{ old('jumlah_terima', $detail->jumlah_terima) }}" style="width: 80px;"></td>
                                 <td><input type="number" class="form-control" name="harga_beli[]" value="{{ old('harga_beli', $detail->harga_beli) }}" style="width: 100px;" readonly></td>
-                                <td><input type="number" class="form-control" name="diskon[]" value="{{ old('diskon', $detail->diskon) }}" readonly></td>a
+                                <td><input type="number" class="form-control" name="diskon[]" value="{{ old('diskon', $detail->diskon) }}" readonly></td>
                                 <td><input type="number" class="form-control" name="diskon_rp[]" value="{{ old('diskon_rp', $detail->diskon_rp) }}" style="width: 100px;" readonly></td>
                                 <td><input type="number" class="form-control" name="subtotal[]" value="{{ old('subtotal', $detail->subtotal) }}" style="width: 100px;" readonly></td>
                                 <td>

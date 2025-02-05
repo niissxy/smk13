@@ -7,6 +7,7 @@ use App\Models\PoDetail;
 use App\Models\User;
 use App\Models\Satuan;
 use App\Models\Suplier;
+use App\Models\PenerimaanBarang;
 use GuzzleHttp\RetryMiddleware;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
@@ -49,10 +50,23 @@ class PoController extends Controller
         $suplier2Items = DB::table('xtb_suplier2')->get();
         $suplier3Items = DB::table('xtb_suplier3')->get();
 
+        $lastPo = PoHeader::orderBy('kode_po', 'desc')->first();
+    
+        if ($lastPo) {
+            // Ambil angka setelah "PO" dari kode_po terakhir
+            $lastKodePoNumber = substr($lastPo->kode_po, 2); // Mengambil bagian setelah "PO"
+            $nextKodePoNumber = str_pad(intval($lastKodePoNumber) + 1, 3, '0', STR_PAD_LEFT); // Increment angka dan pad dengan 0
+            $kodePo = 'PO' . $nextKodePoNumber; // Format kode_po baru
+        } else {
+            // Jika belum ada kode_po sebelumnya, set kode_po pertama
+            $kodePo = 'PO001';
+        }
+
         return view('po.create', compact(
             'user',
             'po_header',
             'satuan',
+            'kodePo',
             'suplier',
             'suplier1Items',
             'suplier2Items',
@@ -64,6 +78,7 @@ class PoController extends Controller
     /**
      * Store a newly created resource in storage.
      */
+    // Controller Method
     public function store(Request $request)
     {
         try {
@@ -88,67 +103,13 @@ class PoController extends Controller
                 'ongkir.*' => 'required|numeric',
             ]);
 
-            DB::beginTransaction();
-
-            // Simpan Header PO
-            $poHeader = PoHeader::create([
-                'kode_po' => $request->kode_po,
-                'tgl_po' => $request->tgl_po,
-                'tgl_kirim' => $request->tgl_kirim,
-                'suplier' => $request->suplier,
-                'nominal' => $request->total[0],
-                'ongkir' => $request->ongkir[0],
-                'tipe_po' => $request->tipe_po,
-                'top' => $request->top,
-                'tipe_top' => $request->tipe_top,
-                'pic_terima' => $request->pic_terima,
-            ]);
-
-            if (!$poHeader) {
-                throw new \Exception('Gagal menyimpan header PO');
-            }
-
-            // Tentukan tabel stok berdasarkan suplier yang dipilih
-            $suplierTable = [
-                'suplier1' => 'xtb_suplier1',
-                'suplier2' => 'xtb_suplier2',
-                'suplier3' => 'xtb_suplier3',
-            ][$request->suplier];
-
-            // Proses Detail PO
-            foreach ($request->nama_barang as $key => $namaBarang) {
-                // Ambil data barang dari tabel supplier berdasarkan kode_pr
-                $barang = DB::table($suplierTable)
-                    ->where('nama_barang', $namaBarang) // Mencari berdasarkan kode_pr
-                    ->first();
-
-                if (!$barang) {
-                    throw new \Exception("Barang tidak ditemukan untuk nama barang {$namaBarang}");
-                }
-
-                // Insert detail PO
-                PoDetail::create([
-                    'kode_po' => $poHeader->kode_po,
-                    'kode_pr' => $request->kode_pr[$key],
-                    'kode_barang' => $barang->kode_barang,
-                    'nama_barang' => $namaBarang,
-                    'satuan' => $barang->satuan,
-                    'qty_po' => $request->qty_po[$key],
-                    'diskon' => $barang->diskon,
-                    'diskon_rp' => $request->diskon_rp[$key],
-                    'harga_beli' => $request->harga_beli[$key],  // Ambil harga dari request
-                    'subtotal' => $request->subtotal[$key],  // Hitung subtotal
-                ]);
-            }
-
-            DB::commit();
+            // Panggil method createPoHeaderWithDetails untuk menyimpan PO Header dan Detail
+            $poHeader = PoHeader::createPoHeaderWithDetails($request);
 
             return redirect()->route('po.index')
                 ->with('success', 'Purchase Order berhasil disimpan.');
         } catch (\Exception $e) {
-            DB::rollBack();
             Log::error('Terjadi kesalahan: ' . $e->getMessage());
-
             return redirect()->back()
                 ->withInput()
                 ->with('error', 'Gagal menyimpan PO: ' . $e->getMessage());
@@ -206,8 +167,14 @@ class PoController extends Controller
         try {
             DB::beginTransaction();
 
-            // Update PO Header
             $poHeader = PoHeader::where('kode_po', $kode_po)->first();
+
+            $suplierTable = [
+                'suplier1' => 'xtb_suplier1',
+                'suplier2' => 'xtb_suplier2',
+                'suplier3' => 'xtb_suplier3',
+            ][$request->suplier];
+
             
             if (!$poHeader) {
                 return redirect()->route('po.index')->with('error', 'Purchase Order not found');
@@ -225,14 +192,17 @@ class PoController extends Controller
                 'pic_terima' => auth()->user()->name,
             ]);
 
-            // Delete existing details and recreate
             PoDetail::where('kode_po', $kode_po)->delete();
 
-            // Recreate PO Details
             foreach ($request->nama_barang as $key => $namaBarang) {
+
+                $barang = DB::table($suplierTable)
+                    ->where('nama_barang', $namaBarang) // Mencari berdasarkan nama_barang
+                    ->first();
+
                 PoDetail::create([
                     'kode_po' => $kode_po,
-                    'kode_pr' => $request->kode_pr[$key],
+                    'kode_barang' => $barang->kode_barang,
                     'nama_barang' => $namaBarang,
                     'satuan' => $request->satuan[$key],
                     'qty_po' => $request->qty_po[$key],
@@ -258,17 +228,24 @@ class PoController extends Controller
     public function destroy(string $kode_po)
     {
         try {
-            DB::beginTransaction();
+
+            $isUsed = PenerimaanBarang::where('kode_po', $kode_po)->exists();
+
+            if ($isUsed) {
+                return redirect()->route('po.index')->with('error', 'Gagal menghapus PO: PO ini sudah digunakan dalam transaksi penerimaan barang.');
+            }
+
+            else {
+                DB::beginTransaction();
     
-            // Delete PoDetail records associated with the PoHeader
-            PoDetail::where('kode_po', $kode_po)->delete();
+                PoDetail::where('kode_po', $kode_po)->delete();
     
-            // Delete PoHeader record
-            PoHeader::where('kode_po', $kode_po)->delete();
-    
-            DB::commit();
-    
-            return redirect()->route('po.index')->with('success', 'Data PO barang berhasil dihapus.');
+                PoHeader::where('kode_po', $kode_po)->delete();
+        
+                DB::commit();
+        
+                return redirect()->route('po.index')->with('success', 'Data PO barang berhasil dihapus.');
+            }
     
         } catch (\Exception $e) {
             DB::rollBack();
@@ -279,7 +256,6 @@ class PoController extends Controller
 
     public function getSupplierItems($supplier)
     {
-        // Sesuaikan dengan struktur database Anda
         $items = DB::table('barang')
             ->where('supplier', $supplier)
             ->select('kode_barang', 'nama_barang', 'harga_beli', 'stok', 'disc')
