@@ -48,7 +48,7 @@ class DistribusiController extends Controller
 {
     try {
         $request->validate([
-            'kode' => 'required|string|max:255|unique:distribusi_header',
+            // 'kode' => 'required|string|max:255|unique:distribusi_header',
             'tanggal' => 'required|date',
             'gudang_tujuan' => 'required|string',
             'keterangan_header' => 'required|string|max:255',

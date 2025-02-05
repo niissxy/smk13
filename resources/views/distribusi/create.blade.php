@@ -46,7 +46,7 @@
                                 <form action="{{ url('distribusi') }}" enctype="multipart/form-data" method="post">
                                 {{ csrf_field() }}
                                 <p>
-                                <div class="row mb-3">
+                                {{-- <div class="row mb-3">
                                     <label class="col-sm-2 col-form-label" for="kode">Kode</label>
                                     <div class="col-sm-10">
                                         <input autofocus
@@ -54,7 +54,7 @@
                                             name="kode" required type="text"
                                             value="{{ old('kode', '') }}">
                                     </div>
-                                </div>
+                                </div> --}}
                                 
                                 <div class="row mb-3">
                                     <label class="col-sm-2 col-form-label" for="tanggal">Tanggal</label>
@@ -240,6 +240,7 @@
 
             // Menambahkan baris baru ke tabel
             distribusiDetail.appendChild(newRow);
+            
 
             // Menambahkan event listener untuk tombol delete pada baris baru
             const deleteButton = newRow.querySelector('.delete-row-btn');
