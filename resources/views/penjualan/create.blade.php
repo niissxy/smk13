@@ -48,15 +48,6 @@
                                 <form action="{{ url('penjualan') }}" enctype="multipart/form-data" method="post">
                                 {{ csrf_field() }}
                                 <p>
-                                <div class="row mb-3">
-                                    <label class="col-sm-2 col-form-label" for="kode">Kode Penjualan</label>
-                                    <div class="col-sm-10">
-                                        <input autofocus
-                                            class="form-control @error('kode') is-invalid @enderror"
-                                            name="kode" required type="text"
-                                            value="{{ old('kode', '') }}">
-                                    </div>
-                                </div>
                                 
                                 <div class="row mb-3">
                                     <label class="col-sm-2 col-form-label" for="tanggal">Tanggal</label>
@@ -73,9 +64,7 @@
                                     <div class="col-sm-10">
                                         <select class="form-select" name="gudang_asal" id="gudang_asal">
                                             <option value="">-- Pilih Gudang --</option>
-                                            <option value="gudang1" {{ old('gudang_asal') == 'gudang1' ? 'selected' : '' }}>Gudang 1</option>
-                                            <option value="gudang2" {{ old('gudang_asal') == 'gudang2' ? 'selected' : '' }}>Gudang 2</option>
-                                            <option value="gudang3" {{ old('gudang_asal') == 'gudang3' ? 'selected' : '' }}>Gudang 3</option>
+                                            <option value="gudang" {{ old('gudang_asal') == 'Gudang Utama' ? 'selected' : '' }}>Gudang Utama</option>
                                         </select>
                                     </div>
                                 </div>
@@ -104,10 +93,6 @@
                                 </div> 
 
                             </div> <!--end::Body--> <!--begin::Footer-->
-                        <!-- Main Save Button -->
-                        <div class="card-footer">
-                            <button type="submit" class="btn btn-warning">Save</button>
-                        </div>
                         
                         <div class="card-header">
                             <table width="100%" border="0" cellpading="0" cellspacing="0">
@@ -156,13 +141,31 @@
                                     </tr>
                                 </tbody>
                                 
-                            </table>  
+                            </table>
+                            <div class="row mb-3">
+                                <label class="col-sm-2 col-form-label" for="diskon_persen">Diskon (%)</label>
+                                <div class="col-sm-10">
+                                    <input type="number" 
+                                        class="form-control" 
+                                        id="diskon_persen" 
+                                        name="diskon_persen" 
+                                        value="diskon">
+                                </div>
+                            </div>                            
+                            
                             <div class="mt-3">
-                                <p id="subtotal">Subtotal: Rp <span id="subtotal-value">{{ number_format(0, 0, '.', ',') }}</span></p>
+                                <p id="subtotal">Subtotal: Rp <span id="subtotal-value" >{{ number_format(0, 0, '.', ',') }}</span></p>
                                 <p id="discount">Diskon: Rp <span id="discount-value">{{ number_format(0, 0, '.', ',') }}</span></p>
                                 <p id="total">Total: Rp <span id="total-value">{{ number_format(0, 0, '.', ',') }}</span></p>
-                                <input type="hidden" name="total" id="hiddenTotal">
-                                <input type="hidden" name="diskon" id="hiddenDiskon">
+                                <input type="hidden" id="hiddenSubtotal" name="subtotal">
+                                <input type="hidden" id="hiddenDiskonPersen" name="diskon_persen">
+                                <input type="hidden" id="hiddenDiskon" name="diskon">
+                                <input type="hidden" id="hiddenTotal" name="total">
+
+                            </div>
+                            <!-- Main Save Button -->
+                            <div class="card-footer">
+                                <button type="submit" class="btn btn-success">Save</button>
                             </div>
                             
                             
@@ -184,7 +187,7 @@
 @endsection
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script> 
 <script>
-    document.addEventListener('DOMContentLoaded', function () {
+document.addEventListener('DOMContentLoaded', function () {
     const gudangSelect = document.getElementById('gudang_asal');
     const customerSelect = document.getElementById('customer_name');
     const penjualanDetail = document.getElementById('penjualan_detail');
@@ -194,16 +197,12 @@
     const totalElement = document.getElementById('total');
     
     const gudangData = {
-        gudang1: @json($gudang1Items), // Data barang untuk Gudang 1
-        gudang2: @json($gudang2Items), // Data barang untuk Gudang 2
-        gudang3: @json($gudang3Items), // Data barang untuk Gudang 3
+        gudang: @json($gudangItems)
     };
 
     // Data stok berdasarkan Gudang (pastikan ini sesuai dengan struktur data yang dikirim dari backend)
     const stokData = {
-        gudang1: @json($stokGudang1),  // Stok dari xtb_stok1 untuk Gudang 1
-        gudang2: @json($stokGudang2),  // Stok dari xtb_stok2 untuk Gudang 2
-        gudang3: @json($stokGudang3),  // Stok dari xtb_stok3 untuk Gudang 3
+        gudang: @json($stokGudang)
     };
 
     const customerDiscounts = @json($customers->pluck('diskon', 'customer_name'));
@@ -214,11 +213,23 @@
         selectElement.innerHTML = '<option value="">-- Pilih Kode Barang --</option>';
 
         if (gudangData[selectedGudang]) {
+            let selectedItems = [];
+            const kodeBarangDropdowns = penjualanDetail.querySelectorAll('.kode_barang');
+            // Ambil barang yang sudah dipilih di baris lainnya
+            kodeBarangDropdowns.forEach(dropdown => {
+                if (dropdown.value) {
+                    selectedItems.push(dropdown.value); // Masukkan barang yang sudah dipilih ke dalam array
+                }
+            });
+
+            // Hanya tampilkan barang yang belum dipilih
             gudangData[selectedGudang].forEach(item => {
-                const option = document.createElement('option');
-                option.value = item.kode_barang;
-                option.textContent = `${item.kode_barang} - ${item.nama_barang}`;
-                selectElement.appendChild(option);
+                if (!selectedItems.includes(item.kode_barang)) { // Jika barang belum dipilih
+                    const option = document.createElement('option');
+                    option.value = item.kode_barang;
+                    option.textContent = `${item.kode_barang} - ${item.nama_barang}`;
+                    selectElement.appendChild(option);
+                }
             });
         }
     }
@@ -264,23 +275,43 @@
         for (let i = 0; i < quantityInputs.length; i++) {
             const quantity = parseFloat(quantityInputs[i].value) || 0;
             const harga = parseFloat(hargaInputs[i].value) || 0;
-
             subtotal += quantity * harga;
         }
 
-        const discountPercentage = parseFloat(customerDiscounts[customerSelect.value]) || 0;
+        // Get discount percentage from input
+        const discountInput = document.getElementById('diskon_persen');
+        let discountPercentage = parseFloat(discountInput.value) || 0;
+
+        // Menghitung diskon dan total
         const discount = (subtotal * discountPercentage) / 100;
         const total = subtotal - discount;
 
-        subtotalElement.textContent = `Subtotal: Rp ${subtotal.toFixed(2)}`;
-        discountElement.textContent = `Diskon (${discountPercentage}%): Rp ${discount.toFixed(2)}`;
-        totalElement.textContent = `Total: Rp ${total.toFixed(2)}`;
+        // Update display values
+        document.getElementById('subtotal-value').textContent = subtotal.toLocaleString('id-ID');
+        document.getElementById('discount-value').textContent = discount.toLocaleString('id-ID');
+        document.getElementById('total-value').textContent = total.toLocaleString('id-ID');
 
-        // Set the hidden input fields to send the values to the backend
+        // Update hidden inputs
+        document.getElementById('hiddenSubtotal').value = subtotal.toFixed(2);
         document.getElementById('hiddenTotal').value = total.toFixed(2);
         document.getElementById('hiddenDiskon').value = discount.toFixed(2);
+        document.getElementById('hiddenDiskonPersen').value = discountPercentage;
     }
 
+    // Add event listener for discount input (allow custom discount changes)
+    const discountInput = document.getElementById('diskon_persen');
+    discountInput.addEventListener('input', calculateTotals);
+
+    // Update customer selection event to show discount but not reset the input value
+    customerSelect.addEventListener('change', function() {
+        const defaultDiscount = parseFloat(customerDiscounts[this.value]) || 0;
+
+        // Only set default discount if input is empty, otherwise keep user input
+        if (discountInput.value === '') {
+            discountInput.value = defaultDiscount;
+        }
+        calculateTotals();
+    });
 
     // Event listener untuk mengganti gudang
     gudangSelect.addEventListener('change', function () {
@@ -290,9 +321,6 @@
             updateRowData(dropdown); // Update data baris pertama
         });
     });
-
-    // Event listener untuk mengganti customer
-    customerSelect.addEventListener('change', calculateTotals);
 
     // Event listener untuk menambah row baru
     addRowBtn.addEventListener('click', function () {
@@ -349,7 +377,8 @@
     if (firstKodeBarangDropdown) {
         updateRowData(firstKodeBarangDropdown); // Memastikan row pertama terisi otomatis
     }
-
 });
+
+
 
 </script>

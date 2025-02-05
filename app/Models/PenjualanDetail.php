@@ -26,6 +26,10 @@ class PenjualanDetail extends Model
     protected $table = 'penjualan_detail';
 
     public $timestamps = false;
+
+    protected $primaryKey = 'kode'; // Jika bukan 'id', pastikan ini benar
+    public $incrementing = true; // Pastikan auto-increment aktif
+    protected $keyType = 'int'; // Jika `kode` adalah integer
 }
 
 

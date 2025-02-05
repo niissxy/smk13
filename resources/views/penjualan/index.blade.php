@@ -41,7 +41,7 @@
                                     <tr>
                                     <td>
                                         <div align="">
-                                            <a href="{{url('penjualan/create')}}" class="btn btn-warning btn-sm">
+                                            <a href="{{url('penjualan/create')}}" class="btn btn-primary btn-sm">
                                                 <span class="bi bi-plus-circle" style="font-size: 16px"> Tambah Data</span> </a>
                                         </div>
                                     </td>
@@ -71,10 +71,10 @@
                                         <tr>
                                             <td>{{ $loop->iteration }}</td>
                                             <td>{{ $item->kode }}</td>
-                                            <td>{{ $item->tanggal }}</td>
+                                            <td>{{ date('d/m/Y', strtotime($item->tanggal)) }}</td>
                                             <td>{{ $item->gudang_asal }}</td>
                                             <td>{{ $item->customer_name }}</td>
-                                            <td>{{ 'Rp. ' . number_format($item->totalTransaksi, 0, ',', '.') }}</td>
+                                            <td>{{ 'Rp. ' . number_format($item->total, 0, ',', '.') }}</td>
                                             <td>{{ $item->keterangan_header }}</td>
                                             <td align="middle">
                                                 &nbsp;&nbsp;
@@ -84,6 +84,10 @@
                                                 &nbsp;&nbsp;
                                                 <a href="{{ route('penjualan.show', $item->kode) }}" class="btn btn-outline-primary bi bi-printer">
                                                 </a>
+                                                &nbsp;&nbsp;
+                                                <a class="btn btn-outline-success"
+                                                    href="{{ url('penjualan/' . $item->kode . '/edit') }}">
+                                                    <span class="bi bi-pencil-square" ></span></a>
                                             </td>
                                         </tr>
                                         @endforeach

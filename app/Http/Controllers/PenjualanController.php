@@ -21,29 +21,8 @@ class PenjualanController extends Controller
     {
         $penjualan = PenjualanHeader::with(['penjualanDetail', 'customer'])->get(); // Ambil data header, detail, dan customer
     
-        foreach ($penjualan as $header) {
-            $totalTransaksi = 0;
-    
-            // Hitung total transaksi dari penjualan_detail
-            if ($header->penjualanDetail) {
-                foreach ($header->penjualanDetail as $detail) {
-                    $totalTransaksi += $detail->quantity * $detail->harga;
-                }
-            }
-    
-            // Ambil diskon dari customer terkait
-            $diskon = 0;
-            if ($header->customer) {
-                $diskon = $totalTransaksi * $header->customer->diskon / 100; // Diskon dalam persen
-            }
-    
-            // Kurangi total transaksi dengan diskon
-            $header->totalTransaksi = $totalTransaksi - $diskon;
-        }
-    
         return view('penjualan.index', compact('penjualan'));
     }
-   
     
 
     /**
@@ -52,28 +31,15 @@ class PenjualanController extends Controller
     public function create()
     {
         $barang = Barang::all();
-        $stokGudang1 = DB::table('xtb_stok1')->get();
-        $stokGudang2 = DB::table('xtb_stok2')->get();
-        $stokGudang3 = DB::table('xtb_stok3')->get();
+        $stokGudang = DB::table('xtb_stok')->get();
         $customers = Customer::all();
         $penjualan_detail = PenjualanDetail::all();
         $penjualan = Penjualan::all();
         
-        $gudang1Items = DB::table('xtb_gudang1')
-            ->join('xtb_barang', 'xtb_gudang1.kode_barang', '=', 'xtb_barang.kode_barang')
-            ->select('xtb_gudang1.kode_barang', 'xtb_barang.nama_barang', 'xtb_gudang1.stok', 'xtb_barang.harga_jual')
+        $gudangItems = DB::table('xtb_barang')
+            ->select('kode_barang', 'nama_barang', 'stok', 'harga_jual')
             ->get();
-
-        $gudang2Items = DB::table('xtb_gudang2')
-            ->join('xtb_barang', 'xtb_gudang2.kode_barang', '=', 'xtb_barang.kode_barang')
-            ->select('xtb_gudang2.kode_barang', 'xtb_barang.nama_barang', 'xtb_gudang2.stok', 'xtb_barang.harga_jual')
-            ->get();
-
-        $gudang3Items = DB::table('xtb_gudang3')
-            ->join('xtb_barang', 'xtb_gudang3.kode_barang', '=', 'xtb_barang.kode_barang')
-            ->select('xtb_gudang3.kode_barang', 'xtb_barang.nama_barang', 'xtb_gudang3.stok', 'xtb_barang.harga_jual')
-            ->get();
-        return view('penjualan.create', compact('penjualan_detail', 'penjualan', 'customers', 'barang', 'gudang1Items', 'gudang2Items', 'gudang3Items', 'stokGudang1', 'stokGudang2', 'stokGudang3'));
+        return view('penjualan.create', compact('penjualan_detail', 'penjualan', 'customers', 'barang', 'gudangItems','stokGudang'));
     }
 
     /**
@@ -84,9 +50,8 @@ class PenjualanController extends Controller
     try {
         // Validasi input
         $request->validate([
-            'kode' => 'required|string|max:20',
             'tanggal' => 'required|date',
-            'gudang_asal' => 'required|string|in:gudang1,gudang2,gudang3',
+            'gudang_asal' => 'required|string|in:gudang',
             'customer_name' => 'required|string|max:255',
             'kode_barang' => 'required|array',
             'kode_barang.*' => 'required|string|max:20',
@@ -94,41 +59,46 @@ class PenjualanController extends Controller
             'quantity.*' => 'required|numeric|min:1',
             'harga' => 'required|array',
             'harga.*' => 'required|numeric|min:0',
+            'subtotal' => 'nullable|numeric|min:0', // Tambahkan subtotal
+            'diskon_persen' => 'nullable|numeric|min:0|max:100', // Diskon dalam persen
+            'diskon' => 'nullable|numeric|min:0', // Diskon dalam rupiah
+            'total' => 'required|numeric|min:0', // Total setelah diskon
         ]);
+        
 
         DB::beginTransaction();
 
         // Simpan Header
-        $penjualanHeader = PenjualanHeader::create([
-            'kode' => $request->kode,
-            'tanggal' => $request->tanggal,
-            'gudang_asal' => $request->gudang_asal,
-            'customer_name' => $request->customer_name,
-            'keterangan_header' => $request->keterangan_header,
-            'total' => $request->total,
-            'diskon' => $request->diskon,
-        ]);
+        $penjualanHeader = PenjualanHeader::create($request->only([
+            'tanggal', 'gudang_asal', 'customer_name', 'keterangan_header', 'diskon_persen', 'diskon', 'subtotal', 'total'
+        ]));
+        
+        $penjualanHeader->save();
 
-        if (!$penjualanHeader) {
-            throw new \Exception('Gagal menyimpan header penjualan');
+        // Pastikan kita mendapatkan kode yang benar dari header yang baru dibuat
+        $penjualanHeader->refresh(); // Memastikan mendapatkan nilai terbaru
+        $kodePenjualan = $penjualanHeader->kode;
+
+        if (!$kodePenjualan) {
+            throw new \Exception('Gagal mendapatkan kode penjualan');
         }
 
         // Tentukan tabel stok berdasarkan gudang_asal
-        $stockTable = 'xtb_stok' . substr($request->gudang_asal, -1);
+        $stockTable = 'xtb_stok';
 
         // Proses Detail
         foreach ($request->kode_barang as $key => $kode_barang) {
             $barang = DB::table($stockTable)
-            ->where('kode_barang', $kode_barang)
-            ->where('stok', '>=', $request->quantity[$key])
-            ->lockForUpdate()
-            ->first(); // pastikan menggunakan first(), bukan get()
+                ->where('kode_barang', $kode_barang)
+                ->where('stok', '>=', $request->quantity[$key])
+                ->lockForUpdate()
+                ->first();
 
             if (!$barang) {
-                throw new \Exception("Stok barang tidak mencukupi");
+                throw new \Exception("Stok barang tidak mencukupi untuk {$kode_barang}");
             }
 
-            $requestedQuantity = (int)$request->quantity[$key];
+            $requestedQuantity = (int) $request->quantity[$key];
             if ($barang->stok < $requestedQuantity) {
                 throw new \Exception("Stok tidak mencukupi untuk {$kode_barang}. Tersedia: {$barang->stok}, Diminta: {$requestedQuantity}");
             }
@@ -140,12 +110,13 @@ class PenjualanController extends Controller
                     'stok' => DB::raw("stok - {$requestedQuantity}"),
                 ]);
 
-            // Insert detail penjualan
+            
+
+            // Insert detail penjualan dengan kode dari header
             DB::table('penjualan_detail')->insert([
-                'kode' => $penjualanHeader->kode,
+                'kode' => $kodePenjualan, // Menggunakan kode dari penjualan_header
                 'kode_barang' => $kode_barang,
                 'nama_barang' => $request->nama_barang[$key],
-                'stok' => $barang->stok - $requestedQuantity,
                 'quantity' => $requestedQuantity,
                 'harga' => $request->harga[$key],
                 'keterangan_detail' => $request->keterangan_detail[$key] ?? null,
@@ -167,6 +138,7 @@ class PenjualanController extends Controller
             ->with('error', 'Gagal menyimpan: ' . $e->getMessage());
     }
 }
+
 
 
 
@@ -209,127 +181,158 @@ class PenjualanController extends Controller
  */
 public function edit(string $kode)
 {
-    $penjualanHeader = PenjualanHeader::where('kode', $kode)->first();
-    $penjualanDetail = PenjualanDetail::where('kode', $kode)->get();
+    $penjualanHeader = PenjualanHeader::where('kode', $kode)->firstOrFail();
+    $penjualanDetail = PenjualanDetail::where('kode', $kode)
+        ->join('xtb_stok', 'penjualan_detail.kode_barang', '=', 'xtb_stok.kode_barang')
+        ->select('penjualan_detail.*', 'xtb_stok.stok')
+        ->get();
     $customers = Customer::all();
 
     // Ambil diskon persentase dari customer yang dipilih
-    $customer = Customer::where('customer_name', $penjualanHeader->customer_name)->first();
-    $diskonPersen = $customer ? $customer->diskon : 0;
+    $diskonPersen = $penjualanHeader->diskon_persen ?? 0;
 
-    // Ambil data barang dari gudang yang dipilih dan stok
-    $stockTable = 'xtb_stok' . substr($penjualanHeader->gudang_asal, -1);
-    $barangItems = DB::table($stockTable)
-        ->join('xtb_' . $penjualanHeader->gudang_asal, $stockTable . '.kode_barang', '=', 'xtb_' . $penjualanHeader->gudang_asal . '.kode_barang')
-        ->select($stockTable . '.kode_barang', $stockTable . '.stok as stok', 'xtb_' . $penjualanHeader->gudang_asal . '.harga_jual', 'xtb_' . $penjualanHeader->gudang_asal . '.nama_barang')
-        ->get();
+    // Buat array quantity berdasarkan kode barang
+    $quantity = [];
+    foreach ($penjualanDetail as $detail) {
+        $quantity[$detail->kode_barang] = $detail->quantity;
+    }
 
     return view('penjualan.edit', compact(
         'penjualanHeader',
         'penjualanDetail',
         'customers',
-        'barangItems',
-        'diskonPersen'
+        'diskonPersen',
+        'quantity' // Tambahkan variabel ini ke view
     ));
 }
 
-public function update(Request $request, $kode)
+
+
+
+public function update(Request $request, string $kode) 
 {
+
+    // dd($request->all());
+
     try {
         DB::beginTransaction();
 
-        Log::info('Request Data:', $request->all());
-        Log::info('Memulai proses update penjualan:', ['kode' => $kode]);
+        // Validasi request
+        if (!$request->has('quantity') || !is_array($request->quantity)) {
+            throw new \Exception("Data barang tidak ditemukan atau tidak valid.");
+        }
+
+        // Cari header penjualan
+        $penjualanHeader = PenjualanHeader::where('kode', $kode)->firstOrFail();
+
+        // Update informasi header penjualan
+        $subtotalBaru = 0;
+        foreach ($request->quantity as $detailId => $qty) {
+            $kodeBarang = $request->kode_barang[$detailId] ?? null;
+            $hargaBarang = $request->harga[$kodeBarang] ?? 0; // Ambil harga berdasarkan kode_barang
+            $subtotalBaru += $qty * $hargaBarang;
+        }
+
+
+        // Hitung diskon dan total baru
+        $diskon = $request->diskon_persen ? ($subtotalBaru * $request->diskon_persen / 100) : 0;
+        $totalBaru = $subtotalBaru - $diskon;
 
         // Update header penjualan
-        $penjualanHeader = PenjualanHeader::findOrFail($kode);
-        $penjualanHeader->tanggal = $request->tanggal;
-        $penjualanHeader->gudang_asal = $request->gudang_asal;
-        $penjualanHeader->customer_name = $request->customer_name ?? '';
-        $penjualanHeader->keterangan_header = $request->keterangan_header;
-        $penjualanHeader->save();
+        $penjualanHeader->update([
+            'tanggal' => $request->tanggal,
+            'gudang_asal' => $request->gudang_asal,
+            'customer_name' => $request->customer_name ?? '',
+            'keterangan_header' => $request->keterangan_header ?? '',
+            'diskon_persen' => $request->diskon_persen ?? 0,
+            'subtotal' => $subtotalBaru,
+            'diskon' => $diskon,
+            'total' => $totalBaru,
+        ]);
 
-        Log::info('Header penjualan berhasil disimpan:', $penjualanHeader->toArray());
+        // Menangani barang yang dihapus
+        if ($request->has('deleted_barang')) {
+            foreach ($request->deleted_barang as $kodeBarang) {
+                $deletedQty = PenjualanDetail::where('kode', $kode)
+                                             ->where('kode_barang', $kodeBarang)
+                                             ->value('quantity');
 
-        // Tentukan tabel stok berdasarkan gudang asal
-        $stockTable = match ($request->gudang_asal) {
-            'gudang1' => 'xtb_stok1',
-            'gudang2' => 'xtb_stok2',
-            'gudang3' => 'xtb_stok3',
-        };
+                if ($deletedQty) {
+                    // Kembalikan stok barang
+                    DB::table('xtb_stok')
+                        ->where('kode_barang', $kodeBarang)
+                        ->increment('stok', $deletedQty);
+                }
 
-        // Loop untuk setiap barang yang diupdate
-        foreach ($request->kode_barang as $key => $kodeBarang) {
-            if (!$kodeBarang) continue;
-
-            // Ambil data barang untuk stok dan harga jual
-            $barang = DB::table($stockTable)
-                ->where('kode_barang', $kodeBarang)
-                ->lockForUpdate()
-                ->first();
-
-            if (!$barang) {
-                throw new \Exception("Barang {$kodeBarang} tidak ditemukan di {$stockTable}");
-            }
-
-            $quantityBaru = (int) $request->quantity[$key];
-            $quantityLama = PenjualanDetail::where('kode', $kode)
-                ->where('kode_barang', $kodeBarang)
-                ->value('quantity') ?? 0;
-
-            // Hitung stok baru setelah penjualan
-            $stokBaru = $barang->stok + $quantityLama - $quantityBaru;
-            if ($stokBaru < 0) {
-                throw new \Exception("Stok barang {$kodeBarang} tidak mencukupi");
-            }
-
-            // Update stok barang
-            DB::table($stockTable)
-                ->where('kode_barang', $kodeBarang)
-                ->update(['stok' => $stokBaru]);
-
-            Log::info("Stok barang {$kodeBarang} berhasil diperbarui ke {$stokBaru}");
-
-            // Update detail penjualan
-            $penjualanDetail = PenjualanDetail::where('kode', $kode)
-                ->where('kode_barang', $kodeBarang)
-                ->first();
-
-            if ($penjualanDetail) {
-                $penjualanDetail->update([
-                    'kode_barang' => $kodeBarang,
-                    'nama_barang' => $request->nama_barang[$key],
-                    'stok' => $stokBaru,
-                    'quantity' => $quantityBaru,
-                    'harga' => $request->harga[$key],
-                    'keterangan_detail' => $request->keterangan[$key] ?? '',
-                ]);
-                Log::info("Detail barang {$kodeBarang} berhasil diperbarui");
-            } else {
-                PenjualanDetail::create([
-                    'kode' => $kode,
-                    'kode_barang' => $kodeBarang,
-                    'nama_barang' => $request->nama_barang[$key],
-                    'stok' => $stokBaru,
-                    'quantity' => $quantityBaru,
-                    'harga' => $request->harga[$key],
-                    'keterangan_detail' => $request->keterangan[$key] ?? '',
-                ]);
-                Log::info("Detail barang {$kodeBarang} berhasil ditambahkan");
+                // Hapus detail penjualan
+                PenjualanDetail::where('kode', $kode)
+                               ->where('kode_barang', $kodeBarang)
+                               ->delete();
             }
         }
 
+        foreach ($request->detail_id as $detailId) {
+            $kodeBarang = $request->kode_barang[$detailId] ?? null;
+    
+            if (empty($kodeBarang)) {
+                Log::error("Kode Barang tidak ditemukan! ID={$detailId}, Kode Penjualan={$kode}");
+                continue;
+            }
+    
+            // Ambil detail penjualan dengan query manual
+            $detail = DB::table('penjualan_detail')
+                ->where('id', $detailId)
+                ->where('kode_barang', $kodeBarang)
+                ->where('kode', $kode)
+                ->first(); // Gunakan first() karena query builder mengembalikan stdClass, bukan model
+    
+            if (!$detail) {
+                Log::error("Detail penjualan tidak ditemukan! ID={$detailId}, Kode Penjualan={$kode}, Kode Barang={$kodeBarang}");
+                continue;
+            }
+    
+            // Ambil quantity baru atau tetap gunakan yang lama jika tidak berubah
+            $newQuantity = $request->quantity[$detailId] ?? $detail->quantity;
+            $newKeteranganDetail = $request->keterangan_detail[$detailId] ?? $detail->keterangan_detail;
+            $oldQuantity = $detail->quantity;
+    
+            // Update detail penjualan dengan query manual
+            $updated = DB::table('penjualan_detail')
+                ->where('id', $detailId)
+                ->update(['quantity' => $newQuantity, 'keterangan_detail' => $newKeteranganDetail], );
+    
+            if ($updated) {
+                Log::info("Update Detail Berhasil: ID={$detailId}, Kode={$kode}, Kode Barang={$kodeBarang}, Old Qty={$oldQuantity}, New Qty={$newQuantity}");
+    
+                // Update stok hanya jika quantity berubah
+                $selisihQuantity = $newQuantity - $oldQuantity;
+                if ($selisihQuantity != 0) {
+                    DB::table('xtb_stok')
+                        ->where('kode_barang', $kodeBarang)
+                        ->update([
+                            'stok' => DB::raw("stok - ($selisihQuantity)")
+                        ]);
+    
+                    Log::info("Update Stok: Kode={$kode}, Kode Barang={$kodeBarang}, Selisih={$selisihQuantity}");
+                }
+            } else {
+                Log::error("Gagal update detail penjualan! ID={$detailId}, Kode Penjualan={$kode}");
+            }
+        }
+
+        
+
+        \Log::info('Request Data:', $request->all());
+
         DB::commit();
-        Log::info('Transaksi berhasil disimpan');
 
         return redirect()->route('penjualan.index')->with('success', 'Data penjualan berhasil diperbarui.');
     } catch (\Exception $e) {
         DB::rollBack();
-        Log::error('Error updating penjualan: ' . $e->getMessage());
+        \Log::error("Error updating penjualan: " . $e->getMessage());
         return redirect()->back()->with('error', 'Gagal memperbarui data: ' . $e->getMessage());
     }
 }
-
 
 
 
@@ -353,7 +356,7 @@ public function destroy(string $kode)
         $penjualanDetails = PenjualanDetail::where('kode', $kode)->get();
 
         // Tentukan tabel stok berdasarkan gudang_asal
-        $stockTable = 'xtb_stok' . substr($penjualanHeader->gudang_asal, -1);
+        $stockTable = 'xtb_stok';
 
         // Kembalikan stok untuk setiap barang yang ada di penjualan detail
         foreach ($penjualanDetails as $detail) {
@@ -389,5 +392,7 @@ public function destroy(string $kode)
             ->with('error', 'Gagal menghapus data penjualan: ' . $e->getMessage());
     }
 }
+
+
 
 }
