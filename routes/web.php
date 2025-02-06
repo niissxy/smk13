@@ -129,6 +129,11 @@ Route::post('/get-supplier-items/{supplier}', [PoController::class, 'getSupplier
 
 //gudang
 Route::get('gudang', [GudangController::class, 'index'])->name('gudang.index');
+Route::get('/check-barang', function (Request $request) {
+    $namaBarang = $request->input('nama_barang');
+    $exists = DB::table('xtb_barang')->where('nama_barang', $namaBarang)->exists();
+    return response()->json(['exists' => $exists]);
+});
 
 //penerimaan barang
 Route::get('/penerimaan', [PenerimaanBarangController::class, 'index'])->name('penerimaan.index')->middleware('auth');
