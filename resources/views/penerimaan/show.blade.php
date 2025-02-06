@@ -42,9 +42,9 @@
         }
 
         table {
-            width: 100%;
+            width: 100%; /* Sesuaikan lebar tabel */
+            margin: 0 auto; 
             border-collapse: collapse;
-            margin-top: 30px;
             font-size: 16px; /* Perbesar font tabel */
         }
 
@@ -65,7 +65,7 @@
             }
             
             table {
-                width: 100%; /* Pastikan tabel memenuhi kertas */
+                width: 100%; /* Sesuaikan lebar tabel */
                 font-size: 13px; /* Sesuaikan ukuran font untuk cetak */
                 margin: 0 auto; /* Pusatkan tabel */
             }
