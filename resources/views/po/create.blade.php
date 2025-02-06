@@ -68,8 +68,6 @@
                                     value="{{ old('tgl_kirim') ?? '' }}" onfocus="this.type='date'"
                                     onblur="if(!this.value) this.type='';">
                             </div>
-
-
                         </div>
 
                         <div class="row mb-3">
