@@ -150,16 +150,19 @@
                                         <input type="number" class="form-control" name="qty_po[]" value="{{ $detail->qty_po }}" style="width: 70px;">
                                     </td>
                                     <td>
-                                        <input type="number" class="form-control" name="harga_beli[]" value="{{ $detail->harga_beli }}" style="width: 100px;">
+                                        <input type="text" class="form-control harga_format" style="width: 100px;" readonly>
+                                        <input type="hidden" class="harga" name="harga_beli[]" value="{{ $detail->harga_beli }}">
                                     </td>
                                     <td>
                                         <input type="number" class="form-control" name="diskon[]" value="{{ $detail->diskon }}" style="width: 70px;">
                                     </td>
                                     <td>
-                                        <input type="number" class="form-control" name="diskon_rp[]" value="{{ $detail->diskon_rp }}" style="width: 100px;">
+                                        <input type="text" class="form-control diskon_rp_format" style="width: 100px;" readonly>
+                                        <input type="hidden" class="diskon_rp" name="diskon_rp[]" value="{{ $detail->diskon_rp }}">
                                     </td>
                                     <td>
-                                        <input type="number" class="form-control" name="subtotal[]" value="{{ $detail->subtotal }}" style="width: 120px;">
+                                        <input type="text" class="form-control subtotal_display" style="width: 120px;" readonly>
+                                        <input type="hidden" class="subtotal_raw" name="subtotal[]" value="{{ $detail->subtotal }}">
                                     </td>
                                     <td>
                                         <button type="button" class="btn btn-outline-danger btn-sm delete-row">
@@ -171,14 +174,16 @@
                         </tbody>
                         <tfoot>
                             <tr>
-                                <td colspan="6" class="text-end"><strong>Ongkir :</strong></td>
+                                <td colspan="6" class="text-end"><strong>Ongkir (Rp):</strong></td>
                                 <td><input type="number" class="form-control ongkir" name="ongkir[]" value="{{ old('ongkir', $po_header->ongkir) }}"></td>
                                 <td></td>
                             </tr>
                             <tr>
                                 <td colspan="6" class="text-end"><strong>Total :</strong></td>
-                                <td><input type="number" class="form-control total" name="total[]" value="{{ old('nominal', $po_header->nominal) }}" readonly></td>
-                                <td></td>
+                                <td>
+                                    <input type="text" class="form-control total" readonly>
+                                    <input type="hidden" name="total[]" value="{{ old('nominal', $po_header->nominal) }}">
+                                </td>
                             </tr>
                         </tfoot>
                     </table>
@@ -195,253 +200,124 @@
 @endsection
 <script>
     document.addEventListener('DOMContentLoaded', function() {
-        const suplierSelect = document.getElementById('suplier'); // Supplier dropdown
-        const poDetailTable = document.getElementById('purchase_order'); // Table body for purchase order rows
-        const ongkirInput = document.querySelector('.ongkir');
-        const ongkirHidden = document.querySelector('.ongkir_raw');
+    const suplierSelect = document.getElementById('suplier');
+    const poDetailTable = document.getElementById('purchase_order');
+    const ongkirInput = document.querySelector('.ongkir');
+    const ongkirHidden = document.querySelector('.ongkir_raw');
 
-        // Supplier items data passed from the server
-        const suplierData = {
-            suplier1: @json($suplier1Items),
-            suplier2: @json($suplier2Items),
-            suplier3: @json($suplier3Items),
-        };
+    // Format number to IDR currency
+    function formatRupiah(angka) {
+        return new Intl.NumberFormat('id-ID', {
+            style: 'currency',
+            currency: 'IDR',
+            minimumFractionDigits: 0
+        }).format(angka);
+    }
 
-        // Function to update 'nama_barang' dropdown based on selected supplier
-        function updateNamaBarangDropdown(selectElement) {
-            const selectedSuplier = suplierSelect.value;
-            selectElement.innerHTML = '<option value="">Pilih Barang</option>'; // Clear previous options
-
-            if (suplierData[selectedSuplier]) {
-                suplierData[selectedSuplier].forEach(item => {
-                    const option = document.createElement('option');
-                    option.value = item.nama_barang;
-                    option.textContent = `${item.nama_barang} - ${item.harga_beli} `;
-                    selectElement.appendChild(option);
-                });
-            }
-        }
-
-        function calculateValues(row) {
-            const hargaInput = row.querySelector('input[name="harga_beli[]"]');
-            const diskonInput = row.querySelector('input[name="diskon[]"]');
-            const diskonRpInput = row.querySelector('input[name="diskon_rp[]"]');
-            const jumlahTerimaInput = row.querySelector('input[name="qty_po[]"]');
-            const subtotalInput = row.querySelector('input[name="subtotal[]"]');
-            const subtotalDisplay = row.querySelector('.subtotal_display');
-
-            const hargaBeli = parseFloat(hargaInput.value) || 0;
-            const diskonPersen = parseFloat(diskonInput.value) || 0;
-            const jumlahTerima = parseFloat(jumlahTerimaInput.value) || 0;
-
-            // Hitung diskon dalam Rp
-            const diskonRp = (hargaBeli * (diskonPersen / 100)).toFixed(2);
-            diskonRpInput.value = diskonRp;
-
-            // Hitung subtotal
-            const subtotal = (jumlahTerima * (hargaBeli - diskonRp)).toFixed(2);
-            subtotalInput.value = subtotal;
-
-            subtotalDisplay.value = formatRupiah(subtotal);
-
-            // Update total nominal
-            updateTotalNominal();
-        }
-
-        function formatRupiah(angka) {
-            return new Intl.NumberFormat('id-ID', {
-                style: 'currency',
-                currency: 'IDR',
-                minimumFractionDigits: 0
-            }).format(angka);
-        }
-
-        // Fungsi untuk menghitung total nominal
-        function updateTotalNominal() {
-            let totalNominal = 0;
-
-            // Hitung total dari subtotal
-            document.querySelectorAll('.subtotal_raw').forEach(input => {
-                totalNominal += parseFloat(input.value) || 0;
-            });
-
-            // Ambil nilai ongkir
-            let ongkir = parseFloat(ongkirHidden.value) || 0;
-            let total = totalNominal + ongkir;
-
-            // Update input total
-            document.querySelector('.total_raw').value = total;
-            document.querySelector('.total_display').value = formatRupiah(total);
-        }
-
-        document.querySelector('form').addEventListener('submit', function() {
-            ongkirHidden.value = ongkirInput.value || 0;
-        });
-
-        // Inisialisasi awal
-        ongkirHidden.value = ongkirInput.value || 0;
-
-        function handleInputNumber(inputSelector, hiddenSelector) {
-            let inputElement = document.querySelector(inputSelector);
-            let hiddenElement = document.querySelector(hiddenSelector);
-
-            inputElement.addEventListener('input', function() {
-                // Ambil nilai dari input number dan simpan di hidden input
-                let rawValue = this.value;
-                hiddenElement.value = rawValue || 0;
-
-                // Update total nominal setelah perubahan
-                updateTotalNominal();
-            });
-
-            // Set nilai saat halaman dimuat
-            let rawValue = parseFloat(hiddenElement.value) || 0;
-            inputElement.value = rawValue;
-        }
-
-        ongkirInput.addEventListener('input', function() {
-            // Ambil nilai numerik dari input
-            let rawValue = parseFloat(this.value) || 0;
-
-            // Update hidden input dengan nilai numerik
-            ongkirHidden.value = rawValue;
-
-            // Perbarui total nominal
-            updateTotalNominal();
-        });
-
-        poDetailTable.addEventListener('input', function(event) {
-            if (event.target.name === 'qty_po[]' || event.target.name === 'ongkir[]') {
-                const row = event.target.closest('tr');
-                calculateValues(row); // Recalculate row values on quantity or ongkir change
-            }
-        });
-
-        poDetailTable.addEventListener('click', function(event) {
-            if (event.target.classList.contains('delete-row')) {
-                const row = event.target.closest('tr');
-                row.remove();
-                updateTotalNominal(); // Update total after row removal
-            }
-        });
-
-        // Function to handle row data update
-        function updateRowData(selectElement) {
-            const selectedItem = selectElement.value;
-            const selectedSuplier = suplierSelect.value;
-            const row = selectElement.closest('tr');
-            const satuanInput = row.querySelector('.satuan');
-            const hargaFormatInput = document.querySelector('.harga_format');
+    // Initialize currency format display for existing rows
+    function initializeExistingRows() {
+        document.querySelectorAll('#purchase_order tr').forEach(row => {
+            // Format harga display
             const hargaInput = row.querySelector('.harga');
-            const diskonInput = row.querySelector('.diskon');
-            const diskonRpFormatInput = row.querySelector('.diskon_rp_format'); // Format tampilan
-            const diskonRpInput = row.querySelector('.diskon_rp');
-            const quantityInput = row.querySelector('.qty_po');
-
-            if (suplierData[selectedSuplier]) {
-                const selectedItemData = suplierData[selectedSuplier].find(item => item.nama_barang ===
-                    selectedItem);
-                if (selectedItemData) {
-                    let harga = selectedItemData.harga_beli || 0;
-                    hargaInput.value = harga; // Simpan angka asli
-                    hargaFormatInput.value = 'Rp ' + parseFloat(harga).toLocaleString('id-ID');
-                    diskonInput.value = selectedItemData.diskon || '';
-                    satuanInput.value = selectedItemData.satuan || '';
-                    let diskonPersen = parseFloat(selectedItemData.diskon) || 0;
-                    let diskonRp = (harga * (diskonPersen / 100)).toFixed(2); // Hitung diskon dalam Rp
-
-                    diskonInput.value = diskonPersen; // Simpan angka asli diskon %
-                    diskonRpInput.value = diskonRp; // Simpan angka asli diskon Rp (tanpa format)
-                    diskonRpFormatInput.value = 'Rp ' + parseFloat(diskonRp).toLocaleString(
-                        'id-ID'); // Format tampilan diskon Rp
-                    quantityInput.value = ''; // Reset quantity
-                    calculateValues(row);
-                } else {
-                    satuanInput.value = '';
-                    hargaInput.value = '';
-                    hargaFormatInput.value = '';
-                    quantityInput.value = '';
-                    diskonInput.value = '';
-                    diskonRpFormatInput.value = '';
-                    diskonRpInput.value = '';
-                    row.querySelector('input[name="subtotal[]"]').value = '';
-                    row.querySelector('input[name="total[]"]').value = '';
-                }
+            const hargaFormatInput = row.querySelector('.harga_format');
+            if (hargaInput && hargaFormatInput) {
+                hargaFormatInput.value = formatRupiah(parseFloat(hargaInput.value) || 0);
             }
+
+            // Format diskon_rp display
+            const diskonRpInput = row.querySelector('.diskon_rp');
+            const diskonRpFormatInput = row.querySelector('.diskon_rp_format');
+            if (diskonRpInput && diskonRpFormatInput) {
+                diskonRpFormatInput.value = formatRupiah(parseFloat(diskonRpInput.value) || 0);
+            }
+
+            // Format subtotal display
+            const subtotalRaw = row.querySelector('.subtotal_raw');
+            const subtotalDisplay = row.querySelector('.subtotal_display');
+            if (subtotalRaw && subtotalDisplay) {
+                subtotalDisplay.value = formatRupiah(parseFloat(subtotalRaw.value) || 0);
+            }
+        });
+
+        // Format ongkir display
+        if (ongkirInput) {
+            ongkirInput.value = parseFloat(ongkirInput.value) || 0;
         }
 
-        // Handle add row functionality
-        document.getElementById('addRow').addEventListener('click', function() {
-            const newRow = document.createElement('tr');
-            newRow.innerHTML = `
-            <td>
-                <select class="form-select nama-barang" style="width: 140px;" name="nama_barang[]" required>
-                    <option value="">Pilih Barang</option>
-                </select>
-            </td>
-            <td>
-                <input type="text" class="form-control satuan" style="width: 50px;" name="satuan[]" readonly>
-            </td>
-            <td>
-                <input type="number" class="form-control qty" style="width: 70px;" name="qty_po[]" required>
-            </td>
-            <td>
-            <input type="text" class="form-control harga_format" style="width: 100px;" readonly>
-                <input type="hidden" class="harga" name="harga_beli[]">
-            </td>
-            <td>
-                <input type="number" class="form-control diskon" style="width: 70px;" name="diskon[]" required>
-            </td>
-            <td>
-                <input type="text" class="form-control diskon_rp_format" style="width: 100px;" readonly>
-                <input type="hidden" class="diskon_rp" name="diskon_rp[]">
-            </td>
-          <td>
-            <input type="text" class="form-control subtotal_display" style="width: 120px;" readonly>
-            <input type="hidden" class="subtotal_raw" name="subtotal[]" value="0"> <!-- Untuk dikirim ke database -->
-        </td>
+        // Update total after formatting
+        updateTotalNominal();
+    }
 
-            <td>
-                <button type="button" class="btn btn-outline-danger btn-sm delete-row">
-                    <span class="bi bi-x-circle" style="font-size: 16px"></span>
-                </button>
-            </td>
-        `;
-            poDetailTable.appendChild(newRow);
+    function calculateDiscount(row) {
+        const hargaInput = row.querySelector('input[name="harga_beli[]"]');
+        const diskonInput = row.querySelector('input[name="diskon[]"]');
+        const diskonRpInput = row.querySelector('input[name="diskon_rp[]"]');
+        const diskonRpFormatInput = row.querySelector('.diskon_rp_format');
+        const jumlahTerimaInput = row.querySelector('input[name="qty_po[]"]');
+        const subtotalRaw = row.querySelector('.subtotal_raw');
+        const subtotalDisplay = row.querySelector('.subtotal_display');
 
-            // Add event listener to the new dropdown
-            const newNamaBarangDropdown = newRow.querySelector('.nama-barang');
-            updateNamaBarangDropdown(newNamaBarangDropdown); // Populate the new dropdown
+        const hargaBeli = parseFloat(hargaInput.value) || 0;
+        const diskonPersen = parseFloat(diskonInput.value) || 0;
+        const jumlahTerima = parseFloat(jumlahTerimaInput.value) || 0;
 
-            newNamaBarangDropdown.addEventListener('change', function() {
-                updateRowData(newNamaBarangDropdown);
-            });
+        // Calculate discount amount
+        const diskonRp = (hargaBeli * (diskonPersen / 100));
+        diskonRpInput.value = diskonRp.toFixed(2);
+        diskonRpFormatInput.value = formatRupiah(diskonRp);
 
-            // Add event listener for the delete button
-            newRow.querySelector('.delete-row').addEventListener('click', function() {
-                newRow.remove();
-                updateTotalNominal(); // Update total after row removal
-            });
+        // Calculate subtotal after discount
+        const subtotal = jumlahTerima * (hargaBeli - diskonRp);
+        subtotalRaw.value = subtotal.toFixed(2);
+        subtotalDisplay.value = formatRupiah(subtotal);
 
-            const jumlahTerimaInput = newRow.querySelector('input[name="qty_po[]"]');
-            jumlahTerimaInput.addEventListener('input', function() {
-                calculateValues(newRow);
-            });
+        updateTotalNominal();
+    }
+
+    function updateTotalNominal() {
+        let totalNominal = 0;
+
+        // Sum all subtotals
+        document.querySelectorAll('.subtotal_raw').forEach(input => {
+            totalNominal += parseFloat(input.value) || 0;
         });
 
-        // Handle supplier change
-        suplierSelect.addEventListener('change', function() {
-            const kodeBarangDropdowns = poDetailTable.querySelectorAll('.nama-barang');
-            kodeBarangDropdowns.forEach(dropdown => {
-                updateNamaBarangDropdown(
-                    dropdown); // Update all dropdowns based on selected supplier
-            });
-        });
+        // Add shipping cost
+        const ongkir = parseFloat(document.querySelector('.ongkir').value) || 0;
+        const total = totalNominal + ongkir;
 
-        // Initial setup: update existing rows
-        const kodeBarangDropdowns = poDetailTable.querySelectorAll('.nama-barang');
-        kodeBarangDropdowns.forEach(dropdown => {
-            updateNamaBarangDropdown(dropdown);
+        // Update total displays
+        document.querySelector('.total').value = formatRupiah(total);
+    }
+
+    // Event listeners for calculations
+    poDetailTable.addEventListener('input', function(event) {
+        const row = event.target.closest('tr');
+        if (event.target.name === 'qty_po[]' || 
+            event.target.name === 'diskon[]') {
+            calculateDiscount(row);
+        }
+    });
+
+    // Event listener for ongkir updates
+    if (ongkirInput) {
+        ongkirInput.addEventListener('input', function() {
+            updateTotalNominal();
         });
+    }
+
+    // Delete row handler
+    poDetailTable.addEventListener('click', function(event) {
+        if (event.target.classList.contains('delete-row') || 
+            event.target.closest('.delete-row')) {
+            const row = event.target.closest('tr');
+            row.remove();
+            updateTotalNominal();
+        }
+    });
+
+    // Initialize formatting when page loads
+    initializeExistingRows();
+
     });
 </script>

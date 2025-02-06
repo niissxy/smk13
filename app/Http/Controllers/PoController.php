@@ -77,7 +77,7 @@ class PoController extends Controller
      */
     // Controller Method
     public function store(Request $request)
-{
+    {
     try {
         // Validasi input
         $validatedData = $request->validate([
@@ -152,13 +152,11 @@ class PoController extends Controller
         // Ambil data supplier
         $suplier = Suplier::all();
 
-        // Ambil data barang berdasarkan supplier (dummy table untuk contoh)
-        $suplier1Items = DB::table('xtb_suplier1')->get();
-        $suplier2Items = DB::table('xtb_suplier2')->get();
-        $suplier3Items = DB::table('xtb_suplier3')->get();
+        // Fetch items from xtb_barang
+        $barangItems = DB::table('xtb_barang')->get();
 
         // Kirim data ke view
-        return view('po.edit', compact('po_header', 'po_detail', 'suplier', 'suplier1Items', 'suplier2Items', 'suplier3Items'));
+        return view('po.edit', compact('po_header', 'po_detail', 'suplier', 'barangItems'));
     }
 
     /**
@@ -169,19 +167,14 @@ class PoController extends Controller
         try {
             DB::beginTransaction();
 
+            // Find the PO Header
             $poHeader = PoHeader::where('kode_po', $kode_po)->first();
-
-            $suplierTable = [
-                'suplier1' => 'xtb_suplier1',
-                'suplier2' => 'xtb_suplier2',
-                'suplier3' => 'xtb_suplier3',
-            ][$request->suplier];
-
             
             if (!$poHeader) {
                 return redirect()->route('po.index')->with('error', 'Purchase Order not found');
             }
 
+            // Update PO Header
             $poHeader->update([
                 'tgl_po' => $request->tgl_po,
                 'tgl_kirim' => $request->tgl_kirim,
@@ -191,20 +184,22 @@ class PoController extends Controller
                 'tipe_top' => $request->tipe_top,
                 'nominal' => $request->total[0],
                 'ongkir' => $request->ongkir[0],
-                'pic_terima' => auth()->user()->name,
+                'pic_terima' => $request->pic_terima,
             ]);
 
+            // Delete existing PO Details
             PoDetail::where('kode_po', $kode_po)->delete();
 
+            // Create new PO Details
             foreach ($request->nama_barang as $key => $namaBarang) {
-
-                $barang = DB::table($suplierTable)
-                    ->where('nama_barang', $namaBarang) // Mencari berdasarkan nama_barang
+                // Get barang data from xtb_barang
+                $barang = DB::table('xtb_barang')
+                    ->where('nama_barang', $namaBarang)
                     ->first();
 
                 PoDetail::create([
                     'kode_po' => $kode_po,
-                    'kode_barang' => $barang->kode_barang,
+                    'kode_barang' => $barang ? $barang->kode_barang : null,
                     'nama_barang' => $namaBarang,
                     'satuan' => $request->satuan[$key],
                     'qty_po' => $request->qty_po[$key],
