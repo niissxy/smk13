@@ -15,6 +15,21 @@
             display: inline-block;
         }
 
+        .header-content {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                margin-bottom: 20px;
+            }
+
+        .header-content img {
+            width: 70px; /* Atur ukuran logo */
+            height: auto;
+        }
+
+        .header-content h5 {
+                font-size: 20px;
+            }
         @media print {
             .btn, .mt-3 { 
                 display: none;
@@ -39,14 +54,42 @@
             p {
                 font-size: 13px;
             }
+
+            .header-content {
+                margin-bottom: 20px;
+                font-size: 1px;
+            }
+
+            .header-content h5 {
+                font-size: 13px;
+            }
+
+            .header-content img {
+                width: 50px; /* Atur ukuran logo */
+                height: auto;
+                opacity: 100%;
+            }
+
+            .header-content h3 {
+                font-size: 16px;
+                font-weight: bold;
+            }
         }
     </style>
 </head>
 <body>
     <div class="container mt-5">
+
+        <div class="header-content">
+            <!-- Logo Kecil di kiri atas -->
+            <img alt="AdminLTE Logo" class="brand-image"
+                src="{{ asset('lte/src/assets/img/AdminLTELogo.png') }}">
+            <!-- Teks Website Pengelolaan Barang - RPL 13 -->
+            <h5>Website Pengelolaan Barang - RPL 13</h5>
+        </div>
         <div class="text-start ">
-            <h2>Laporan Penjualan</h2>
-            <p><strong>Kode Penjualan:</strong> {{ $penjualanHeader->kode }}</p>
+            <h2 class="text-center">Laporan Penjualan</h2>
+            <p><strong>Kode Penjualan:</strong> {{ $penjualanHeader->kode ?? 'Tidak ada kode' }}</p>
             <p><strong>Tanggal:</strong> {{ date('d/m/Y', strtotime($penjualanHeader->tanggal)) }}</p>
             <p><strong>Gudang Pengirim:</strong> {{ $penjualanHeader->gudang_asal }}</p>
             <p><strong>Customer:</strong> {{ $penjualanHeader->customer_name }}</p>
@@ -67,7 +110,7 @@
                 </tr>
             </thead>
             <tbody>
-                @foreach ($penjualanHeader->penjualanDetail as $detail)
+                @foreach ($penjualanDetail as $detail)
                 <tr>
                     <td>{{ $loop->iteration }}</td>
                     <td>{{ $detail->kode_barang }}</td>
@@ -78,7 +121,7 @@
                     <td>{{ $detail->keterangan_detail }}</td>
                 </tr>
                 @endforeach
-            </tbody>
+            </tbody>            
         </table>
 
         <div class="mt-4">
