@@ -65,16 +65,28 @@
                     </div>
                     
                     <div class="row mb-3">
-                        <label class="col-sm-2 col-form-label" for="suplier">Suplier</label>
+                        <label class="col-sm-2 col-form-label">Suplier</label>
                         <div class="col-sm-4">
-                            <input class="form-control @error('suplier') is-invalid @enderror" name="suplier"
-                            type="text" value="{{ old('suplier', $po_header->suplier) }}">
+                            <select class="form-select @error('suplier') is-invalid @enderror" name="suplier" required> 
+                                <option value="">-- Ubah Suplier --</option>
+                                <option value="suplier1" {{ old('suplier', $po_header->suplier) == 'suplier1' ? 'selected' : '' }}>Suplier 1</option>
+                                <option value="suplier2" {{ old('suplier', $po_header->suplier) == 'suplier2' ? 'selected' : '' }}>Suplier 2</option>
+                                <option value="suplier3" {{ old('suplier', $po_header->suplier) == 'suplier3' ? 'selected' : '' }}>Suplier 3</option>
+                            </select>
+                            @error('suplier')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
                         </div>
                         <label class="col-sm-2 col-form-label" for="tgl_kirim">Tanggal Kirim</label>
                         <div class="col-sm-4">
-                            <input class="form-control @error('tgl_kirim') is-invalid @enderror" name="tgl_kirim"
-                            type="date" value="{{ old('tgl_kirim', $po_header->tgl_kirim) }}">
-                        </div>
+                            <input class="form-control @error('tgl_kirim') is-invalid @enderror" 
+                                name="tgl_kirim" 
+                                id="tgl_kirim"
+                                type="{{ old('tgl_kirim', $po_header->tgl_kirim) ? 'date' : 'text' }}" 
+                                value="{{ old('tgl_kirim', $po_header->tgl_kirim) }}" 
+                                onfocus="this.type='date'" 
+                                onblur="if(!this.value) this.type='text'">
+                        </div>                                              
                     </div>
 
                     <div class="row mb-3">
@@ -174,7 +186,7 @@
                         </tbody>
                         <tfoot>
                             <tr>
-                                <td colspan="6" class="text-end"><strong>Ongkir (Rp):</strong></td>
+                                <td colspan="6" class="text-end"><strong>Ongkir (Rp) :</strong></td>
                                 <td><input type="number" class="form-control ongkir" name="ongkir[]" value="{{ old('ongkir', $po_header->ongkir) }}"></td>
                                 <td></td>
                             </tr>

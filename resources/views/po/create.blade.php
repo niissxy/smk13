@@ -136,7 +136,7 @@
                             <tfoot>
                                 <!-- Input Ongkir -->
                                 <tr>
-                                    <td colspan="6" class="text-end"><strong>Ongkir :</strong></td>
+                                    <td colspan="6" class="text-end"><strong>Ongkir (Rp) :</strong></td>
                                     <td>
                                         <input type="number" class="form-control ongkir" value="0" required>
                                         <input type="hidden" class="ongkir_raw" name="ongkir" value="0">
