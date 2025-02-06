@@ -44,7 +44,7 @@
                         </div>
 
                         <div class="row mb-3 mx-auto" style="max-width: 400px">
-                            <button class="btn btn-warning mb-1 btn-login">{{ __('Login') }}</button>
+                            <button class="btn btn-warning mb-1 btn-login" id="btn-login">{{ __('Login') }}</button>
                             @if (Route::has('register'))
                                 <a class="btn btn-secondary mb-1 mt-1"
                                     href="{{ url('register') }}">{{ __('Register') }}</a>
@@ -135,6 +135,12 @@
 
             }
 
+        });
+
+        $(document).on("keypress", function(e) {
+            if (e.which == 13) {
+                $("#btn-login").click();
+            }
         });
 
     });

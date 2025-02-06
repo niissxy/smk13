@@ -12,6 +12,7 @@ use GuzzleHttp\RetryMiddleware;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 
@@ -44,12 +45,10 @@ class PoController extends Controller
         $po_detail = PoDetail::all();
         $satuan = Satuan::all();
         $suplier = Suplier::all();
-
-        // Fetch items for each supplier
-        $suplier1Items = DB::table('xtb_suplier1')->get();
-        $suplier2Items = DB::table('xtb_suplier2')->get();
-        $suplier3Items = DB::table('xtb_suplier3')->get();
-
+    
+        // Fetch items from xtb_barang
+        $barangItems = DB::table('xtb_barang')->get();
+    
         $lastPo = PoHeader::orderBy('kode_po', 'desc')->first();
     
         if ($lastPo) {
@@ -61,16 +60,14 @@ class PoController extends Controller
             // Jika belum ada kode_po sebelumnya, set kode_po pertama
             $kodePo = 'PO001';
         }
-
+    
         return view('po.create', compact(
             'user',
             'po_header',
             'satuan',
             'kodePo',
             'suplier',
-            'suplier1Items',
-            'suplier2Items',
-            'suplier3Items',
+            'barangItems',
             'po_detail'
         ));
     }
@@ -80,31 +77,36 @@ class PoController extends Controller
      */
     // Controller Method
     public function store(Request $request)
-    {
-        try {
-            // Validasi input
-            $request->validate([
-                'kode_po' => 'required|string|max:20',
-                'nama_barang' => 'required|array',
-                'nama_barang.*' => 'required|string',
-                'tgl_po' => 'required|date',
-                'tgl_kirim' => 'nullable|date',
-                'suplier' => 'required|string|in:suplier1,suplier2,suplier3',
-                'tipe_po' => 'required|in:Normal,Urgent',
-                'top' => 'required|in:1 Hari,7 Hari,14 Hari,30 Hari',
-                'tipe_top' => 'required|in:Sebelum Terima Barang,Setelah Terima Barang',
-                'pic_terima' => 'nullable|string',
-                'qty_po' => 'required|array',
-                'qty_po.*' => 'required|string',
-                'harga_beli' => 'nullable|array',
-                'diskon' => 'nullable|array',
-                'diskon_rp' => 'nullable|array',
-                'ongkir' => 'required|array',
-                'ongkir.*' => 'required|numeric',
-            ]);
+{
+    try {
+        // Validasi input
+        $validatedData = $request->validate([
+            'kode_po' => 'nullable|string|max:20',
+            'nama_barang' => 'required|array|min:1',
+            'nama_barang.*' => 'required|string|exists:xtb_barang,nama_barang',
+            'tgl_po' => 'required|date',
+            'tgl_kirim' => 'nullable|date',
+            'suplier' => 'required|string',
+            'tipe_po' => 'required|in:Normal,Urgent',
+            'top' => 'required|in:1 Hari,7 Hari,14 Hari,30 Hari',
+            'tipe_top' => 'required|in:Sebelum Terima Barang,Setelah Terima Barang',
+            'pic_terima' => 'nullable|string',
+            'qty_po' => 'required|array|min:1',
+            'qty_po.*' => 'required|numeric|min:1',
+            'harga_beli' => 'required|array',
+            'harga_beli.*' => 'required|numeric|min:0',
+            'diskon' => 'nullable|array',
+            'diskon.*' => 'nullable|numeric|min:0|max:100',
+            'diskon_rp' => 'nullable|array',
+            'diskon_rp.*' => 'nullable|numeric|min:0',
+            'subtotal' => 'required|array',
+            'subtotal.*' => 'required|numeric|min:0',
+            'ongkir' => 'nullable|numeric|min:0',
+            'total' => 'required|numeric|min:0'
+        ]);
 
-            // Panggil method createPoHeaderWithDetails untuk menyimpan PO Header dan Detail
-            $poHeader = PoHeader::createPoHeaderWithDetails($request);
+        // Panggil method createPoHeaderWithDetails untuk menyimpan PO Header dan Detail
+        $poHeader = PoHeader::createPoHeaderWithDetails($request);
 
             return redirect()->route('po.index')
                 ->with('success', 'Purchase Order berhasil disimpan.');

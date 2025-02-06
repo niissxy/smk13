@@ -20,8 +20,9 @@ class PenjualanDetail extends Model
 
     public function penjualanHeader()
     {
-        return $this->belongsTo(PenjualanHeader::class);
+        return $this->belongsTo(PenjualanHeader::class, 'kode', 'kode'); 
     }
+
 
     protected $table = 'penjualan_detail';
 
