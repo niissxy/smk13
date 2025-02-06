@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class PenjualanHeader extends Model
 {
-    protected $fillable = ['kode', 'tanggal', 'gudang_asal', 'customer_name', 'keterangan_header'];
+    protected $fillable = ['kode', 'tanggal', 'gudang_asal', 'customer_name', 'harga_jual', 'keterangan_header', 'diskon_persen', 'diskon', 'subtotal', 'total'];
 
     public function details()
     {
@@ -27,8 +27,8 @@ class PenjualanHeader extends Model
 
     public $timestamps = false;
     protected $table = 'penjualan_header';
-    protected $primaryKey = 'kode'; // Ganti dengan nama kolom primary key
-    public $incrementing = false; // Jika primary key bukan angka auto increment
-    protected $keyType = 'string'; // Jika primary key berupa string
+    protected $primaryKey = 'kode'; // Jika bukan 'id', pastikan ini benar
+    public $incrementing = true; // Pastikan auto-increment aktif
+    protected $keyType = 'int'; // Jika `kode` adalah integer
 }
 

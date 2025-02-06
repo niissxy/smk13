@@ -151,7 +151,9 @@ Route::get('penjualan/create', [PenjualanController::class, 'create'])->name('pe
 Route::post('penjualan', [PenjualanController::class, 'store'])->name('penjualan.store')->middleware('auth');
 Route::get('penjualan/{kode}/edit', [PenjualanController::class, 'edit'])->name('penjualan.edit')->middleware('auth');
 Route::put('penjualan/{kode}', [PenjualanController::class, 'update'])->name('penjualan.update')->middleware('auth');
-Route::get('/penjualan/{kode}', [PenjualanController::class, 'show'])->name('penjualan.show');
+Route::get('penjualan/{kode}', [PenjualanController::class, 'show'])->name('penjualan.show');
+
+
 
 
 Route::get('distribusi', [DistribusiController::class, 'index'])->name('distribusi.index');

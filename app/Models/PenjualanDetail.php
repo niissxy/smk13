@@ -20,12 +20,17 @@ class PenjualanDetail extends Model
 
     public function penjualanHeader()
     {
-        return $this->belongsTo(PenjualanHeader::class);
+        return $this->belongsTo(PenjualanHeader::class, 'kode', 'kode'); 
     }
+
 
     protected $table = 'penjualan_detail';
 
     public $timestamps = false;
+
+    protected $primaryKey = 'kode'; // Jika bukan 'id', pastikan ini benar
+    public $incrementing = true; // Pastikan auto-increment aktif
+    protected $keyType = 'int'; // Jika `kode` adalah integer
 }
 
 

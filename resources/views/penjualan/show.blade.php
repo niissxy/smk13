@@ -7,7 +7,6 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
 
     <style>
-        /* Gaya untuk tampilan web */
         body {
             font-family: Arial, sans-serif;
         }
@@ -16,23 +15,37 @@
             display: inline-block;
         }
 
-        /* Gaya khusus untuk cetak */
+        .header-content {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                margin-bottom: 20px;
+            }
+
+        .header-content img {
+            width: 70px; /* Atur ukuran logo */
+            height: auto;
+        }
+
+        .header-content h5 {
+                font-size: 20px;
+            }
         @media print {
             .btn, .mt-3 { 
-                display: none; /* Sembunyikan tombol saat dicetak */
+                display: none;
             }
             .container {
-                width: 100%; /* Memanfaatkan seluruh lebar kertas */
-                margin: 0 auto; /* Pusatkan kontainer */
-                padding: 0; /* Hilangkan padding */
+                width: 100%; 
+                margin: 0 auto;
+                padding: 0; 
             }
             table {
-                width: 100%; /* Pastikan tabel memenuhi kertas */
-                font-size: 13px; /* Sesuaikan ukuran font untuk cetak */
-                margin: 0 auto; /* Pusatkan tabel */
+                width: 100%; 
+                font-size: 13px; 
+                margin: 0 auto;
             }
             h2 {
-                text-align: center; /* Pusatkan judul */
+                text-align: center;
                 margin-bottom: 20px;
                 font-family: 'Times New Roman', Times, serif;
                 font-weight: bold
@@ -41,19 +54,47 @@
             p {
                 font-size: 13px;
             }
+
+            .header-content {
+                margin-bottom: 20px;
+                font-size: 1px;
+            }
+
+            .header-content h5 {
+                font-size: 13px;
+            }
+
+            .header-content img {
+                width: 50px; /* Atur ukuran logo */
+                height: auto;
+                opacity: 100%;
+            }
+
+            .header-content h3 {
+                font-size: 16px;
+                font-weight: bold;
+            }
         }
     </style>
 </head>
 <body>
     <div class="container mt-5">
+
+        <div class="header-content">
+            <!-- Logo Kecil di kiri atas -->
+            <img alt="AdminLTE Logo" class="brand-image"
+                src="{{ asset('lte/src/assets/img/AdminLTELogo.png') }}">
+            <!-- Teks Website Pengelolaan Barang - RPL 13 -->
+            <h5>Website Pengelolaan Barang - RPL 13</h5>
+        </div>
         <div class="text-start ">
-            <h2>Laporan Penjualan</h2>
-            <p><strong>Kode Penjualan:</strong> {{ $penjualanHeader->kode }}</p>
-            <p><strong>Tanggal:</strong> {{ $penjualanHeader->tanggal }}</p>
+            <h2 class="text-center">Laporan Penjualan</h2>
+            <p><strong>Kode Penjualan:</strong> {{ $penjualanHeader->kode ?? 'Tidak ada kode' }}</p>
+            <p><strong>Tanggal:</strong> {{ date('d/m/Y', strtotime($penjualanHeader->tanggal)) }}</p>
             <p><strong>Gudang Pengirim:</strong> {{ $penjualanHeader->gudang_asal }}</p>
             <p><strong>Customer:</strong> {{ $penjualanHeader->customer_name }}</p>
             <p><strong>Keterangan:</strong> {{ $penjualanHeader->keterangan_header }}</p>
-            <p><strong>Diskon:</strong> {{ $diskon }}%</p>
+            <p><strong>Diskon:</strong> {{ $penjualanHeader->diskon_persen }}%</p>
         </div>
 
         <table class="table table-bordered mt-4">
@@ -69,7 +110,7 @@
                 </tr>
             </thead>
             <tbody>
-                @foreach ($penjualanHeader->penjualanDetail as $detail)
+                @foreach ($penjualanDetail as $detail)
                 <tr>
                     <td>{{ $loop->iteration }}</td>
                     <td>{{ $detail->kode_barang }}</td>
@@ -80,22 +121,21 @@
                     <td>{{ $detail->keterangan_detail }}</td>
                 </tr>
                 @endforeach
-            </tbody>
+            </tbody>            
         </table>
 
         <div class="mt-4">
             @php
-                $subtotal = $penjualanHeader->penjualanDetail->sum(function($detail) {
-                    return $detail->harga * $detail->quantity;
-                });
-                $totalDiskon = $subtotal * ($diskon / 100);
-                $total = $subtotal - $totalDiskon;
+                $subtotal = $penjualanHeader->subtotal;
+                $totalDiskon = $penjualanHeader->diskon;
+                $total = $penjualanHeader->total;
             @endphp
 
             <p><strong>Subtotal:</strong> {{ number_format($subtotal, 0, ',', '.') }}</p>
             <p><strong>Diskon:</strong> {{ number_format($totalDiskon, 0, ',', '.') }}</p>
             <p><strong>Total:</strong> {{ number_format($total, 0, ',', '.') }}</p>
         </div>        
+        
         <button class="btn btn-primary mt-3" onclick="window.print()">Print</button>
         <a href="{{ route('penjualan.index') }}" class="btn btn-secondary mt-3">Back</a>
     </div>

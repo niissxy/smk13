@@ -62,11 +62,6 @@
                                                     <td>{{ $item->gudang_tujuan }}</td>
                                                     <td>{{ $item->keterangan_header }}</td>
                                                     <td align="end">
-                                                        <a class="btn btn-outline-success"
-                                                            href="{{ url('distribusi/' . $item->kode . '/edit') }}">
-                                                            <span class="bi bi-pencil-square" style="font-size:12px"></span></a>
-                                                        &nbsp;&nbsp;
-                                                        <!-- Tombol delete yang telah diperbaiki -->
                                                         <button class="btn btn-outline-danger bi bi-trash"
                                                             onclick="confirmDelete('{{ $item->kode }}')">
                                                         </button>
