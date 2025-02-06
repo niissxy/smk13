@@ -51,7 +51,7 @@
                                 <input autofocus
                                     class="form-control @error('kode_penerimaan') is-invalid @enderror"
                                     name="kode_penerimaan" required type="text"
-                                    value="{{ old('kode_penerimaan.0', '') }}">
+                                    value="{{ $newKode }}">
 
                             </div>
                         </div>
@@ -236,7 +236,7 @@
                     <td><input type="text" class="form-control" name="nama_barang[]" value="${po.nama_barang}"></td>
                     <td><input type="text" class="form-control" name="satuan[]" value="${po.satuan}"></td>
                     <td><input type="date" class="form-control" name="exp_date[]"></td>
-                    <td><input type="text" class="form-control" name="kode_penerimaan[]" readonly></td>
+                    <td><input type="text" class="form-control" name="kode_penerimaan[]" value="${kodePenerimaanInput.value}" readonly></td>
                     <td><input type="number" class="form-control" name="jumlah_po[]" value="${po.qty_po}" readonly></td>
                     <td><input type="number" class="form-control" name="belum_terima[]" value="0"></td>
                     <td><input type="number" class="form-control" name="jumlah_terima[]" value="0"></td>
@@ -288,17 +288,24 @@
         suplierInput.value = suplier;
     });
 
-    kodePenerimaanInput.addEventListener('input', function () {
-        const kodePenerimaanValue = this.value;
-
-        // Update all kode_penerimaan fields in the table
-        const kodePenerimaanInputs = penerimaanDetail.querySelectorAll('input[name="kode_penerimaan[]"]');
-        kodePenerimaanInputs.forEach(input => {
-            input.value = kodePenerimaanValue; // Set the value to the input field
+    function updateKodePenerimaan() {
+        const kodePenerimaanValue = kodePenerimaanInput.value;
+        const kodePenerimaanFields = penerimaanDetail.querySelectorAll('input[name="kode_penerimaan[]"]');
+        
+        kodePenerimaanFields.forEach(input => {
+            input.value = kodePenerimaanValue; // Update value in each row
         });
+    }
+
+    // Event listener for kode_penerimaan in header
+    kodePenerimaanInput.addEventListener('input', function () {
+        updateKodePenerimaan();
     });
 
+
     calculateTotalNominal();
+
+    updateKodePenerimaan();
 
 });
 </script>
