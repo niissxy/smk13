@@ -53,7 +53,20 @@ class PenerimaanBarangController extends Controller
     // Fetch all PO details
     $poDetails = PoDetail::all();
 
-    return view('penerimaan.create', compact('barang', 'satuan', 'po', 'poDetails'));
+     // Ambil kode penerimaan terakhir dari database
+     $lastKode = PenerimaanBarang::latest()->first();
+    
+     if ($lastKode) {
+         $lastNumber = (int) substr($lastKode->kode_penerimaan, 3); // Ambil angka terakhir
+         $newNumber = $lastNumber + 1; // Tambah 1
+     } else {
+         $newNumber = 1; // Jika belum ada data, mulai dari 1
+     }
+ 
+     // Format kode penerimaan baru
+     $newKode = 'PB-' . str_pad($newNumber, 3, '0', STR_PAD_LEFT);
+
+    return view('penerimaan.create', compact('barang', 'satuan', 'po', 'poDetails', 'newKode'));
     }
 
 
@@ -68,7 +81,7 @@ class PenerimaanBarangController extends Controller
         $validatedData = $request->validate([
             'tgl_penerimaan' => 'required|date',
             'kode_penerimaan' => 'required|array',
-            'kode_penerimaan.*' => 'required|string',
+            'kode_penerimaan.*' => 'required|unique:pb_header,kode_penerimaan',
             'suplier' => 'required|string',
             'kode_po' => 'required|string',
             'no_faktur' => 'required|string',
