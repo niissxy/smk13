@@ -218,6 +218,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const suplierInput = document.getElementById('suplier');
     const kodePenerimaanInput = document.querySelector('input[name="kode_penerimaan"]');
 
+
     kodePoSelect.addEventListener('change', function () {
         const selectedKodePo = this.value;
         penerimaanDetail.innerHTML = '';
@@ -237,10 +238,10 @@ document.addEventListener('DOMContentLoaded', function () {
                     <td><input type="number" class="form-control" name="jumlah_po[]" value="${po.qty_po}" readonly></td>
                     <td><input type="number" class="form-control" name="belum_terima[]" value="0"></td>
                     <td><input type="number" class="form-control" name="jumlah_terima[]" value="0"></td>
-                    <td><input type="number" class="form-control" name="harga_beli[]" value="${formatRupiah(po.harga_beli)}" readonly></td>
+                    <td><input type="text" class="form-control" name="harga_beli[]" value="${formatRupiah(po.harga_beli)}" readonly></td>
                     <td><input type="number" class="form-control" name="diskon[]" value="${po.diskon}" readonly></td>
-                    <td><input type="number" class="form-control" name="diskon_rp[]" value="${formatRupiah(po.diskon_rp)}" readonly></td>
-                    <td><input type="number" class="form-control" name="subtotal[]" value="${formatRupiah(po.subtotal)}" readonly></td>
+                    <td><input type="text" class="form-control" name="diskon_rp[]" value="${formatRupiah(po.diskon_rp)}" readonly></td>
+                    <td><input type="text" class="form-control" name="subtotal[]" value="${formatRupiah(po.subtotal)}" readonly></td>
                     <td>
                         <button type="button" class="btn btn-outline-danger btn-sm" onclick="deleteRow(this)">
                             <span class="bi bi-x-circle" style="font-size: 16px"></span>
@@ -254,42 +255,69 @@ document.addEventListener('DOMContentLoaded', function () {
         calculateTotalNominal();
     });
 
-    function calculateTotalNominal() {
-        let totalNominal = 0;
-        const subtotalInputs = penerimaanDetail.querySelectorAll('input[name="subtotal[]"]');
-
-        subtotalInputs.forEach(input => {
-            // Convert the formatted string back to number before adding
-            const value = parseFloat(input.value.replace(/[^\d,-]/g, '').replace(',', '.')) || 0;
-            totalNominal += value;
-        });
-
-        nominalInput.value = formatRupiah(totalNominal);
-    }
-
-    penerimaanDetail.addEventListener('input', function (event) {
-        if (event.target.name === 'subtotal[]') {
-            calculateTotalNominal();
-        }
-    });
-
     kodePoSelect.addEventListener('change', function () {
         const selectedOption = this.options[this.selectedIndex];
         const suplier = selectedOption.getAttribute('data-suplier');
         suplierInput.value = suplier;
     });
 
-    function formatRupiah(number) {
-    return (parseFloat(number) || 0).toLocaleString("id-ID", {
-        minimumFractionDigits: 0,
-        maximumFractionDigits: 0
+    function formatRupiah(angka) {
+        return new Intl.NumberFormat('id-ID', {
+            style: 'currency',
+            currency: 'IDR',
+            minimumFractionDigits: 0
+        }).format(angka);
+    }
+
+    function calculateTotalNominal() {
+        let totalNominal = 0;
+        const subtotalInputs = penerimaanDetail.querySelectorAll('input[name="subtotal[]"]');
+
+        subtotalInputs.forEach(input => {
+            let value = parseFloat(input.value.replace(/\./g, '').replace('Rp', '').trim()) || 0; // Hapus titik dan 'Rp' sebelum perhitungan
+            totalNominal += value;
+        });
+
+        nominalInput.value = formatRupiah(totalNominal);
+    }
+
+    // Update format setiap kali ada perubahan
+    penerimaanDetail.addEventListener('input', function (event) {
+        if (event.target.matches('input[name="harga_beli[]"], input[name="diskon_rp[]"], input[name="subtotal[]"]')) {
+            event.target.value = formatRupiah(event.target.value.replace(/\./g, '').replace('Rp', '').trim());
+            calculateTotalNominal();
+        }
     });
-}
 
+    // Before form submission, strip formatting from numeric fields
+    document.querySelector('form').addEventListener('submit', function (event) {
+        // Prevent default submission to debug
+        event.preventDefault();
 
+        // Strip formatting from nominal
+        nominalInput.value = nominalInput.value.replace(/\./g, '').replace('Rp', '').trim();
 
+        // Strip formatting from subtotal inputs
+        const subtotalInputs = penerimaanDetail.querySelectorAll('input[name="subtotal[]"]');
+        subtotalInputs.forEach(input => {
+            input.value = input.value.replace(/\./g, '').replace('Rp', '').trim();
+        });
+
+        // Strip formatting from harga_beli inputs
+        const hargaBeliInputs = penerimaanDetail.querySelectorAll('input[name="harga_beli[]"]');
+        hargaBeliInputs.forEach(input => {
+            input.value = input.value.replace(/\./g, '').replace('Rp', '').trim();
+        });
+
+        // Strip formatting from diskon_rp inputs
+        const diskonRpInputs = penerimaanDetail.querySelectorAll('input[name="diskon_rp[]"]');
+        diskonRpInputs.forEach(input => {
+            input.value = input.value.replace(/\./g, '').replace('Rp', '').trim();
+        });
+
+    });
+    calculateTotalNominal();
+    updateKodePenerimaan();
 });
-
-calculateTotalNominal();
-updateKodePenerimaan();
+   
 </script>
