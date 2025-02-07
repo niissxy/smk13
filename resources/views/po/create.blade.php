@@ -192,26 +192,37 @@
         }
 
         function calculateDiscount(row) {
+            // Ambil semua input yang diperlukan
             const hargaInput = row.querySelector('input[name="harga_beli[]"]');
+            const hargaFormatInput = row.querySelector('.harga_format');
             const diskonInput = row.querySelector('input[name="diskon[]"]');
             const diskonRpInput = row.querySelector('input[name="diskon_rp[]"]');
             const diskonRpFormatInput = row.querySelector('.diskon_rp_format');
-            const jumlahTerimaInput = row.querySelector('input[name="qty_po[]"]');
+            const quantityInput = row.querySelector('input[name="qty_po[]"]');
             const subtotalInput = row.querySelector('input[name="subtotal[]"]');
             const subtotalDisplay = row.querySelector('.subtotal_display');
 
+            // Ambil nilai-nilai dari input
+            const hargaBeli = parseFloat(hargaInput.value) || 0;
+            const diskonPersen = parseFloat(diskonInput.value) || 0;
+            const quantity = parseFloat(quantityInput.value) || 0;
+
             // Hitung diskon nominal
-            const diskonRp = (hargaBeli * (diskonPersen / 100)).toFixed(2);
-            diskonRpInput.value = diskonRp;
+            const diskonRp = (hargaBeli * (diskonPersen / 100));
+            diskonRpInput.value = diskonRp.toFixed(2);
 
             // Format tampilan diskon nominal
             diskonRpFormatInput.value = formatRupiah(diskonRp);
 
-            // Hitung subtotal setelah diskon
-            const subtotal = (jumlahTerima * (hargaBeli - diskonRp)).toFixed(2);
-            subtotalInput.value = subtotal;
+            // Hitung subtotal: (harga - diskon_rp) * quantity
+            const hargaSetelahDiskon = hargaBeli - diskonRp;
+            const subtotal = hargaSetelahDiskon * quantity;
+
+            // Update nilai subtotal
+            subtotalInput.value = subtotal.toFixed(2);
             subtotalDisplay.value = formatRupiah(subtotal);
 
+            // Update total keseluruhan
             updateTotalNominal();
         }
 
@@ -227,16 +238,20 @@
             let totalNominal = 0;
 
             // Hitung total dari subtotal
-            document.querySelectorAll('.subtotal_raw').forEach(input => {
+            document.querySelectorAll('input[name="subtotal[]"]').forEach(input => {
                 totalNominal += parseFloat(input.value) || 0;
             });
 
             // Ambil nilai ongkir
+            const ongkirInput = document.querySelector('.ongkir');
+            const ongkirHidden = document.querySelector('.ongkir_raw');
             let ongkir = parseFloat(ongkirHidden.value) || 0;
+
+            // Hitung total akhir
             let total = totalNominal + ongkir;
 
             // Update input total
-            document.querySelector('.total_raw').value = total;
+            document.querySelector('.total_raw').value = total.toFixed(2);
             document.querySelector('.total_display').value = formatRupiah(total);
         }
 
@@ -255,14 +270,15 @@
 
                 const promise = new Promise((resolve, reject) => {
                     fetch(
-                        `/check-barang?nama_barang=${namaBarang}`) // Create a route for this
+                            `/check-barang?nama_barang=${namaBarang}`
+                        ) // Create a route for this
                         .then(response => response.json())
                         .then(data => {
                             if (data.exists) {
                                 resolve(); // Valid
                             } else {
                                 input.classList.add(
-                                'is-invalid'); // Add Bootstrap's invalid class
+                                    'is-invalid'); // Add Bootstrap's invalid class
                                 isValid = false;
                                 reject(); // Invalid
                             }
