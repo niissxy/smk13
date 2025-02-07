@@ -99,7 +99,6 @@
             <p><strong>No Faktur :</strong> {{ $penerimaan->no_faktur }}</p>
             <p><strong>Tanggal Faktur :</strong> {{ $penerimaan->tgl_faktur }}</p>
             <p><strong>PIC Penerima :</strong> {{ $penerimaan->pic_penerima }}</p>
-            <p><strong>Nominal :</strong> {{ $penerimaan->nominal }}</p>
             <p><strong>Tipe Penerimaan :</strong> {{ $penerimaan->tipe_penerimaan }}</p>
             <p><strong>Tipe Pembayaran :</strong> {{ $penerimaan->tipe_pembayaran }}</p>
         </div>
@@ -134,14 +133,17 @@
                     <td>{{ $detail->qty_po }}</td>
                     <td>{{ $detail->belum_terima }}</td>
                     <td>{{ $detail->jumlah_terima }}</td>
-                    <td>{{ number_format($detail->harga_beli, 0, ',', '.') }}</td>
+                    <td>Rp {{ number_format($detail->harga_beli, 0, ',', '.') }}</td>
                     <td>{{ number_format($detail->diskon, 0, ',', '.') }}</td>
-                    <td>{{ number_format($detail->diskon_rp, 0, ',', '.') }}</td>
-                    <td>{{ number_format($detail->subtotal, 0, ',', '.') }}</td>
+                    <td>Rp {{ number_format($detail->diskon_rp, 0, ',', '.') }}</td>
+                    <td>Rp {{ number_format($detail->subtotal, 0, ',', '.') }}</td>
                 </tr>
                 @endforeach
             </tbody>
         </table>
+        <div class="mt-4">
+        <p class="text-end"><strong>Nominal :</strong>Rp. {{ number_format($penerimaan->nominal, 0, ',', '.') }}</p>
+        </div>
       
         <button class="btn btn-primary mt-3" onclick="window.print()">Print</button>
         <a href="{{ route('penerimaan.index') }}" class="btn btn-secondary mt-3">Back</a>

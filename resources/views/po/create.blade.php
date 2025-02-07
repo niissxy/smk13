@@ -200,10 +200,6 @@
             const subtotalInput = row.querySelector('input[name="subtotal[]"]');
             const subtotalDisplay = row.querySelector('.subtotal_display');
 
-            const hargaBeli = parseFloat(hargaInput.value) || 0;
-            const diskonPersen = parseFloat(diskonInput.value) || 0;
-            const jumlahTerima = parseFloat(jumlahTerimaInput.value) || 0;
-
             // Hitung diskon nominal
             const diskonRp = (hargaBeli * (diskonPersen / 100)).toFixed(2);
             diskonRpInput.value = diskonRp;

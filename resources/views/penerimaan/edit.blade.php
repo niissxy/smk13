@@ -192,21 +192,32 @@ document.addEventListener('DOMContentLoaded', function () {
     const kodePoSelect = document.getElementById('kode_po');
     const penerimaanDetail = document.getElementById('penerimaan_detail');
     const nominalInput = document.querySelector('[name="nominal"]');
+    const subtotalInput = document.querySelector('input[name="subtotal"]');
+    const hargaBeliInput = document.querySelector('input[name="harga_beli[]"]');
+    const diskonRpInput = document.querySelector('input[name="diskon_rp[]"]');
     const suplierInput = document.getElementById('suplier');
     const kodePenerimaanInput = document.querySelector('input[name="kode_penerimaan"]');
 
+    function formatRupiah(number) {
+        return new Intl.NumberFormat('id-ID', {
+            style: 'currency',
+            currency: 'IDR',
+            minimumFractionDigits: 0,
+            maximumFractionDigits: 0
+        }).format(number);
+    }
+
+    // Function to parse formatted Rupiah back to number
+    function parseRupiah(rupiahString) {
+        return parseFloat(rupiahString.replace(/[^\d,-]/g, '')) || 0;
+    }
+
     kodePoSelect.addEventListener('change', function () {
         const selectedKodePo = this.value;
-
-        // Kosongkan tabel sebelum mengisi data baru
         penerimaanDetail.innerHTML = '';
-
-        // Ambil data dari data attribute
         const selectedOption = this.options[this.selectedIndex];
         const suplier = selectedOption.getAttribute('data-suplier');
-
-        // Misalkan Anda memiliki data barang yang terkait dengan kode_po
-        const poDetails = @json($poDetails); // Pastikan ini berisi data yang relevan
+        const poDetails = @json($poDetails);
 
         poDetails.forEach(po => {
             if (po.kode_po === selectedKodePo) {
@@ -220,10 +231,10 @@ document.addEventListener('DOMContentLoaded', function () {
                     <td><input type="number" class="form-control" name="qty_po[]" value="${po.qty_po}" readonly></td>
                     <td><input type="number" class="form-control" name="belum_terima[]" value="0"></td>
                     <td><input type="number" class="form-control" name="jumlah_terima[]" value="0"></td>
-                    <td><input type="number" class="form-control" name="harga_beli[]" value="${po.harga_beli}" readonly></td>
+                    <td><input type="text" class="form-control harga-beli" name="harga_beli[]" value="${formatRupiah(po.harga_beli)}" readonly></td>
                     <td><input type="number" class="form-control" name="diskon[]" value="${po.diskon}" readonly></td>
-                    <td><input type="number" class="form-control" name="diskon_rp[]" value="${po.diskon_rp}" readonly></td>
-                    <td><input type="number" class="form-control" name="subtotal[]" value="${po.subtotal}" readonly></td>
+                    <td><input type="text" class="form-control diskon-rp" name="diskon_rp[]" value="${formatRupiah(po.diskon_rp)}" readonly></td>
+                    <td><input type="text" class="form-control subtotal" name="subtotal[]" value="${formatRupiah(po.subtotal)}" readonly></td>
                     <td>
                         <button type="button" class="btn btn-outline-danger btn-sm" onclick="deleteRow(this)">
                             <span class="bi bi-x-circle" style="font-size: 16px"></span>
@@ -237,7 +248,6 @@ document.addEventListener('DOMContentLoaded', function () {
         calculateTotalNominal();
     });
 
-    // Update supplier input field
     kodePoSelect.addEventListener('change', function () {
         const selectedOption = this.options[this.selectedIndex];
         const suplier = selectedOption.getAttribute('data-suplier');
@@ -252,17 +262,15 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     });
 
-    // Function to calculate total nominal
     function calculateTotalNominal() {
         let totalNominal = 0;
         const subtotalInputs = penerimaanDetail.querySelectorAll('input[name="subtotal[]"]');
         subtotalInputs.forEach(input => {
-            totalNominal += parseFloat(input.value) || 0;
+            totalNominal += parseRupiah(input.value);
         });
-        nominalInput.value = totalNominal.toFixed(2);
+        nominalInput.value = formatRupiah(totalNominal);
     }
 
-    // Update nominal total when a subtotal changes
     penerimaanDetail.addEventListener('input', function (event) {
         if (event.target.name === 'subtotal[]') {
             calculateTotalNominal();

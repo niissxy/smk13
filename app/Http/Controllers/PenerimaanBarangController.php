@@ -177,10 +177,10 @@ class PenerimaanBarangController extends Controller
     ->where('kode_penerimaan', $kode_penerimaan)
     ->first();
 
-// Jika data tidak ditemukan, kembalikan 404
-if (!$penerimaan) {
-abort(404, 'Penerimaan tidak ditemukan');
-}
+    // Jika data tidak ditemukan, kembalikan 404
+    if (!$penerimaan) {
+        abort(404, 'Penerimaan tidak ditemukan');
+    }
 
 // Kirim data ke view
 return view('penerimaan.show', compact('penerimaan'));
