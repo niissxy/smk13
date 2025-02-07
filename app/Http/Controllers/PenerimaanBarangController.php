@@ -46,12 +46,18 @@ class PenerimaanBarangController extends Controller
 
     // Fetch all PO data along with supplier information
     $po = DB::table('po_header')
-        ->join('po_detail', 'po_header.kode_po', '=', 'po_detail.kode_po')
-        ->select('po_header.kode_po', 'po_header.suplier', 'po_detail.kode_barang', 'po_detail.nama_barang', 'po_detail.satuan', 'po_detail.qty_po', 'po_detail.harga_beli', 'po_detail.diskon')
-        ->get();
+    ->join('po_detail', 'po_header.kode_po', '=', 'po_detail.kode_po')
+    ->whereNotIn('po_header.kode_po', function ($query) {
+        $query->select('kode_po')->from('pb_header');
+    })
+    ->select('po_header.kode_po', 'po_header.suplier', 'po_detail.kode_barang', 'po_detail.nama_barang', 'po_detail.satuan', 'po_detail.qty_po', 'po_detail.harga_beli', 'po_detail.diskon')
+    ->distinct()
+    ->get();
 
     // Fetch all PO details
     $poDetails = PoDetail::all();
+
+    $po = collect($po)->unique('kode_po')->values()->all();
 
      // Ambil kode penerimaan terakhir dari database
      $lastKode = PenerimaanBarang::latest()->first();
@@ -75,6 +81,13 @@ class PenerimaanBarangController extends Controller
 {
     // Menampilkan data request yang diterima di log
     Log::debug('Request Data: ', $request->all());
+
+    $request->merge([
+        'nominal' => preg_replace('/[^0-9]/', '', $request->nominal),
+        'harga_beli' => preg_replace('/[^0-9]/', '', $request->harga_beli),
+        'diskon_rp' => preg_replace('/[^0-9]/', '', $request->diskon_rp),
+        'subtotal' => preg_replace('/[^0-9]/', '', $request->subtotal)
+    ]);
 
     try {
         // Validate the incoming request data
@@ -216,6 +229,13 @@ return view('penerimaan.show', compact('penerimaan'));
     {
 
         Log::debug('Request Data: ', $request->all());
+
+        $request->merge([
+            'nominal' => preg_replace('/[^0-9]/', '', $request->nominal),
+            'harga_beli' => preg_replace('/[^0-9]/', '', $request->harga_beli),
+            'diskon_rp' => preg_replace('/[^0-9]/', '', $request->diskon_rp),
+            'subtotal' => preg_replace('/[^0-9]/', '', $request->subtotal)
+        ]);
 
         // Validate the incoming request data
         $validatedData = $request->validate([

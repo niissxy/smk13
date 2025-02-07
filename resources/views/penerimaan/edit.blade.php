@@ -172,10 +172,10 @@
                                 <td><input type="number" class="form-control" name="qty_po[]" value="{{ old('qty_po',$detail->qty_po) }}" style="width: 80px;"></td>
                                 <td><input type="number" class="form-control" name="belum_terima[]" value="{{ old('belum_terima', $detail->belum_terima) }}" style="width: 80px;"></td>
                                 <td><input type="number" class="form-control" name="jumlah_terima[]" value="{{ old('jumlah_terima', $detail->jumlah_terima) }}" style="width: 80px;"></td>
-                                <td><input type="number" class="form-control" name="harga_beli[]" value="{{ old('harga_beli', $detail->harga_beli) }}" style="width: 100px;" readonly></td>
+                                <td><input type="text" class="form-control" name="harga_beli[]" value="{{ number_format ($detail->harga_beli, 0, ',', '.') }}" style="width: 100px;" readonly></td>
                                 <td><input type="number" class="form-control" name="diskon[]" value="{{ old('diskon', $detail->diskon) }}" readonly></td>
-                                <td><input type="number" class="form-control" name="diskon_rp[]" value="{{ old('diskon_rp', $detail->diskon_rp) }}" style="width: 100px;" readonly></td>
-                                <td><input type="number" class="form-control" name="subtotal[]" value="{{ old('subtotal', $detail->subtotal) }}" style="width: 100px;" readonly></td>
+                                <td><input type="text" class="form-control" name="diskon_rp[]" value="{{ number_format ($detail->diskon_rp, 0, ',', '.') }}" style="width: 100px;" readonly></td>
+                                <td><input type="text" class="form-control" name="subtotal[]" value="{{ number_format ($detail->subtotal, 0, ',', '.') }}" style="width: 100px;" readonly></td>
                                 <td>
                             </tr>
                         @endforeach
@@ -192,91 +192,65 @@ document.addEventListener('DOMContentLoaded', function () {
     const kodePoSelect = document.getElementById('kode_po');
     const penerimaanDetail = document.getElementById('penerimaan_detail');
     const nominalInput = document.querySelector('[name="nominal"]');
-    const subtotalInput = document.querySelector('input[name="subtotal"]');
-    const hargaBeliInput = document.querySelector('input[name="harga_beli[]"]');
-    const diskonRpInput = document.querySelector('input[name="diskon_rp[]"]');
-    const suplierInput = document.getElementById('suplier');
-    const kodePenerimaanInput = document.querySelector('input[name="kode_penerimaan"]');
+    const subtotalInputs = document.querySelectorAll('input[name="subtotal[]"]');
+    const hargaBeliInputs = document.querySelectorAll('input[name="harga_beli[]"]');
+    const diskonRpInputs = document.querySelectorAll('input[name="diskon_rp[]"]');
 
-    function formatRupiah(number) {
+    // Fungsi untuk memformat angka dengan pemisah ribuan
+    function formatNumber(number) {
         return new Intl.NumberFormat('id-ID', {
-            style: 'currency',
-            currency: 'IDR',
             minimumFractionDigits: 0,
             maximumFractionDigits: 0
         }).format(number);
     }
 
-    // Function to parse formatted Rupiah back to number
-    function parseRupiah(rupiahString) {
-        return parseFloat(rupiahString.replace(/[^\d,-]/g, '')) || 0;
+    // Fungsi untuk memformat input dan menghilangkan karakter selain angka
+    function formatInputValue(input) {
+        let value = input.value.replace(/[^\d,-]/g, ''); // Hapus karakter non-digit
+        input.value = formatNumber(parseFloat(value) || 0);  // Format dengan pemisah ribuan
     }
 
-    kodePoSelect.addEventListener('change', function () {
-        const selectedKodePo = this.value;
-        penerimaanDetail.innerHTML = '';
-        const selectedOption = this.options[this.selectedIndex];
-        const suplier = selectedOption.getAttribute('data-suplier');
-        const poDetails = @json($poDetails);
-
-        poDetails.forEach(po => {
-            if (po.kode_po === selectedKodePo) {
-                const newRow = document.createElement('tr');
-                newRow.innerHTML = `
-                    <td>${po.kode_barang}</td>
-                    <td>${po.nama_barang}</td>
-                    <td>${po.satuan}</td>
-                    <td><input type="date" class="form-control" name="exp_date[]" value="${po.exp_date ? po.exp_date : ''}"></td>
-                    <td><input type="text" class="form-control" name="kode_penerimaan[]" value="${po.kode_penerimaan}" readonly></td>
-                    <td><input type="number" class="form-control" name="qty_po[]" value="${po.qty_po}" readonly></td>
-                    <td><input type="number" class="form-control" name="belum_terima[]" value="0"></td>
-                    <td><input type="number" class="form-control" name="jumlah_terima[]" value="0"></td>
-                    <td><input type="text" class="form-control harga-beli" name="harga_beli[]" value="${formatRupiah(po.harga_beli)}" readonly></td>
-                    <td><input type="number" class="form-control" name="diskon[]" value="${po.diskon}" readonly></td>
-                    <td><input type="text" class="form-control diskon-rp" name="diskon_rp[]" value="${formatRupiah(po.diskon_rp)}" readonly></td>
-                    <td><input type="text" class="form-control subtotal" name="subtotal[]" value="${formatRupiah(po.subtotal)}" readonly></td>
-                    <td>
-                        <button type="button" class="btn btn-outline-danger btn-sm" onclick="deleteRow(this)">
-                            <span class="bi bi-x-circle" style="font-size: 16px"></span>
-                        </button>
-                    </td>
-                `;
-                penerimaanDetail.appendChild(newRow);
-            }
-        });
-
-        calculateTotalNominal();
+    // Format nilai nominal
+    nominalInput.addEventListener('input', function () {
+        formatInputValue(this);
     });
 
-    kodePoSelect.addEventListener('change', function () {
-        const selectedOption = this.options[this.selectedIndex];
-        const suplier = selectedOption.getAttribute('data-suplier');
-        suplierInput.value = suplier;
-    });
+    // // Format harga beli, diskon, dan subtotal saat input berubah
+    // hargaBeliInputs.forEach(input => {
+    //     input.addEventListener('input', function () {
+    //         formatInputValue(this);
+    //     });
+    // });
 
-    kodePenerimaanInput.addEventListener('input', function () {
-        const kodePenerimaanValue = this.value;
-        const kodePenerimaanInputs = penerimaanDetail.querySelectorAll('input[name="kode_penerimaan[]"]');
-        kodePenerimaanInputs.forEach(input => {
-            input.value = kodePenerimaanValue;
-        });
-    });
+    // diskonRpInputs.forEach(input => {
+    //     input.addEventListener('input', function () {
+    //         formatInputValue(this);
+    //     });
+    // });
 
+    // subtotalInputs.forEach(input => {
+    //     input.addEventListener('input', function () {
+    //         formatInputValue(this);
+    //     });
+    // });
+
+    // Hitung total nominal saat subtotal berubah
     function calculateTotalNominal() {
         let totalNominal = 0;
-        const subtotalInputs = penerimaanDetail.querySelectorAll('input[name="subtotal[]"]');
         subtotalInputs.forEach(input => {
-            totalNominal += parseRupiah(input.value);
+            totalNominal += parseFloat(input.value.replace(/[^\d,-]/g, '')) || 0;
         });
-        nominalInput.value = formatRupiah(totalNominal);
+        nominalInput.value = formatNumber(totalNominal);
     }
 
+    // Event listener untuk memperbarui total nominal ketika subtotal berubah
     penerimaanDetail.addEventListener('input', function (event) {
         if (event.target.name === 'subtotal[]') {
             calculateTotalNominal();
         }
     });
 
+    // Format total nominal pada halaman load
     calculateTotalNominal();
 });
 

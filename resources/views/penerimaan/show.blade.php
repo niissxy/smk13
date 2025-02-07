@@ -91,16 +91,43 @@
                 <strong>RPL SMKN 13 &nbsp; | &nbsp; Aplikasi Barang</strong>
             </div>
         </div>  
-        <div class="text-start ">
-            <h2>Laporan Penerimaan Barang</h2>
-            <p><strong>Kode Penerimaan Barang :</strong> {{ $penerimaan->kode_penerimaan }}</p>
-            <p><strong>Suplier:</strong> {{ $penerimaan->suplier }}</p>
-            <p><strong>Kode PO:</strong> {{ $penerimaan->kode_po }}</p>
-            <p><strong>No Faktur :</strong> {{ $penerimaan->no_faktur }}</p>
-            <p><strong>Tanggal Faktur :</strong> {{ $penerimaan->tgl_faktur }}</p>
-            <p><strong>PIC Penerima :</strong> {{ $penerimaan->pic_penerima }}</p>
-            <p><strong>Tipe Penerimaan :</strong> {{ $penerimaan->tipe_penerimaan }}</p>
-            <p><strong>Tipe Pembayaran :</strong> {{ $penerimaan->tipe_pembayaran }}</p>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-sm-6">
+                    <p><strong>Tanggal Penerimaan :</strong>{{ $penerimaan->tgl_penerimaan }}</p>  
+                </div>
+                <div class="col-sm-6">
+                    <p><strong>Kode Penerimaan :</strong>{{ $penerimaan->kode_penerimaan }}</p>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-sm-6">
+                    <p><strong>Suplier :</strong>{{ $penerimaan->suplier }}</p>                   
+                </div>
+                <div class="col-sm-6">
+                    <p><strong>Kode PO :</strong>{{ $penerimaan->kode_po }}</p>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-sm-6">
+                    <p><strong>No Faktur :</strong>{{ $penerimaan->no_faktur }}</p>                    
+                </div>
+                <div class="col-sm-6">
+                    <p><strong>Tanggal Faktur :</strong>{{ $penerimaan->tgl_faktur }}</p>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-sm-6">
+                    <p><strong>PIC Penerima :</strong>{{ $penerimaan->pic_penerima }}</p>                    
+                </div>
+                <div class="col-sm-6">
+                    <p><strong>Tipe Penerimaan :</strong>{{ $penerimaan->tipe_penerimaan }}</p>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-sm-6">
+                    <p><strong>Tipe Pembayaran :</strong>{{ $penerimaan->tipe_pembayaran }}</p>
+                </div>
         </div>
 
         <table class="table table-bordered mt-4">

@@ -44,7 +44,7 @@
                                 <input autofocus
                                     class="form-control @error('tgl_penerimaan') is-invalid @enderror"
                                     name="tgl_penerimaan" required type="date"
-                                    value="{{ old('tgl_penerimaan.0', '') }}">
+                                    value="{{ old('tgl_penerimaan.0', date('Y-m-d')) }}">
                             </div>
                             <label class="col-sm-2 col-form-label" for="kode_penerimaan">Kode Penerimaan</label>
                             <div class="col-sm-4">
@@ -68,6 +68,9 @@
                             <div class="col-sm-4">
                             <select class="form-control" id="kode_po" name="kode_po" required>
                             <option value="">Pilih Kode PO</option>
+                            @php
+                                $uniquePo = collect($po)->unique('kode_po');
+                            @endphp
                                 @foreach ($po as $item)
                             <option value="{{ $item->kode_po }}" data-suplier="{{ $item->suplier }}">
                                 {{ $item->kode_po }} 
@@ -90,7 +93,7 @@
                                 <input autofocus
                                     class="form-control @error('tgl_faktur') is-invalid @enderror"
                                     name="tgl_faktur" required type="date"
-                                    value="{{ old('tgl_faktur.0', '') }}">
+                                    value="{{ old('tgl_faktur.0', date('Y-m-d')) }}">
                             </div>
                         </div>
 
@@ -217,6 +220,8 @@ document.addEventListener('DOMContentLoaded', function () {
     const diskonRpInput = document.querySelector('input[name="diskon_rp[]"]');
     const suplierInput = document.getElementById('suplier');
     const kodePenerimaanInput = document.querySelector('input[name="kode_penerimaan"]');
+    const tglPenerimaanInput = document.querySelector('input[name="tgl_penerimaan"]');
+    const tglFakturInput = document.querySelector('input[name="tgl_faktur"]');
 
 
     kodePoSelect.addEventListener('change', function () {
@@ -314,6 +319,12 @@ document.addEventListener('DOMContentLoaded', function () {
         diskonRpInputs.forEach(input => {
             input.value = input.value.replace(/\./g, '').replace('Rp', '').trim();
         });
+
+//         function formatTanggalIndonesia(date) {
+//         const options = { day: 'numeric', month: 'long', year: 'numeric' };
+//         return new Intl.DateTimeFormat('id-ID', options).format(new Date(date));
+// }
+
 
     });
     calculateTotalNominal();

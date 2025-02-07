@@ -104,7 +104,7 @@
                             @foreach ($penerimaan as $item)
                             <tr>
                                 <td>{{$loop -> iteration}}</td>
-                                <td>{{$item -> tgl_penerimaan}}</td>
+                                <td>{{ date('d-m-Y', strtotime($item->tgl_penerimaan)) }}</td>
                                 <td>{{$item -> kode_penerimaan}}</td>
                                 <td>{{$item -> suplier}}</td>
                                 <td>{{$item -> kode_po}}</td>
