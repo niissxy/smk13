@@ -245,50 +245,52 @@
         }
 
         document.querySelector('form').addEventListener('submit', function(event) {
-    event.preventDefault(); // Prevent default form submission
+            event.preventDefault(); // Prevent default form submission
 
-    let isValid = true;
-    const namaBarangInputs = document.querySelectorAll('.nama-barang');
+            let isValid = true;
+            const namaBarangInputs = document.querySelectorAll('.nama-barang');
 
-    // Array to store AJAX promises for each nama_barang validation
-    const validationPromises = [];
+            // Array to store AJAX promises for each nama_barang validation
+            const validationPromises = [];
 
-    namaBarangInputs.forEach(input => {
-        const namaBarang = input.value;
-        if (namaBarang === "") return; // Skip empty selects
+            namaBarangInputs.forEach(input => {
+                const namaBarang = input.value;
+                if (namaBarang === "") return; // Skip empty selects
 
-        const promise = new Promise((resolve, reject) => {
-            fetch(`/check-barang?nama_barang=${namaBarang}`) // Create a route for this
-                .then(response => response.json())
-                .then(data => {
-                    if (data.exists) {
-                        resolve(); // Valid
-                    } else {
-                        input.classList.add('is-invalid'); // Add Bootstrap's invalid class
-                        isValid = false;
-                        reject(); // Invalid
-                    }
-                })
-                .catch(error => {
-                    console.error("Error checking barang:", error);
-                    isValid = false;
-                    reject();
+                const promise = new Promise((resolve, reject) => {
+                    fetch(
+                        `/check-barang?nama_barang=${namaBarang}`) // Create a route for this
+                        .then(response => response.json())
+                        .then(data => {
+                            if (data.exists) {
+                                resolve(); // Valid
+                            } else {
+                                input.classList.add(
+                                'is-invalid'); // Add Bootstrap's invalid class
+                                isValid = false;
+                                reject(); // Invalid
+                            }
+                        })
+                        .catch(error => {
+                            console.error("Error checking barang:", error);
+                            isValid = false;
+                            reject();
+                        });
                 });
+                validationPromises.push(promise);
+            });
+
+
+            Promise.all(validationPromises).then(() => {
+                if (isValid) {
+                    // All validations passed, proceed with form submission
+                    this.submit(); // 'this' refers to the form
+                } else {
+                    // Display a general error message or handle individual errors
+                    alert("Terdapat barang yang tidak valid. Silakan periksa kembali.");
+                }
+            });
         });
-        validationPromises.push(promise);
-    });
-
-
-    Promise.all(validationPromises).then(() => {
-        if (isValid) {
-            // All validations passed, proceed with form submission
-            this.submit(); // 'this' refers to the form
-        } else {
-            // Display a general error message or handle individual errors
-            alert("Terdapat barang yang tidak valid. Silakan periksa kembali.");
-        }
-    });
-});
 
 
         // Pastikan saat form di-submit, nilai hidden terupdate
@@ -435,5 +437,4 @@
             updateNamaBarangDropdown(dropdown);
         });
     });
-
 </script>

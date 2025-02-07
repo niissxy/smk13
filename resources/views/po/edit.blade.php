@@ -174,8 +174,7 @@
                                     </td>
                                     <td>
                                         <input type="text" class="form-control subtotal_display" style="width: 120px;" readonly>
-                                        <input type="hidden" class="subtotal_raw" name="subtotal[]" value="{{ $detail->subtotal }}">
-                                    </td>
+                                        <input type="hidden" class="subtotal_raw" name="subtotal[]" value="{{ $detail->subtotal }}">                                    </td>
                                     <td>
                                         <button type="button" class="btn btn-outline-danger btn-sm delete-row">
                                             <span class="bi bi-x-circle"></span>
@@ -185,18 +184,25 @@
                             @endforeach
                         </tbody>
                         <tfoot>
-                            <tr>
-                                <td colspan="6" class="text-end"><strong>Ongkir (Rp) :</strong></td>
-                                <td><input type="number" class="form-control ongkir" name="ongkir[]" value="{{ old('ongkir', $po_header->ongkir) }}"></td>
-                                <td></td>
-                            </tr>
-                            <tr>
-                                <td colspan="6" class="text-end"><strong>Total :</strong></td>
-                                <td>
-                                    <input type="text" class="form-control total" readonly>
-                                    <input type="hidden" name="total[]" value="{{ old('nominal', $po_header->nominal) }}">
-                                </td>
-                            </tr>
+                           <tr>
+                                    <td colspan="6" class="text-end"><strong>Ongkir (Rp) :</strong></td>
+                                    <td>
+                                        <input type="number" class="form-control ongkir" value="{{ old('ongkir', $po_header->ongkir) }}" required>
+                                        <input type="hidden" class="ongkir_raw" name="ongkir" value="0">
+                                        <!-- Untuk dikirim ke database -->
+                                    </td>
+                                    <td></td>
+                                </tr>
+
+                                <!-- Total -->
+                                <tr>
+                                    <td colspan="6" class="text-end"><strong>Total :</strong></td>
+                                    <td>
+                                        <input type="text" class="form-control total_display" readonly>
+                                        <input type="hidden" class="total_raw" name="total" readonly>
+                                    </td>
+                                    <td></td>
+                                </tr>
                         </tfoot>
                     </table>
                 </div>
@@ -249,6 +255,7 @@
             if (subtotalRaw && subtotalDisplay) {
                 subtotalDisplay.value = formatRupiah(parseFloat(subtotalRaw.value) || 0);
             }
+            calculateDiscount(row);
         });
 
         // Format ongkir display
@@ -287,29 +294,30 @@
     }
 
     function updateTotalNominal() {
-        let totalNominal = 0;
+            let totalNominal = 0;
 
-        // Sum all subtotals
-        document.querySelectorAll('.subtotal_raw').forEach(input => {
-            totalNominal += parseFloat(input.value) || 0;
-        });
+            // Hitung total dari subtotal
+            document.querySelectorAll('.subtotal_raw').forEach(input => {
+                totalNominal += parseFloat(input.value) || 0;
+            });
 
-        // Add shipping cost
-        const ongkir = parseFloat(document.querySelector('.ongkir').value) || 0;
-        const total = totalNominal + ongkir;
+            // Ambil nilai ongkir
+            let ongkir = parseFloat(ongkirHidden.value) || 0;
+            let total = totalNominal + ongkir;
 
-        // Update total displays
-        document.querySelector('.total').value = formatRupiah(total);
-    }
-
+            // Update input total
+            document.querySelector('.total_raw').value = total;
+            document.querySelector('.total_display').value = formatRupiah(total);
+        }
     // Event listeners for calculations
     poDetailTable.addEventListener('input', function(event) {
         const row = event.target.closest('tr');
         if (event.target.name === 'qty_po[]' || 
-            event.target.name === 'diskon[]') {
+            event.target.name === 'diskon[]' || 
+            event.target.name === 'harga_beli[]') {
             calculateDiscount(row);
         }
-    });
+});
 
     // Event listener for ongkir updates
     if (ongkirInput) {
@@ -330,6 +338,25 @@
 
     // Initialize formatting when page loads
     initializeExistingRows();
+
+    document.querySelector('form').addEventListener('submit', function() {
+            ongkirHidden.value = ongkirInput.value || 0;
+        });
+
+        // Inisialisasi awal
+        ongkirHidden.value = ongkirInput.value || 0;
+
+        // Jalankan script saat halaman selesai dimuat
+        ongkirInput.addEventListener('input', function() {
+            // Ambil nilai numerik dari input
+            let rawValue = parseFloat(this.value) || 0;
+
+            // Update hidden input dengan nilai numerik
+            ongkirHidden.value = rawValue;
+
+            // Perbarui total nominal
+            updateTotalNominal();
+        });
 
     });
 </script>

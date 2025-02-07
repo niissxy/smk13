@@ -30,8 +30,7 @@ class PoController extends Controller
         $user = User::all();
         $po_header = PoHeader::all();
         $po_detail = PoDetail::all();
-        $satuan = Satuan::all();
-        return view('po.index', ['user' => $user, 'po_header' => $po_header, 'po_detail' => $po_detail, 'satuan' => $satuan]);
+        return view('po.index', ['user' => $user, 'po_header' => $po_header, 'po_detail' => $po_detail]);
     }
 
     /**
@@ -45,12 +44,12 @@ class PoController extends Controller
         $po_detail = PoDetail::all();
         $satuan = Satuan::all();
         $suplier = Suplier::all();
-    
+
         // Fetch items from xtb_barang
         $barangItems = DB::table('xtb_barang')->get();
-    
+
         $lastPo = PoHeader::orderBy('kode_po', 'desc')->first();
-    
+
         if ($lastPo) {
             // Ambil angka setelah "PO" dari kode_po terakhir
             $lastKodePoNumber = substr($lastPo->kode_po, 2); // Mengambil bagian setelah "PO"
@@ -60,7 +59,7 @@ class PoController extends Controller
             // Jika belum ada kode_po sebelumnya, set kode_po pertama
             $kodePo = 'PO001';
         }
-    
+
         return view('po.create', compact(
             'user',
             'po_header',
@@ -78,35 +77,35 @@ class PoController extends Controller
     // Controller Method
     public function store(Request $request)
     {
-    try {
-        // Validasi input
-        $validatedData = $request->validate([
-            'kode_po' => 'nullable|string|max:20',
-            'nama_barang' => 'required|array|min:1',
-            'nama_barang.*' => 'required|string|exists:xtb_barang,nama_barang',
-            'tgl_po' => 'required|date',
-            'tgl_kirim' => 'nullable|date',
-            'suplier' => 'required|string',
-            'tipe_po' => 'required|in:Normal,Urgent',
-            'top' => 'required|in:1 Hari,7 Hari,14 Hari,30 Hari',
-            'tipe_top' => 'required|in:Sebelum Terima Barang,Setelah Terima Barang',
-            'pic_terima' => 'nullable|string',
-            'qty_po' => 'required|array|min:1',
-            'qty_po.*' => 'required|numeric|min:1',
-            'harga_beli' => 'required|array',
-            'harga_beli.*' => 'required|numeric|min:0',
-            'diskon' => 'nullable|array',
-            'diskon.*' => 'nullable|numeric|min:0|max:100',
-            'diskon_rp' => 'nullable|array',
-            'diskon_rp.*' => 'nullable|numeric|min:0',
-            'subtotal' => 'required|array',
-            'subtotal.*' => 'required|numeric|min:0',
-            'ongkir' => 'nullable|numeric|min:0',
-            'total' => 'required|numeric|min:0'
-        ]);
+        try {
+            // Validasi input
+            $validatedData = $request->validate([
+                'kode_po' => 'nullable|string|max:20',
+                'nama_barang' => 'required|array|min:1',
+                'nama_barang.*' => 'required|string|exists:xtb_barang,nama_barang',
+                'tgl_po' => 'required|date',
+                'tgl_kirim' => 'nullable|date',
+                'suplier' => 'required|string',
+                'tipe_po' => 'required|in:Normal,Urgent',
+                'top' => 'required|in:1 Hari,7 Hari,14 Hari,30 Hari',
+                'tipe_top' => 'required|in:Sebelum Terima Barang,Setelah Terima Barang',
+                'pic_terima' => 'nullable|string',
+                'qty_po' => 'required|array|min:1',
+                'qty_po.*' => 'required|numeric|min:1',
+                'harga_beli' => 'required|array',
+                'harga_beli.*' => 'required|numeric|min:0',
+                'diskon' => 'nullable|array',
+                'diskon.*' => 'nullable|numeric|min:0|max:100',
+                'diskon_rp' => 'nullable|array',
+                'diskon_rp.*' => 'nullable|numeric|min:0',
+                'subtotal' => 'required|array',
+                'subtotal.*' => 'required|numeric|min:0',
+                'ongkir' => 'nullable|numeric|min:0',
+                'total' => 'required|numeric|min:0'
+            ]);
 
-        // Panggil method createPoHeaderWithDetails untuk menyimpan PO Header dan Detail
-        $poHeader = PoHeader::createPoHeaderWithDetails($request);
+            // Panggil method createPoHeaderWithDetails untuk menyimpan PO Header dan Detail
+            $poHeader = PoHeader::createPoHeaderWithDetails($request);
 
             return redirect()->route('po.index')
                 ->with('success', 'Purchase Order berhasil disimpan.');
@@ -125,16 +124,15 @@ class PoController extends Controller
     {
         $poHeader = PoHeader::with(['poDetail', 'suplier'])->findOrFail($kode_po);
 
-        $suplier1Items = DB::table('xtb_suplier1')->get();
-        $suplier2Items = DB::table('xtb_suplier2')->get();
-        $suplier3Items = DB::table('xtb_suplier3')->get();
-        
-        return view('po.show', compact('poHeader', 'suplier1Items', 'suplier2Items', 'suplier3Items'));
+        // Ambil data barang dari tabel xtb_barang
+        $barangItems = DB::table('xtb_barang')->get();
+
+        return view('po.show', compact('poHeader', 'barangItems'));
 
         if (!$poHeader) {
             abort(404, "Data dengan kode_po {$kode_po} tidak ditemukan.");
         }
-    
+
         dd($poHeader->toArray());
     }
 
@@ -162,62 +160,76 @@ class PoController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, string $kode_po)
-    {
-        try {
-            DB::beginTransaction();
+public function update(Request $request, string $kode_po)
+{
+    try {
+        DB::beginTransaction();
 
-            // Find the PO Header
-            $poHeader = PoHeader::where('kode_po', $kode_po)->first();
-            
-            if (!$poHeader) {
-                return redirect()->route('po.index')->with('error', 'Purchase Order not found');
-            }
+        // Debugging: Dump the entire request to see its structure
+        \Log::info('Full Request Data:', $request->all());
 
-            // Update PO Header
-            $poHeader->update([
-                'tgl_po' => $request->tgl_po,
-                'tgl_kirim' => $request->tgl_kirim,
-                'suplier' => $request->suplier,
-                'tipe_po' => $request->tipe_po,
-                'top' => $request->top,
-                'tipe_top' => $request->tipe_top,
-                'nominal' => $request->total[0],
-                'ongkir' => $request->ongkir[0],
-                'pic_terima' => $request->pic_terima,
-            ]);
-
-            // Delete existing PO Details
-            PoDetail::where('kode_po', $kode_po)->delete();
-
-            // Create new PO Details
-            foreach ($request->nama_barang as $key => $namaBarang) {
-                // Get barang data from xtb_barang
-                $barang = DB::table('xtb_barang')
-                    ->where('nama_barang', $namaBarang)
-                    ->first();
-
-                PoDetail::create([
-                    'kode_po' => $kode_po,
-                    'kode_barang' => $barang ? $barang->kode_barang : null,
-                    'nama_barang' => $namaBarang,
-                    'satuan' => $request->satuan[$key],
-                    'qty_po' => $request->qty_po[$key],
-                    'harga_beli' => $request->harga_beli[$key],
-                    'diskon' => $request->diskon[$key],
-                    'diskon_rp' => $request->diskon_rp[$key],
-                    'subtotal' => $request->subtotal[$key],
-                ]);
-            }
-
-            DB::commit();
-
-            return redirect()->route('po.index')->with('success', 'Purchase Order updated successfully');
-        } catch (\Exception $e) {
-            DB::rollBack();
-            return redirect()->back()->with('error', 'Update failed: ' . $e->getMessage());
+        // Find the PO Header
+        $poHeader = PoHeader::where('kode_po', $kode_po)->first();
+        
+        if (!$poHeader) {
+            return redirect()->route('po.index')->with('error', 'Purchase Order not found');
         }
+
+        // Add null checks and type conversion
+        $nominal = is_array($request->total) ? ($request->total[0] ?? 0) : ($request->total ?? 0);
+        $ongkir = is_array($request->ongkir) ? ($request->ongkir[0] ?? 0) : ($request->ongkir ?? 0);
+
+        // Update PO Header
+        $poHeader->update([
+            'tgl_po' => $request->tgl_po,
+            'tgl_kirim' => $request->tgl_kirim,
+            'suplier' => $request->suplier,
+            'tipe_po' => $request->tipe_po,
+            'top' => $request->top,
+            'tipe_top' => $request->tipe_top,
+            'nominal' => $nominal,
+            'ongkir' => $ongkir,
+            'pic_terima' => $request->pic_terima,
+        ]);
+
+        // Add debugging for nama_barang
+        if (!is_array($request->nama_barang)) {
+            \Log::error('nama_barang is not an array', ['nama_barang' => $request->nama_barang]);
+            throw new \Exception('Invalid nama_barang data');
+        }
+
+        // Delete existing PO Details
+        PoDetail::where('kode_po', $kode_po)->delete();
+
+        // Create new PO Details
+        foreach ($request->nama_barang as $key => $namaBarang) {
+            // Get barang data from xtb_barang
+            $barang = DB::table('xtb_barang')
+                ->where('nama_barang', $namaBarang)
+                ->first();
+
+            PoDetail::create([
+                'kode_po' => $kode_po,
+                'kode_barang' => $barang ? $barang->kode_barang : null,
+                'nama_barang' => $namaBarang,
+                'satuan' => $request->satuan[$key] ?? null,
+                'qty_po' => $request->qty_po[$key] ?? null,
+                'harga_beli' => $request->harga_beli[$key] ?? null,
+                'diskon' => $request->diskon[$key] ?? null,
+                'diskon_rp' => $request->diskon_rp[$key] ?? null,
+                'subtotal' => $request->subtotal[$key] ?? null,
+            ]);
+        }
+
+        DB::commit();
+
+        return redirect()->route('po.index')->with('success', 'Purchase Order updated successfully');
+    } catch (\Exception $e) {
+        DB::rollBack();
+        \Log::error('Update Error: ' . $e->getMessage(), ['exception' => $e]);
+        return redirect()->back()->with('error', 'Update failed: ' . $e->getMessage());
     }
+}
 
     /**
      * Remove the specified resource from storage.
@@ -230,20 +242,18 @@ class PoController extends Controller
 
             if ($isUsed) {
                 return redirect()->route('po.index')->with('error', 'Gagal menghapus PO: PO ini sudah digunakan dalam transaksi penerimaan barang.');
-            }
-
-            else {
+            } else {
                 DB::beginTransaction();
-    
+
                 PoDetail::where('kode_po', $kode_po)->delete();
-    
+
                 PoHeader::where('kode_po', $kode_po)->delete();
-        
+
                 DB::commit();
-        
+
                 return redirect()->route('po.index')->with('success', 'Data PO barang berhasil dihapus.');
             }
-    
+
         } catch (\Exception $e) {
             DB::rollBack();
             Log::error('Terjadi kesalahan saat menghapus PO: ' . $e->getMessage());
