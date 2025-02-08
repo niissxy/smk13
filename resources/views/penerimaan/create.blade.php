@@ -127,6 +127,18 @@
                                     <option value="Non Cash">Non Cash</option>
                                 </select>
                             </div>
+                            </div>
+                            <div class="row mb-3">
+                            <label class="col-sm-2 col-form-label" for="gudang">Gudang Penerima</label>
+                            <div class="col-sm-4">
+                            <select class="form-select" name="gudang" id="gudang">
+                                    <option value="">-- Pilih Gudang Penerima --</option>
+                                    <option value="Gudang 1">Gudang 1</option>
+                                    <option value="Gudang 2">Gudang 2</option>
+                                    <option value="Gudang 3">Gudang 3</option>
+                                </select>
+                            </div>
+                            </div>
                                                    
                                     </div> <!--end::Body--> <!--begin::Footer-->
                                     <div class="card-footer"> 

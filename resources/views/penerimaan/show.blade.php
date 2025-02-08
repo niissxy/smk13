@@ -94,39 +94,48 @@
         <div class="card-body">
             <div class="row">
                 <div class="col-sm-6">
-                    <p><strong>Tanggal Penerimaan :</strong>{{ $penerimaan->tgl_penerimaan }}</p>  
+                    <strong>Tanggal Penerimaan :</strong>   
+                    <p>{{ date('d-m-Y', strtotime($penerimaan->tgl_penerimaan)) }}</p>
                 </div>
                 <div class="col-sm-6">
-                    <p><strong>Kode Penerimaan :</strong>{{ $penerimaan->kode_penerimaan }}</p>
-                </div>
-            </div>
-            <div class="row">
-                <div class="col-sm-6">
-                    <p><strong>Suplier :</strong>{{ $penerimaan->suplier }}</p>                   
-                </div>
-                <div class="col-sm-6">
-                    <p><strong>Kode PO :</strong>{{ $penerimaan->kode_po }}</p>
+                    <strong>Kode Penerimaan :</strong>
+                    <p>{{ $penerimaan->kode_penerimaan }}</p>
                 </div>
             </div>
             <div class="row">
                 <div class="col-sm-6">
-                    <p><strong>No Faktur :</strong>{{ $penerimaan->no_faktur }}</p>                    
+                    <strong>Suplier :</strong>
+                    <p>{{ $penerimaan->suplier }}</p>                   
                 </div>
                 <div class="col-sm-6">
-                    <p><strong>Tanggal Faktur :</strong>{{ $penerimaan->tgl_faktur }}</p>
-                </div>
-            </div>
-            <div class="row">
-                <div class="col-sm-6">
-                    <p><strong>PIC Penerima :</strong>{{ $penerimaan->pic_penerima }}</p>                    
-                </div>
-                <div class="col-sm-6">
-                    <p><strong>Tipe Penerimaan :</strong>{{ $penerimaan->tipe_penerimaan }}</p>
+                    <strong>Kode PO :</strong>
+                    <p>{{ $penerimaan->kode_po }}</p>
                 </div>
             </div>
             <div class="row">
                 <div class="col-sm-6">
-                    <p><strong>Tipe Pembayaran :</strong>{{ $penerimaan->tipe_pembayaran }}</p>
+                    <strong>No Faktur :</strong>
+                    <p>{{ $penerimaan->no_faktur }}</p>                    
+                </div>
+                <div class="col-sm-6">
+                    <strong>Tanggal Faktur :</strong>
+                    <p>{{ date('d-m-Y', strtotime($penerimaan->tgl_faktur)) }}</p>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-sm-6">
+                    <strong>PIC Penerima :</strong>
+                    <p>{{ $penerimaan->pic_penerima }}</p>                    
+                </div>
+                <div class="col-sm-6">
+                    <strong>Tipe Penerimaan :</strong>
+                    <p>{{ $penerimaan->tipe_penerimaan }}</p>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-sm-6">
+                    <strong>Tipe Pembayaran :</strong>
+                    <p>{{ $penerimaan->tipe_pembayaran }}</p>
                 </div>
         </div>
 

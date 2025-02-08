@@ -94,7 +94,7 @@ class PenerimaanBarangController extends Controller
         $validatedData = $request->validate([
             'tgl_penerimaan' => 'required|date',
             'kode_penerimaan' => 'required|array',
-            'kode_penerimaan.*' => 'required|unique:pb_header,kode_penerimaan',
+            'kode_penerimaan' => 'required|string|unique:pb_header,kode_penerimaan',
             'suplier' => 'required|string',
             'kode_po' => 'required|string',
             'no_faktur' => 'required|string',
@@ -103,9 +103,11 @@ class PenerimaanBarangController extends Controller
             'nominal' => 'required|numeric',
             'tipe_penerimaan' => 'required|string',
             'tipe_pembayaran' => 'required|string',
+            'gudang' => 'required|string',
             'kode_barang' => 'required|array',
+            'kode_barang.*' => 'required|string',
             'nama_barang' => 'required|array',
-            'satuan' => 'required|array',
+            'satuan' => 'required|array',   
             'exp_date' => 'nullable|array',
             'belum_terima' => 'nullable|array', 
             'jumlah_terima' => 'nullable|array',
@@ -127,6 +129,7 @@ class PenerimaanBarangController extends Controller
         $penerimaan->nominal = $request->nominal;
         $penerimaan->tipe_penerimaan = $request->tipe_penerimaan;
         $penerimaan->tipe_pembayaran = $request->tipe_pembayaran;
+        $penerimaan->gudang = $request->gudang;
 
         // Save the main penerimaan data
         if (!$penerimaan->save()) {
@@ -156,6 +159,30 @@ class PenerimaanBarangController extends Controller
                 return redirect()->back()->with('error', 'Failed to save penerimaan detail.');
             }
         }
+
+        // Update stok berdasarkan gudang yang dipilih
+foreach ($request->kode_barang as $key => $kode_barang) {
+    $jumlahTerima = $request->jumlah_terima[$key] ?? 0;
+    $gudang = $request->gudang; // Gudang yang dipilih
+
+    // Pastikan jumlah_terima valid
+    if ($jumlahTerima > 0) {
+        // Tentukan kolom stok berdasarkan gudang yang dipilih
+        $stokColumn = match ($gudang) {
+            'gudang1' => 'xtb_stok1',
+            'gudang2' => 'xtb_stok2',
+            'gudang3' => 'xtb_stok3',
+            default => null
+        };
+
+        if ($stokColumn) {
+            DB::table('barang')
+                ->where('kode_barang', $kode_barang)
+                ->increment($stokColumn, $jumlahTerima);
+        }
+    }
+}
+
 
         Log::info('Penerimaan data successfully saved', ['kode_penerimaan' => $penerimaan->kode_penerimaan]);
         return redirect()->route('penerimaan.index')
