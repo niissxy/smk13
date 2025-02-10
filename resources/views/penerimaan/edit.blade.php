@@ -100,34 +100,35 @@
                         <input autofocus
                             class="form-control @error('nominal') is-invalid @enderror"
                             name="nominal" required type="text"
-                            value="{{ old('nominal',$penerimaan->nominal) }}">
+                            value="{{ old('nominal',$penerimaan->nominal) }}" readonly>
                     </div>
                 </div>
                 <div class="row mb-3">
                     <label class="col-sm-2 col-form-label" for="tipe_penerimaan">Tipe Penerimaan</label>
                     <div class="col-sm-4">
-                        <select class="form-select" name="tipe_penerimaan" id="tipe_penerimaan">
-                            <option value="">-- Pilih Tipe Penerimaan --</option>
-                            <option value='Purchase Order' {{ old('tipe_penerimaan', $penerimaan->tipe_penerimaan) == 'Purchase Order' ? 'selected' : '' }}>Purchase Order</option>
-                            <option value='Transfer Masuk' {{ old('tipe_penerimaan', $penerimaan->tipe_penerimaan) == 'Transfer Masuk' ? 'selected' : '' }}>Transfer Masuk</option> 
-                            </select>
+                        <input autofocus
+                            class="form-control @error('tipe_penerimaan') is-invalid @enderror"
+                            name="tipe_penerimaan" required type="text"
+                            value="{{ old('tipe_penerimaan',$penerimaan->tipe_penerimaan) }}" readonly>
                     </div>
                     <label class="col-sm-2 col-form-label" for="tipe_pembayaran">Tipe Pembayaran</label>
                     <div class="col-sm-4">
-                        <select class="form-select" name="tipe_pembayaran" id="tipe_pembayaran">
-                            <option value="">-- Pilih Tipe Pembayaran --</option>
-                            <option value='Cash' {{ old('tipe_pembayaran', $penerimaan->tipe_pembayaran) == 'Cash' ? 'selected' : '' }}>Cash</option>
-                            <option value='Non Cash' {{ old('tipe_pembayaran', $penerimaan->tipe_pembayaran) == 'Non Cash' ? 'selected' : '' }}>Non Cash</option> 
-                        </select>
-                    </div>                        
-                </div> <!--end::Body--> <!--begin::Footer-->
-                <div class="card-footer">
-                <form action="{{ route('penerimaan.update', $penerimaan->kode_penerimaan) }}" method="POST">
-                @csrf
-                @method('PUT')
-                    <button type="submit" class="btn btn-warning">Save Changes</button>
-                </form>
+                        <input autofocus
+                            class="form-control @error('tipe_pembayaran') is-invalid @enderror"
+                            name="tipe_pembayaran" required type="text"
+                            value="{{ old('tipe_pembayaran',$penerimaan->tipe_pembayaran) }}" readonly>
+                    </div>                   
+                </div> 
+                <div class="row mb-3">
+                    <label class="col-sm-2 col-form-label" for="gudang">Gudang Penerima</label>
+                    <div class="col-sm-4">
+                        <input autofocus
+                            class="form-control @error('gudang') is-invalid @enderror"
+                            name="gudang" required type="text"
+                            value="{{ old('gudang',$penerimaan->gudang) }}" readonly>
+                    </div>
                 </div>
+                <!--end::Body--> <!--begin::Footer-->
                 <!-- <div class="card-header">
                     <table width="100%" border="0" cellpading="0" cellspacing="0">
                         <tr>
@@ -182,6 +183,13 @@
                         </tbody>
                     </table>                            
                 </div>
+                <div class="card-footer">
+                <form action="{{ route('penerimaan.update', $penerimaan->kode_penerimaan) }}" method="POST">
+                @csrf
+                @method('PUT')
+                    <button type="submit" class="btn btn-warning">Save Changes</button>
+                </form>
+                </div>
             </div>    
         </form> <!--end::Form-->
     </section> 
@@ -191,7 +199,7 @@
 document.addEventListener('DOMContentLoaded', function () {
     const kodePoSelect = document.getElementById('kode_po');
     const penerimaanDetail = document.getElementById('penerimaan_detail');
-    const nominalInput = document.querySelector('[name="nominal"]');
+    const nominalInput = document.querySelector('input[name="nominal"]');
     const subtotalInputs = document.querySelectorAll('input[name="subtotal[]"]');
     const hargaBeliInputs = document.querySelectorAll('input[name="harga_beli[]"]');
     const diskonRpInputs = document.querySelectorAll('input[name="diskon_rp[]"]');
@@ -204,54 +212,60 @@ document.addEventListener('DOMContentLoaded', function () {
         }).format(number);
     }
 
-    // Fungsi untuk memformat input dan menghilangkan karakter selain angka
-    function formatInputValue(input) {
-        let value = input.value.replace(/[^\d,-]/g, ''); // Hapus karakter non-digit
-        input.value = formatNumber(parseFloat(value) || 0);  // Format dengan pemisah ribuan
+    // Fungsi untuk menghitung subtotal per baris
+    function calculateSubtotal(row) {
+        const jumlahTerima = row.querySelector('input[name="jumlah_terima[]"]');
+        const hargaBeli = row.querySelector('input[name="harga_beli[]"]');
+        const diskonRp = row.querySelector('input[name="diskon_rp[]"]');
+        const subtotal = row.querySelector('input[name="subtotal[]"]');
+
+        const jumlah = parseFloat(jumlahTerima.value) || 0;
+        const harga = parseFloat(hargaBeli.value.replace(/\./g, '').replace('Rp', '').trim()) || 0;
+        const diskon = parseFloat(diskonRp.value.replace(/\./g, '').replace('Rp', '').trim()) || 0;
+
+        // Hitung subtotal: (jumlah_terima * harga_beli) - diskon_rp
+        const hasilSubtotal = (jumlah * harga) - diskon;
+        subtotal.value = formatRupiah(hasilSubtotal > 0 ? hasilSubtotal : 0); // Cegah nilai negatif
+
+        // Update total nominal setelah perubahan subtotal
+        calculateTotalNominal();
     }
 
-    // Format nilai nominal
-    nominalInput.addEventListener('input', function () {
-        formatInputValue(this);
-    });
-
-    // // Format harga beli, diskon, dan subtotal saat input berubah
-    // hargaBeliInputs.forEach(input => {
-    //     input.addEventListener('input', function () {
-    //         formatInputValue(this);
-    //     });
-    // });
-
-    // diskonRpInputs.forEach(input => {
-    //     input.addEventListener('input', function () {
-    //         formatInputValue(this);
-    //     });
-    // });
-
-    // subtotalInputs.forEach(input => {
-    //     input.addEventListener('input', function () {
-    //         formatInputValue(this);
-    //     });
-    // });
-
-    // Hitung total nominal saat subtotal berubah
+    // Fungsi untuk menghitung total nominal
     function calculateTotalNominal() {
         let totalNominal = 0;
+        const subtotalInputs = penerimaanDetail.querySelectorAll('input[name="subtotal[]"]');
+
         subtotalInputs.forEach(input => {
-            totalNominal += parseFloat(input.value.replace(/[^\d,-]/g, '')) || 0;
+            let value = parseFloat(input.value.replace(/\./g, '').replace('Rp', '').trim()) || 0;
+            totalNominal += value;
         });
-        nominalInput.value = formatNumber(totalNominal);
+
+        nominalInput.value = formatRupiah(totalNominal);
     }
 
-    // Event listener untuk memperbarui total nominal ketika subtotal berubah
+    // Fungsi untuk memformat angka ke format Rupiah
+    function formatRupiah(angka) {
+        return new Intl.NumberFormat('id-ID', {
+            style: 'currency',
+            currency: 'IDR',
+            minimumFractionDigits: 0
+        }).format(angka);
+    }
+
+    // Event listener untuk perubahan jumlah_terima saat edit/update
     penerimaanDetail.addEventListener('input', function (event) {
-        if (event.target.name === 'subtotal[]') {
-            calculateTotalNominal();
+        if (event.target.matches('input[name="jumlah_terima[]"]')) {
+            const row = event.target.closest('tr');
+            calculateSubtotal(row);
         }
     });
 
-    // Format total nominal pada halaman load
-    calculateTotalNominal();
+    // Event listener untuk memastikan subtotal dan nominal tetap terupdate saat halaman dimuat
+    window.addEventListener('load', function () {
+        penerimaanDetail.querySelectorAll('tr').forEach(row => {
+            calculateSubtotal(row);
+        });
+    });
 });
-
 </script>
