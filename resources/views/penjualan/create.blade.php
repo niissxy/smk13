@@ -48,7 +48,6 @@
                                 <form action="{{ url('penjualan') }}" enctype="multipart/form-data" method="post">
                                 {{ csrf_field() }}
                                 <p>
-                                
                                 <div class="row mb-3">
                                     <label class="col-sm-2 col-form-label" for="tanggal">Tanggal</label>
                                         <div class="col-sm-10">
