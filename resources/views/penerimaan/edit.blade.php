@@ -127,6 +127,13 @@
                             name="gudang" required type="text"
                             value="{{ old('gudang',$penerimaan->gudang) }}" readonly>
                     </div>
+                    <label class="col-sm-2 col-form-label" for="ongkir">Ongkir</label>
+                    <div class="col-sm-4">
+                        <input autofocus
+                            class="form-control @error('ongkir') is-invalid @enderror"
+                            name="ongkir" required type="text"
+                            value="{{ old('ongkir',$penerimaan->ongkir) }}" readonly>
+                    </div>
                 </div>
                 <!--end::Body--> <!--begin::Footer-->
                 <!-- <div class="card-header">
@@ -203,6 +210,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const subtotalInputs = document.querySelectorAll('input[name="subtotal[]"]');
     const hargaBeliInputs = document.querySelectorAll('input[name="harga_beli[]"]');
     const diskonRpInputs = document.querySelectorAll('input[name="diskon_rp[]"]');
+    const ongkirInput = document.querySelector('input[name="ongkir"]');
 
     // Fungsi untuk memformat angka dengan pemisah ribuan
     function formatNumber(number) {
@@ -231,18 +239,22 @@ document.addEventListener('DOMContentLoaded', function () {
         calculateTotalNominal();
     }
 
-    // Fungsi untuk menghitung total nominal
     function calculateTotalNominal() {
-        let totalNominal = 0;
-        const subtotalInputs = penerimaanDetail.querySelectorAll('input[name="subtotal[]"]');
+    let totalNominal = 0;
+    const subtotalInputs = penerimaanDetail.querySelectorAll('input[name="subtotal[]"]');
 
-        subtotalInputs.forEach(input => {
-            let value = parseFloat(input.value.replace(/\./g, '').replace('Rp', '').trim()) || 0;
-            totalNominal += value;
-        });
+    subtotalInputs.forEach(input => {
+        let value = parseFloat(input.value.replace(/\./g, '').replace('Rp', '').trim()) || 0;
+        totalNominal += value;
+    });
 
-        nominalInput.value = formatRupiah(totalNominal);
-    }
+    const ongkirInput = document.querySelector('input[name="ongkir"]');
+    const ongkir = parseFloat(ongkirInput.value.replace(/\./g, '').replace('Rp', '').trim()) || 0;
+    totalNominal += ongkir;
+
+    console.log("Total Nominal Dihitung:", totalNominal); // Debugging
+    nominalInput.value = formatRupiah(totalNominal);
+}
 
     // Fungsi untuk memformat angka ke format Rupiah
     function formatRupiah(angka) {

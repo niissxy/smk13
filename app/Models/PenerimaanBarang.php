@@ -12,7 +12,7 @@ class PenerimaanBarang extends Model
     protected $table = 'pb_header';
 
     protected $fillable = [
-        'tgl_penerimaan', 'kode_penerimaan', 'suplier', 'kode_po', 'no_faktur', 'tgl_faktur', 'pic_penerima', 'nominal', 'tipe_penerimaan', 'tipe_pembayaran',
+        'tgl_penerimaan', 'kode_penerimaan', 'suplier', 'kode_po', 'no_faktur', 'tgl_faktur', 'pic_penerima', 'nominal', 'tipe_penerimaan', 'tipe_pembayaran','gudang', 'ongkir'
     ];
 
     public function penerimaanDetail()

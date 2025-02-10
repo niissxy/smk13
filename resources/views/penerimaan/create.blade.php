@@ -72,7 +72,7 @@
                                 $uniquePo = collect($po)->unique('kode_po');
                             @endphp
                                 @foreach ($po as $item)
-                            <option value="{{ $item->kode_po }}" data-suplier="{{ $item->suplier }}" >
+                            <option value="{{ $item->kode_po }}" data-suplier="{{ $item->suplier }}" data-ongkir="{{ $item->ongkir ?? 0 }}" >
                                 {{ $item->kode_po }} 
                             </option>
                             @endforeach
@@ -136,7 +136,15 @@
                                     <option value="gudang1">Gudang 1</option>
                                     <option value="gudang2">Gudang 2</option>
                                     <option value="gudang3">Gudang 3</option>
+                                    <option value="gudang_utama">Gudang Utama</option>
                                 </select>
+                            </div>
+                            <label class="col-sm-2 col-form-label" for="ongkir">Ongkir</label>
+                            <div class="col-sm-4">
+                                <input autofocus
+                                    class="form-control @error('ongkir') is-invalid @enderror"
+                                    name="ongkir" id="ongkir" required type="text"
+                                    value="{{ old('ongkir.0', '') }}" readonly>
                             </div>
                             </div>
                                                    
@@ -232,6 +240,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const hargaBeliInput = document.querySelector('input[name="harga_beli[]"]');
     const diskonRpInput = document.querySelector('input[name="diskon_rp[]"]');
     const suplierInput = document.getElementById('suplier');
+    const ongkirInput = document.getElementById('ongkir');
     const kodePenerimaanInput = document.querySelector('input[name="kode_penerimaan"]');
 
 
@@ -240,6 +249,7 @@ document.addEventListener('DOMContentLoaded', function () {
         penerimaanDetail.innerHTML = '';
         const selectedOption = this.options[this.selectedIndex];
         const suplier = selectedOption.getAttribute('data-suplier');
+        const ongkir = selectedOption.getAttribute('data-ongkir');
         const poDetails = @json($poDetails);
 
         poDetails.forEach(po => {
@@ -272,10 +282,18 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 
     kodePoSelect.addEventListener('change', function () {
-        const selectedOption = this.options[this.selectedIndex];
-        const suplier = selectedOption.getAttribute('data-suplier');
-        suplierInput.value = suplier;
-    });
+    const selectedOption = this.options[this.selectedIndex]; // Ambil option yang dipilih
+    if (!selectedOption) return;
+
+    const suplier = selectedOption.getAttribute('data-suplier') || '';
+    const ongkir = selectedOption.getAttribute('data-ongkir') || '0';
+
+    console.log('Ongkir dari data-ongkir:', ongkir); // Debug
+
+    suplierInput.value = suplier;
+    ongkirInput.value = formatRupiah(parseFloat(ongkir)); // Tampilkan ongkir yang benar
+});
+
 
     function formatRupiah(angka) {
         return new Intl.NumberFormat('id-ID', {
@@ -306,25 +324,22 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     function calculateTotalNominal() {
-        let totalNominal = 0;
-        const subtotalInputs = penerimaanDetail.querySelectorAll('input[name="subtotal[]"]');
-
-        subtotalInputs.forEach(input => {
-            let value = parseFloat(input.value.replace(/\./g, '').replace('Rp', '').trim()) || 0;
-            totalNominal += value;
-        });
-
-        // Masukkan hasil ke input nominal
-        nominalInput.value = formatRupiah(totalNominal);
-    }
-
-    // Event delegation untuk mendeteksi perubahan jumlah_terima
-    penerimaanDetail.addEventListener('input', function (event) {
-        if (event.target.matches('input[name="jumlah_terima[]"]')) {
-            const row = event.target.closest('tr');
-            calculateSubtotal(row);
-        }
+    let total = 0;
+    document.querySelectorAll('input[name="subtotal[]"]').forEach(subtotal => {
+        total += parseFloat(subtotal.value.replace(/[^\d]/g, '')) || 0;
     });
+
+    const ongkir = parseFloat(ongkirInput.value.replace(/[^\d]/g, '')) || 0;
+    total += ongkir;
+
+    nominalInput.value = formatRupiah(total);
+}
+
+document.addEventListener('input', function (event) {
+    if (event.target.matches('input[name="jumlah_terima[]"]')) {
+        calculateSubtotal(event.target.closest('tr'));
+    }
+});
     // Before form submission, strip formatting from numeric fields
     document.querySelector('form').addEventListener('submit', function (event) {
         // Prevent default submission to debug
