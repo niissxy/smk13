@@ -18,12 +18,11 @@ class DistribusiDetail extends Model
         'quantity',
         'keterangan_detail',
     ];
-    
+
+    public $timestamps = false; // If your table does not have created_at and updated_at columns
+
     public function distribusiHeader()
     {
-        return $this->belongsTo(DistribusiHeader::class, 'kode');
+        return $this->belongsTo(DistribusiHeader::class, 'kode', 'kode');
     }
-
-    public $timestamps = false;
 }
-

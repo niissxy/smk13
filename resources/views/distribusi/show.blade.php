@@ -3,63 +3,143 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Cetak Distribusi</title>
+    <title>Invoice Distribusi</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
 
     <style>
-        /* Gaya untuk tampilan web */
+        /* General Styles */
         body {
-            font-family: Arial, sans-serif;
+            font-family: 'Poppins', sans-serif;
+            background-color: #f4f4f9;
+            color: #333;
+            padding: 40px;
+        }
+
+        .invoice-container {
+            background: #ffffff;
+            border-radius: 8px;
+            padding: 40px;
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.1);
+            max-width: 800px;
+            margin: auto;
+            border-top: 4px solid #2e3a59;
+        }
+
+        .header-section {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .brand-image {
+            max-width: 60px;
+            height: auto;
+        }
+
+        .invoice-title {
+            font-size: 28px;
+            font-weight: 600;
+            color: #2e3a59;
+            letter-spacing: 1px;
+            text-align: right;
+            text-transform: uppercase;
+        }
+
+        .invoice-info p {
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+
+        .table {
+            margin-top: 20px;
+            border-collapse: collapse;
+            width: 100%;
+            background: #ffffff;
+            font-size: 15px;
+        }
+
+        .table th {
+            background-color: #2e3a59;
+            color: #ffffff;
+            text-align: center;
+            font-size: 15px;
+            padding: 12px;
+            text-transform: uppercase;
+        }
+
+        .table td {
+            text-align: center;
+            padding: 12px;
+            border: 1px solid #ddd;
+            font-size: 14px;
+        }
+
+        .total-section {
+            text-align: right;
+            margin-top: 25px;
+            font-size: 16px;
+            font-weight: bold;
         }
 
         .btn {
-            display: inline-block;
+            border-radius: 6px;
+            transition: 0.2s;
+            font-weight: 500;
         }
 
-        /* Gaya khusus untuk cetak */
+        .btn-primary {
+            background-color: #2e3a59;
+            border-color: #2e3a59;
+        }
+
+        .btn-secondary {
+            background-color: #6c757d;
+            border-color: #6c757d;
+        }
+
+        /* Print Styles */
         @media print {
-            .btn, .mt-3 { 
-                display: none; /* Sembunyikan tombol saat dicetak */
+            .btn, .mt-3 {
+                display: none;
             }
-            .container {
-                width: 100%; /* Memanfaatkan seluruh lebar kertas */
-                margin: 0 auto; /* Pusatkan kontainer */
-                padding: 0; /* Hilangkan padding */
-            }
-            table {
-                width: 100%; /* Pastikan tabel memenuhi kertas */
-                font-size: 13px; /* Sesuaikan ukuran font untuk cetak */
-                margin: 0 auto; /* Pusatkan tabel */
-                border-collapse: collapse;
-            }
-            th, td {
-                border: 1px solid #000; /* Tambahkan border pada tabel */
-                padding: 5px;
-                text-align: left;
-            }
-            h2 {
-                text-align: center; /* Pusatkan judul */
-                margin-bottom: 20px;
-                font-family: 'Times New Roman', Times, serif;
-                font-weight: bold;
-            }
-            p {
-                font-size: 13px;
+            .invoice-container {
+                box-shadow: none;
+                border-left: none;
+                padding: 20px;
             }
         }
     </style>
 </head>
 <body>
-    <div class="container mt-5">
-        <div class="text-start">
-            <h2>Laporan Distribusi</h2>
+    <div class="invoice-container">
+        
+        <!-- Header -->
+        <div class="header-section">
+            <div class="d-flex align-items-center">
+                <img alt="AdminLTE Logo" class="brand-image" src="{{ asset('lte/src/assets/img/AdminLTELogo.png') }}">
+                <div style="font-weight: 600; margin-left: 15px; font-size: 16px;">
+                    <strong>RPL SMKN 13</strong><br>
+                    <span style="font-size: 14px; color: #2e3a59;">Aplikasi Barang</span>
+                </div>
+            </div>
+            <div class="invoice-title">
+                INVOICE DISTRIBUSI
+            </div>
+        </div>
+
+        <!-- Invoice Details -->
+        <div class="invoice-info">
             <p><strong>Kode Distribusi:</strong> {{ $distribusiHeader->kode }}</p>
             <p><strong>Tanggal:</strong> {{ $distribusiHeader->tanggal }}</p>
+            <p><strong>Gudang Asal:</strong> {{ $distribusiHeader->gudang_asal }}</p>
             <p><strong>Gudang Tujuan:</strong> {{ $distribusiHeader->gudang_tujuan }}</p>
             <p><strong>Keterangan:</strong> {{ $distribusiHeader->keterangan_header ?? '-' }}</p>
         </div>
 
-        <table class="table table-bordered mt-4">
+        <!-- Table -->
+        <table class="table">
             <thead>
                 <tr>
                     <th>No.</th>
@@ -80,15 +160,22 @@
                 </tr>
                 @empty
                 <tr>
-                    <td colspan="5" class="text-center">Tidak ada detail barang</td>
+                    <td colspan="5" class="text-center text-danger">Tidak ada detail barang</td>
                 </tr>
                 @endforelse
             </tbody>
         </table>
 
-        <div class="mt-4"></div>        
-        <button class="btn btn-primary mt-3" onclick="window.print()">Print</button>
-        <a href="{{ route('distribusi.index') }}" class="btn btn-secondary mt-3">Back</a>
+        <!-- Total Section (Optional) -->
+        <!-- <div class="total-section">
+            Total: Rp. {{ number_format($distribusiHeader->total, 0, ',', '.') }}
+        </div> -->
+
+        <!-- Buttons -->
+        <div class="text-center mt-4">      
+            <button class="btn btn-primary" onclick="window.print()">Print</button>
+            <a href="{{ route('distribusi.index') }}" class="btn btn-secondary">Back</a>
+        </div>
     </div>
 </body>
 </html>

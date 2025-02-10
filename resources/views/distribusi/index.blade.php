@@ -48,6 +48,7 @@
                                                 <th>No.</th>
                                                 <th>Kode</th>
                                                 <th>Tanggal</th>
+                                                <th>Gudang Asal/Pengirim</th>
                                                 <th>Gudang Penerima/Tujuan</th> 
                                                 <th>Keterangan</th>
                                                 <th class="text-end">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</th>
@@ -58,13 +59,19 @@
                                                 <tr>
                                                     <td>{{ $loop->iteration }}</td>
                                                     <td>{{ $item->kode }}</td>
-                                                    <td>{{ $item->tanggal }}</td>
+                                                    <td>{{ date('d/m/Y', strtotime($item->tanggal)) }}</td>
+                                                    <td>{{ $item->gudang_asal }}</td>
                                                     <td>{{ $item->gudang_tujuan }}</td>
                                                     <td>{{ $item->keterangan_header }}</td>
                                                     <td align="end">
+                                                        <a class="btn btn-outline-success"
+                                                            href="{{ url('distribusi/' . $item->kode . '/edit') }}">
+                                                            <span class="bi bi-pencil-square" ></span></a>
+                                                        &nbsp;&nbsp;
                                                         <button class="btn btn-outline-danger bi bi-trash"
                                                             onclick="confirmDelete('{{ $item->kode }}')">
                                                         </button>
+                                                        &nbsp;&nbsp;
                                                         <a href="{{ route('distribusi.show', $item->kode) }}" class="btn btn-outline-primary bi bi-printer">
                                                         </a>
                                                     </td>
