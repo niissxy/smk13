@@ -137,6 +137,10 @@
                     <strong>Tipe Pembayaran :</strong>
                     <p>{{ $penerimaan->tipe_pembayaran }}</p>
                 </div>
+                <div class="col-sm-6">
+                    <strong>Gudang Penerima :</strong>
+                    <p>{{ $penerimaan->gudang }}</p>
+                </div>
         </div>
 
         <table class="table table-bordered mt-4">
