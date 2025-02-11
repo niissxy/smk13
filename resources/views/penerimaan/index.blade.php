@@ -104,12 +104,12 @@
                             @foreach ($penerimaan as $item)
                             <tr>
                                 <td>{{$loop -> iteration}}</td>
-                                <td>{{$item -> tgl_penerimaan}}</td>
+                                <td>{{ date('d-m-Y', strtotime($item->tgl_penerimaan)) }}</td>
                                 <td>{{$item -> kode_penerimaan}}</td>
                                 <td>{{$item -> suplier}}</td>
                                 <td>{{$item -> kode_po}}</td>
                                 <td>{{$item -> no_faktur}}</td>
-                                <td>{{$item -> nominal}}</td>
+                                <td>Rp {{ number_format($item->nominal, 0, ',', '.') }}</td>
                                 <td align="end"> 
                                 <a href="{{ url('penerimaan/' .$item->kode_penerimaan.'/edit')}}" class="btn btn-outline-success">
                                 <span class="bi bi-pencil-square" style="font-size: 12px"></span></a>

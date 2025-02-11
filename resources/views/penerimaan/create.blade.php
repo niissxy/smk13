@@ -44,14 +44,14 @@
                                 <input autofocus
                                     class="form-control @error('tgl_penerimaan') is-invalid @enderror"
                                     name="tgl_penerimaan" required type="date"
-                                    value="{{ old('tgl_penerimaan.0', '') }}">
+                                    value="{{ old('tgl_penerimaan.0', date('Y-m-d')) }}">
                             </div>
                             <label class="col-sm-2 col-form-label" for="kode_penerimaan">Kode Penerimaan</label>
                             <div class="col-sm-4">
                                 <input autofocus
                                     class="form-control @error('kode_penerimaan') is-invalid @enderror"
                                     name="kode_penerimaan" required type="text"
-                                    value="{{ old('kode_penerimaan.0', '') }}">
+                                    value="{{ $newKode }}">
 
                             </div>
                         </div>
@@ -68,8 +68,11 @@
                             <div class="col-sm-4">
                             <select class="form-control" id="kode_po" name="kode_po" required>
                             <option value="">Pilih Kode PO</option>
+                            @php
+                                $uniquePo = collect($po)->unique('kode_po');
+                            @endphp
                                 @foreach ($po as $item)
-                            <option value="{{ $item->kode_po }}" data-suplier="{{ $item->suplier }}">
+                            <option value="{{ $item->kode_po }}" data-suplier="{{ $item->suplier }}" data-ongkir="{{ $item->ongkir ?? 0 }}" >
                                 {{ $item->kode_po }} 
                             </option>
                             @endforeach
@@ -90,7 +93,7 @@
                                 <input autofocus
                                     class="form-control @error('tgl_faktur') is-invalid @enderror"
                                     name="tgl_faktur" required type="date"
-                                    value="{{ old('tgl_faktur.0', '') }}">
+                                    value="{{ old('tgl_faktur.0', date('Y-m-d')) }}">
                             </div>
                         </div>
 
@@ -124,13 +127,29 @@
                                     <option value="Non Cash">Non Cash</option>
                                 </select>
                             </div>
+                            </div>
+                            <div class="row mb-3">
+                            <label class="col-sm-2 col-form-label" for="gudang">Gudang Penerima</label>
+                            <div class="col-sm-4">
+                            <select class="form-select" name="gudang" id="gudang">
+                                    <option value="">-- Pilih Gudang Penerima --</option>
+                                    <option value="gudang1">Gudang 1</option>
+                                    <option value="gudang2">Gudang 2</option>
+                                    <option value="gudang3">Gudang 3</option>
+                                    <option value="gudang_utama">Gudang Utama</option>
+                                </select>
+                            </div>
+                            <label class="col-sm-2 col-form-label" for="ongkir">Ongkir</label>
+                            <div class="col-sm-4">
+                                <input autofocus
+                                    class="form-control @error('ongkir') is-invalid @enderror"
+                                    name="ongkir" id="ongkir" required type="text"
+                                    value="{{ old('ongkir.0', '') }}" readonly>
+                            </div>
+                            </div>
                                                    
                                     </div> <!--end::Body--> <!--begin::Footer-->
-                                    <div class="card-footer"> 
-                                    @csrf
-                                    <form action="{{ route('penerimaan.index') }}" method="POST"><button type="submit" class="btn btn-warning">Save</button></form> <a href="{{ route('penerimaan.index') }}"><button type="button" class="btn float-end">Cancel</button></a> 
-                                    </form>
-                                    </div>
+                                    
                                      <!--end::Footer-->
                                         <!-- <div class="card-header">
                             <table width="100%" border="0" cellpading="0" cellspacing="0">
@@ -197,7 +216,12 @@
                                         </td>
                                     </tr>
                                 </tbody>
-                            </table>                            
+                            </table>                  
+                        </div>
+                        <div class="card-footer"> 
+                            @csrf
+                            <form action="{{ route('penerimaan.index') }}" method="POST"><button type="submit" class="btn btn-warning">Save</button></form> <a href="{{ route('penerimaan.index') }}"><button type="button" class="btn float-end">Cancel</button></a> 
+                            </form>
                         </div>
                         </div>
                        
@@ -208,42 +232,42 @@
 @endsection
 
 <script>
- document.addEventListener('DOMContentLoaded', function () {
+document.addEventListener('DOMContentLoaded', function () {
     const kodePoSelect = document.getElementById('kode_po');
     const penerimaanDetail = document.getElementById('penerimaan_detail');
-    const nominalInput = document.querySelector('[name="nominal"]');
+    const nominalInput = document.querySelector('input[name="nominal"]');
+    const subtotalInput = document.querySelector('input[name="subtotal"]');
+    const hargaBeliInput = document.querySelector('input[name="harga_beli[]"]');
+    const diskonRpInput = document.querySelector('input[name="diskon_rp[]"]');
     const suplierInput = document.getElementById('suplier');
+    const ongkirInput = document.getElementById('ongkir');
     const kodePenerimaanInput = document.querySelector('input[name="kode_penerimaan"]');
+
 
     kodePoSelect.addEventListener('change', function () {
         const selectedKodePo = this.value;
-
-        // Kosongkan tabel sebelum mengisi data baru
         penerimaanDetail.innerHTML = '';
-
-        // Ambil data dari data attribute
         const selectedOption = this.options[this.selectedIndex];
         const suplier = selectedOption.getAttribute('data-suplier');
-
-        // Misalkan Anda memiliki data barang yang terkait dengan kode_po
-        const poDetails = @json($poDetails); // Pastikan ini berisi data yang relevan
+        const ongkir = selectedOption.getAttribute('data-ongkir');
+        const poDetails = @json($poDetails);
 
         poDetails.forEach(po => {
             if (po.kode_po === selectedKodePo) {
                 const newRow = document.createElement('tr');
                 newRow.innerHTML = `
-                    <td><input type="text" class="form-control" name="kode_barang[]" value="${po.kode_barang}"></td>
-                    <td><input type="text" class="form-control" name="nama_barang[]" value="${po.nama_barang}"></td>
-                    <td><input type="text" class="form-control" name="satuan[]" value="${po.satuan}"></td>
+                    <td><input type="text" class="form-control" name="kode_barang[]" value="${po.kode_barang}" required readonly></td>
+                    <td><input type="text" class="form-control" name="nama_barang[]" value="${po.nama_barang}" required readonly></td>
+                    <td><input type="text" class="form-control" name="satuan[]" value="${po.satuan}" required readonly></td>
                     <td><input type="date" class="form-control" name="exp_date[]"></td>
-                    <td><input type="text" class="form-control" name="kode_penerimaan[]" readonly></td>
-                    <td><input type="number" class="form-control" name="jumlah_po[]" value="${po.qty_po}" readonly></td>
+                    <td><input type="text" class="form-control" name="kode_penerimaan[]" value="${kodePenerimaanInput.value}" readonly></td>
+                    <td><input type="number" class="form-control" name="qty_po[]" value="${po.qty_po}" readonly></td>
                     <td><input type="number" class="form-control" name="belum_terima[]" value="0"></td>
                     <td><input type="number" class="form-control" name="jumlah_terima[]" value="0"></td>
-                    <td><input type="number" class="form-control" name="harga_beli[]" value="${po.harga_beli}" readonly></td>
+                    <td><input type="text" class="form-control" name="harga_beli[]" value="${formatRupiah(po.harga_beli)}" readonly></td>
                     <td><input type="number" class="form-control" name="diskon[]" value="${po.diskon}" readonly></td>
-                    <td><input type="number" class="form-control" name="diskon_rp[]" value="${po.diskon_rp}" readonly></td>
-                    <td><input type="number" class="form-control" name="subtotal[]" value="${po.subtotal}" readonly></td>
+                    <td><input type="text" class="form-control" name="diskon_rp[]" value="${formatRupiah(po.diskon_rp)}" readonly></td>
+                    <td><input type="text" class="form-control" name="subtotal[]" value="${formatRupiah(0)}" readonly></td>
                     <td>
                         <button type="button" class="btn btn-outline-danger btn-sm" onclick="deleteRow(this)">
                             <span class="bi bi-x-circle" style="font-size: 16px"></span>
@@ -252,53 +276,99 @@
                 `;
                 penerimaanDetail.appendChild(newRow);
             }
-
         });
 
         calculateTotalNominal();
-
     });
 
-   // Calculate the total nominal from subtotals
-   function calculateTotalNominal() {
-        let totalNominal = 0;
+    kodePoSelect.addEventListener('change', function () {
+    const selectedOption = this.options[this.selectedIndex]; // Ambil option yang dipilih
+    if (!selectedOption) return;
 
-        // Get all subtotal inputs
-        const subtotalInputs = penerimaanDetail.querySelectorAll('input[name="subtotal[]"]');
+    const suplier = selectedOption.getAttribute('data-suplier') || '';
+    const ongkir = selectedOption.getAttribute('data-ongkir') || '0';
 
-        subtotalInputs.forEach(input => {
-            totalNominal += parseFloat(input.value) || 0; // Sum subtotal values
-        });
+    console.log('Ongkir dari data-ongkir:', ongkir); // Debug
 
-        // Update the nominal input with the total value
-        nominalInput.value = totalNominal.toFixed(2); // Format to 2 decimal places
+    suplierInput.value = suplier;
+    ongkirInput.value = formatRupiah(parseFloat(ongkir)); // Tampilkan ongkir yang benar
+});
+
+
+    function formatRupiah(angka) {
+        return new Intl.NumberFormat('id-ID', {
+            style: 'currency',
+            currency: 'IDR',
+            minimumFractionDigits: 0
+        }).format(angka);
     }
 
-    // Update nominal total when a subtotal changes
-    penerimaanDetail.addEventListener('input', function (event) {
-        if (event.target.name === 'subtotal[]') {
-            calculateTotalNominal(); // Recalculate total when subtotal changes
-        }
+    
+  // Fungsi untuk menghitung subtotal dan total nominal
+  function calculateSubtotal(row) {
+        const jumlahTerima = row.querySelector('input[name="jumlah_terima[]"]');
+        const hargaBeli = row.querySelector('input[name="harga_beli[]"]');
+        const diskonRp = row.querySelector('input[name="diskon_rp[]"]');
+        const subtotal = row.querySelector('input[name="subtotal[]"]');
+
+        const jumlah = parseFloat(jumlahTerima.value) || 0;
+        const harga = parseFloat(hargaBeli.value.replace(/\./g, '').replace('Rp', '').trim()) || 0;
+        const diskon = parseFloat(diskonRp.value.replace(/\./g, '').replace('Rp', '').trim()) || 0;
+
+        // Hitung subtotal: (jumlah_terima * harga_beli) - diskon_rp
+        const hasilSubtotal = (jumlah * harga) - diskon;
+        subtotal.value = formatRupiah(hasilSubtotal > 0 ? hasilSubtotal : 0); // Tidak boleh negatif
+
+        // Update total nominal
+        calculateTotalNominal();
+    }
+
+    function calculateTotalNominal() {
+    let total = 0;
+    document.querySelectorAll('input[name="subtotal[]"]').forEach(subtotal => {
+        total += parseFloat(subtotal.value.replace(/[^\d]/g, '')) || 0;
     });
-    kodePoSelect.addEventListener('change', function () {
-        const selectedOption = this.options[this.selectedIndex];
-        const suplier = selectedOption.getAttribute('data-suplier');
 
-        // Update the supplier input field with the selected supplier
-        suplierInput.value = suplier;
-    });
+    const ongkir = parseFloat(ongkirInput.value.replace(/[^\d]/g, '')) || 0;
+    total += ongkir;
 
-    kodePenerimaanInput.addEventListener('input', function () {
-        const kodePenerimaanValue = this.value;
+    nominalInput.value = formatRupiah(total);
+}
 
-        // Update all kode_penerimaan fields in the table
-        const kodePenerimaanInputs = penerimaanDetail.querySelectorAll('input[name="kode_penerimaan[]"]');
-        kodePenerimaanInputs.forEach(input => {
-            input.value = kodePenerimaanValue; // Set the value to the input field
-        });
-    });
-
-    calculateTotalNominal();
-
+document.addEventListener('input', function (event) {
+    if (event.target.matches('input[name="jumlah_terima[]"]')) {
+        calculateSubtotal(event.target.closest('tr'));
+    }
 });
+    // Before form submission, strip formatting from numeric fields
+    document.querySelector('form').addEventListener('submit', function (event) {
+        // Prevent default submission to debug
+        event.preventDefault();
+
+        // Strip formatting from nominal
+        nominalInput.value = nominalInput.value.replace(/\./g, '').replace('Rp', '').trim();
+
+        // Strip formatting from subtotal inputs
+        const subtotalInputs = penerimaanDetail.querySelectorAll('input[name="subtotal[]"]');
+        subtotalInputs.forEach(input => {
+            input.value = input.value.replace(/\./g, '').replace('Rp', '').trim();
+        });
+
+        // Strip formatting from harga_beli inputs
+        const hargaBeliInputs = penerimaanDetail.querySelectorAll('input[name="harga_beli[]"]');
+        hargaBeliInputs.forEach(input => {
+            input.value = input.value.replace(/\./g, '').replace('Rp', '').trim();
+        });
+
+        // Strip formatting from diskon_rp inputs
+        const diskonRpInputs = penerimaanDetail.querySelectorAll('input[name="diskon_rp[]"]');
+        diskonRpInputs.forEach(input => {
+            input.value = input.value.replace(/\./g, '').replace('Rp', '').trim();
+        });
+
+    });
+    calculateTotalNominal();
+    updateKodePenerimaan();
+});
+   
 </script>

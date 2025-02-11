@@ -91,17 +91,56 @@
                 <strong>RPL SMKN 13 &nbsp; | &nbsp; Aplikasi Barang</strong>
             </div>
         </div>  
-        <div class="text-start ">
-            <h2>Laporan Penerimaan Barang</h2>
-            <p><strong>Kode Penerimaan Barang :</strong> {{ $penerimaan->kode_penerimaan }}</p>
-            <p><strong>Suplier:</strong> {{ $penerimaan->suplier }}</p>
-            <p><strong>Kode PO:</strong> {{ $penerimaan->kode_po }}</p>
-            <p><strong>No Faktur :</strong> {{ $penerimaan->no_faktur }}</p>
-            <p><strong>Tanggal Faktur :</strong> {{ $penerimaan->tgl_faktur }}</p>
-            <p><strong>PIC Penerima :</strong> {{ $penerimaan->pic_penerima }}</p>
-            <p><strong>Nominal :</strong> {{ $penerimaan->nominal }}</p>
-            <p><strong>Tipe Penerimaan :</strong> {{ $penerimaan->tipe_penerimaan }}</p>
-            <p><strong>Tipe Pembayaran :</strong> {{ $penerimaan->tipe_pembayaran }}</p>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-sm-6">
+                    <strong>Tanggal Penerimaan :</strong>   
+                    <p>{{ date('d-m-Y', strtotime($penerimaan->tgl_penerimaan)) }}</p>
+                </div>
+                <div class="col-sm-6">
+                    <strong>Kode Penerimaan :</strong>
+                    <p>{{ $penerimaan->kode_penerimaan }}</p>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-sm-6">
+                    <strong>Suplier :</strong>
+                    <p>{{ $penerimaan->suplier }}</p>                   
+                </div>
+                <div class="col-sm-6">
+                    <strong>Kode PO :</strong>
+                    <p>{{ $penerimaan->kode_po }}</p>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-sm-6">
+                    <strong>No Faktur :</strong>
+                    <p>{{ $penerimaan->no_faktur }}</p>                    
+                </div>
+                <div class="col-sm-6">
+                    <strong>Tanggal Faktur :</strong>
+                    <p>{{ date('d-m-Y', strtotime($penerimaan->tgl_faktur)) }}</p>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-sm-6">
+                    <strong>PIC Penerima :</strong>
+                    <p>{{ $penerimaan->pic_penerima }}</p>                    
+                </div>
+                <div class="col-sm-6">
+                    <strong>Tipe Penerimaan :</strong>
+                    <p>{{ $penerimaan->tipe_penerimaan }}</p>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-sm-6">
+                    <strong>Tipe Pembayaran :</strong>
+                    <p>{{ $penerimaan->tipe_pembayaran }}</p>
+                </div>
+                <div class="col-sm-6">
+                    <strong>Gudang Penerima :</strong>
+                    <p>{{ $penerimaan->gudang }}</p>
+                </div>
         </div>
 
         <table class="table table-bordered mt-4">
@@ -134,14 +173,17 @@
                     <td>{{ $detail->qty_po }}</td>
                     <td>{{ $detail->belum_terima }}</td>
                     <td>{{ $detail->jumlah_terima }}</td>
-                    <td>{{ number_format($detail->harga_beli, 0, ',', '.') }}</td>
+                    <td>Rp {{ number_format($detail->harga_beli, 0, ',', '.') }}</td>
                     <td>{{ number_format($detail->diskon, 0, ',', '.') }}</td>
-                    <td>{{ number_format($detail->diskon_rp, 0, ',', '.') }}</td>
-                    <td>{{ number_format($detail->subtotal, 0, ',', '.') }}</td>
+                    <td>Rp {{ number_format($detail->diskon_rp, 0, ',', '.') }}</td>
+                    <td>Rp {{ number_format($detail->subtotal, 0, ',', '.') }}</td>
                 </tr>
                 @endforeach
             </tbody>
         </table>
+        <div class="mt-4">
+        <p class="text-end"><strong>Nominal :</strong>Rp. {{ number_format($penerimaan->nominal, 0, ',', '.') }}</p>
+        </div>
       
         <button class="btn btn-primary mt-3" onclick="window.print()">Print</button>
         <a href="{{ route('penerimaan.index') }}" class="btn btn-secondary mt-3">Back</a>
