@@ -8,7 +8,7 @@
                     <li class="nav-item d-none d-md-block"> <a href="#" class="nav-link">Contact</a> </li> --}}
         </ul> <!--end::Start Navbar Links--> <!--begin::End Navbar Links-->
         <ul class="navbar-nav ms-auto"> <!--begin::Navbar Search-->
-            <li class="nav-item"> <a class="nav-link" data-widget="navbar-search" href="#" role="button"> <i
+            {{-- <li class="nav-item"> <a class="nav-link" data-widget="navbar-search" href="#" role="button"> <i
                         class="bi bi-search"></i> </a> </li> <!--end::Navbar Search-->
             <!--begin::Messages Dropdown Menu-->
             <li class="nav-item dropdown"> <a class="nav-link" data-bs-toggle="dropdown" href="#"> <i
@@ -17,7 +17,7 @@
                         <!--begin::Message-->
                         <div class="d-flex">
                             <div class="flex-shrink-0"> <img alt="User Avatar" class="img-size-50 rounded-circle me-3"
-                                    src="{{ asset('lte/src/assets/img/user1-128x128.jpg') }}"> </div>
+                                    src="{{ asset('lte/src/assets/img/azril.jpg') }}"> </div>
                             <div class="flex-grow-1">
                                 <h3 class="dropdown-item-title">
                                     Brad Diesel
@@ -32,7 +32,7 @@
                     <div class="dropdown-divider"></div> <a class="dropdown-item" href="#"> <!--begin::Message-->
                         <div class="d-flex">
                             <div class="flex-shrink-0"> <img alt="User Avatar" class="img-size-50 rounded-circle me-3"
-                                    src="{{ asset('lte/src/assets/img/user1-128x128.jpg') }}"> </div>
+                                    src="{{ asset('lte/src/assets/img/azril.jpg') }}"> </div>
                             <div class="flex-grow-1">
                                 <h3 class="dropdown-item-title">
                                     John Pierce
@@ -47,7 +47,7 @@
                     <div class="dropdown-divider"></div> <a class="dropdown-item" href="#"> <!--begin::Message-->
                         <div class="d-flex">
                             <div class="flex-shrink-0"> <img alt="User Avatar" class="img-size-50 rounded-circle me-3"
-                                    src="{{ asset('lte/src/assets/img/user1-128x128.jpg') }}"> </div>
+                                    src="{{ asset('lte/src/assets/img/azril.jpg') }}"> </div>
                             <div class="flex-grow-1">
                                 <h3 class="dropdown-item-title">
                                     Nora Silvester
@@ -80,18 +80,18 @@
                         See All Notifications
                     </a>
                 </div>
-            </li> <!--end::Notifications Dropdown Menu--> <!--begin::Fullscreen Toggle-->
+            </li> <!--end::Notifications Dropdown Menu--> <!--begin::Fullscreen Toggle--> --}}
             <li class="nav-item"> <a class="nav-link" data-lte-toggle="fullscreen" href="#"> <i
                         class="bi bi-arrows-fullscreen" data-lte-icon="maximize"></i> <i
                         class="bi bi-fullscreen-exit" data-lte-icon="minimize" style="display: none;"></i> </a> </li>
             <!--end::Fullscreen Toggle--> <!--begin::User Menu Dropdown-->
             <li class="nav-item dropdown user-menu"> <a class="nav-link dropdown-toggle" data-bs-toggle="dropdown"
                     href="#"> <img alt="User Image" class="user-image rounded-circle shadow"
-                        src="{{ asset('lte/src/assets/img/user2-160x160.jpg') }}"> <span
+                        src="{{ asset('lte/src/assets/img/' . auth()->user()->picture) }}"> <span
                         class="d-none d-md-inline">{{ auth()->user()->name }}</span> </a>
                 <ul class="dropdown-menu dropdown-menu-lg dropdown-menu-end"> <!--begin::User Image-->
                     <li class="user-header text-bg-secondary"> <img alt="User Image" class="rounded-circle shadow"
-                            src="{{ asset('lte/src/assets/img/user2-160x160.jpg') }}">
+                        src="{{ asset('lte/src/assets/img/' . auth()->user()->picture) }}">
                         <p>
                             {{ auth()->user()->name }}
                         </p>

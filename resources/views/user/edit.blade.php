@@ -34,7 +34,7 @@
                                     Back</span></a>
                         </div>
                     </td>
-                    <div class="card-title">Tambah Data User</div>
+                    <div class="card-title">Edit Data User</div>
                 </div>
 
 
@@ -73,6 +73,16 @@
                                     <div class="col-sm-10">
                                         <input autofocus class="form-control" name="level_akses" required type="text"
                                             value="{{ old('level_akses', $users->level_akses) }}">
+                                    </div>
+                                </div>
+                                <div class="row mb-3">
+                                    <label class="col-sm-2 col-form-label" for="picture">Picture</label>
+                                    <div class="col-sm-10">
+                                        <input autofocus class="form-control" name="picture" type="file"
+                                            value="{{ old('picture') }}">
+                                        @if ($users->picture)
+                                            <p class="text-muted">Current picture: {{ $users->picture }}</p>
+                                        @endif
                                     </div>
                                 </div>
 

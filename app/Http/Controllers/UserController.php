@@ -60,23 +60,41 @@ class UserController extends Controller
      */
     public function update(Request $request, string $id)
     {
+        // dd($request->all());
         //
         $request->validate([
             'name' => 'required',
             'email' => 'required|email',
             'level_akses' => 'required',
+            'picture' => 'required|file'
         ]);
         $data = [
             'id' => $request->id,
             'name' => $request->name,
             'email' => $request->email,
-            'level_akses' => $request->level_akses
+            'level_akses' => $request->level_akses,
+            'picture' => $request->picture
         ];
+
+        if ($request->file('picture')) {
+            $data['picture'] = $request->file('picture')->getClientOriginalName();
+            $user = User::where('id', $id)->first();
+            if (file_exists(public_path('lte/src/assets/img/' . $user->picture) && $user->picture != null)) {
+                unlink(public_path('lte/src/assets/img/' . $user->picture));
+            }
+        } else {
+            $data['picture'] = $request->picture;
+        }
 
         User::where('id', $id)->update($data);
 
         if ($data) {
-            return redirect()->route('user.index')->with('success', 'Data berhasil diubah');
+            if ($request->file('picture')->isValid()) {
+                $request->file('picture')->move(public_path('lte/src/assets/img'), $request->file('picture')->getClientOriginalName());
+                return redirect()->route('user.index')->with('success', 'Data berhasil diubah');
+            } else {
+                return redirect()->route('user.index')->with('error', 'The file "' . $request->file('picture')->getClientOriginalName() . '" was not uploaded due to an unknown error.');
+            }
         } else {
             return redirect()->route('user.index')->with('error', 'Data gagal diubah');
         }
