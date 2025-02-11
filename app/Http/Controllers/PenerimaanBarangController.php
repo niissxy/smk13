@@ -50,7 +50,7 @@ class PenerimaanBarangController extends Controller
     ->whereNotIn('po_header.kode_po', function ($query) {
         $query->select('kode_po')->from('pb_header');
     })
-    ->select('po_header.kode_po', 'po_header.suplier', 'po_detail.kode_barang', 'po_detail.nama_barang', 'po_detail.satuan', 'po_detail.qty_po', 'po_detail.harga_beli', 'po_detail.diskon')
+    ->select('po_header.kode_po', 'po_header.suplier', 'po_header.ongkir', 'po_detail.kode_barang', 'po_detail.nama_barang', 'po_detail.satuan', 'po_detail.qty_po', 'po_detail.harga_beli', 'po_detail.diskon')
     ->distinct()
     ->get();
 
@@ -86,7 +86,8 @@ class PenerimaanBarangController extends Controller
         'nominal' => preg_replace('/[^0-9]/', '', $request->nominal),
         'harga_beli' => preg_replace('/[^0-9]/', '', $request->harga_beli),
         'diskon_rp' => preg_replace('/[^0-9]/', '', $request->diskon_rp),
-        'subtotal' => preg_replace('/[^0-9]/', '', $request->subtotal)
+        'subtotal' => preg_replace('/[^0-9]/', '', $request->subtotal),
+        'ongkir' => preg_replace('/[^0-9]/', '', $request->ongkir)
     ]);
 
     try {
@@ -103,7 +104,8 @@ class PenerimaanBarangController extends Controller
             'nominal' => 'required|numeric',
             'tipe_penerimaan' => 'required|string',
             'tipe_pembayaran' => 'required|string',
-            'gudang' => 'required|in:gudang1,gudang2,gudang3',
+            'gudang' => 'required|in:gudang1,gudang2,gudang3,gudang_utama',
+            'ongkir' => 'required|numeric',
             'kode_barang' => 'required|array|min:1',
             'kode_barang.*' => 'required|string',
             'nama_barang' => 'required|array',
@@ -140,6 +142,7 @@ class PenerimaanBarangController extends Controller
         $penerimaan->tipe_penerimaan = $request->tipe_penerimaan;
         $penerimaan->tipe_pembayaran = $request->tipe_pembayaran;
         $penerimaan->gudang = $request->gudang;
+        $penerimaan->ongkir = $request->ongkir;
 
         // Save the main penerimaan data
         if (!$penerimaan->save()) {
@@ -170,39 +173,41 @@ class PenerimaanBarangController extends Controller
             }
         }
 
-        $gudang = $request->gudang;
+        $gudangMap = $request->gudang;
 
-      // Update stok berdasarkan gudang yang diterima
-      $gudangMap = [
-        'gudang1' => 'xtb_stok1',
-        'gudang2' => 'xtb_stok2',
-        'gudang3' => 'xtb_stok3',
-    ];
-    
-    foreach ($request->kode_barang as $key => $kode_barang) {
-        $jumlahTerima = $request->jumlah_terima[$key] ?? 0;
-        $gudang = $request->gudang; // Gudang yang dipilih
-    
-        if ($jumlahTerima > 0 && isset($gudangMap[$gudang])) {
-            $tabelStok = $gudangMap[$gudang];
-    
-            // Periksa apakah barang sudah ada di tabel stok
-            $barang = DB::table($tabelStok)->where('kode_barang', $kode_barang)->first();
-    
-            if ($barang) {
-                // Jika sudah ada, update stok
-                DB::table($tabelStok)
-                    ->where('kode_barang', $kode_barang)
-                    ->increment('stok', $jumlahTerima);
-            } else {
-                // Jika belum ada, tambahkan data baru
-                DB::table($tabelStok)->insert([
-                    'kode_barang' => $kode_barang,
-                    'stok' => $jumlahTerima,
-                ]);
+        $gudangMap = [
+            'gudang_utama' => 'xtb_stok',  // Gudang utama menggunakan xtb_stok
+            'gudang1' => 'xtb_stok1',
+            'gudang2' => 'xtb_stok2',
+            'gudang3' => 'xtb_stok3',
+        ];
+        
+        if (!isset($gudangMap[$request->gudang])) {
+            return response()->json(['error' => 'Gudang tidak valid'], 400);
+        }
+        
+        $tabelStok = $gudangMap[$request->gudang];
+        
+        foreach ($request->kode_barang as $key => $kode_barang) {
+            $jumlahTerima = $request->jumlah_terima[$key] ?? 0;
+        
+            if ($jumlahTerima > 0) {
+                // Jika gudang utama, update stok di xtb_stok
+                if ($request->gudang === 'gudang_utama') {
+                    DB::table('xtb_stok')->updateOrInsert(
+                        ['kode_barang' => $kode_barang],
+                        ['stok' => DB::raw("stok + $jumlahTerima")]
+                    );
+                } else {
+                    // Update stok di gudang spesifik (xtb_stok1, xtb_stok2, xtb_stok3)
+                    DB::table($tabelStok)->updateOrInsert(
+                        ['kode_barang' => $kode_barang],
+                        ['stok' => DB::raw("stok + $jumlahTerima")]
+                    );
+                }
             }
         }
-    }
+        
     
 
         Log::info('Penerimaan data successfully saved', ['kode_penerimaan' => $penerimaan->kode_penerimaan]);
@@ -261,7 +266,7 @@ return view('penerimaan.show', compact('penerimaan'));
     // Fetch all PO data along with supplier information
     $po = DB::table('po_header')
         ->join('po_detail', 'po_header.kode_po', '=', 'po_detail.kode_po')
-        ->select('po_header.kode_po', 'po_header.suplier', 'po_detail.kode_barang', 'po_detail.nama_barang', 'po_detail.satuan', 'po_detail.qty_po', 'po_detail.harga_beli', 'po_detail.diskon')
+        ->select('po_header.kode_po', 'po_header.suplier', 'po_header.ongkir', 'po_detail.kode_barang', 'po_detail.nama_barang', 'po_detail.satuan', 'po_detail.qty_po', 'po_detail.harga_beli', 'po_detail.diskon')
         ->get();
 
         $poDetails = PoDetail::all();
@@ -282,7 +287,8 @@ return view('penerimaan.show', compact('penerimaan'));
             'nominal' => preg_replace('/[^0-9]/', '', $request->nominal),
             'harga_beli' => preg_replace('/[^0-9]/', '', $request->harga_beli),
             'diskon_rp' => preg_replace('/[^0-9]/', '', $request->diskon_rp),
-            'subtotal' => preg_replace('/[^0-9]/', '', $request->subtotal)
+            'subtotal' => preg_replace('/[^0-9]/', '', $request->subtotal),
+            'ongkir' => preg_replace('/[^0-9]/', '', $request->ongkir)
         ]);
 
         // Validate the incoming request data
@@ -298,6 +304,7 @@ return view('penerimaan.show', compact('penerimaan'));
             'tipe_penerimaan' => 'required|string',
             'tipe_pembayaran' => 'required|string',
             'gudang' => 'required|string',
+            'ongkir' => 'required|numeric',
             'kode_barang' => 'required|array',
             'nama_barang' => 'required|array',
             'satuan' => 'required|array',
@@ -332,6 +339,7 @@ return view('penerimaan.show', compact('penerimaan'));
             'tipe_penerimaan' => $request->tipe_penerimaan,
             'tipe_pembayaran' => $request->tipe_pembayaran,
             'gudang'=> $request->gudang,
+            'ongkir'=> $request->ongkir,
         ]);
 
 
@@ -377,6 +385,7 @@ return view('penerimaan.show', compact('penerimaan'));
         }
 
         $gudangMap = [
+            'gudang_utama' => 'xtb_stok',  
             'gudang1' => 'xtb_stok1',
             'gudang2' => 'xtb_stok2',
             'gudang3' => 'xtb_stok3',
@@ -389,18 +398,29 @@ return view('penerimaan.show', compact('penerimaan'));
         $tabelStok = $gudangMap[$request->gudang];
         
         foreach ($request->kode_barang as $key => $kode_barang) {
-            $jumlahTerima = $request->jumlah_terima[$key] ?? 0;
+            $jumlahBaru = $request->jumlah_terima[$key] ?? 0;
         
-            if ($jumlahTerima > 0) {
+            // Pastikan jumlah baru adalah angka valid
+            if (!is_numeric($jumlahBaru) || $jumlahBaru <= 0) {
+                Log::error("jumlah_terima harus berupa angka positif", ['jumlah_terima' => $jumlahBaru]);
+                continue; // Skip jika tidak valid
+            }
+        
+            // Jika gudang utama, update stok di xtb_stok
+            if ($request->gudang === 'gudang_utama') {
+                DB::table('xtb_stok')->updateOrInsert(
+                    ['kode_barang' => $kode_barang],
+                    ['stok' => DB::raw("stok + $jumlahBaru")] // Menambahkan stok baru ke stok lama
+                );
+            } else {
+                // Update stok di gudang spesifik (xtb_stok1, xtb_stok2, xtb_stok3)
                 DB::table($tabelStok)->updateOrInsert(
-                    ['kode_barang' => $kode_barang], // Jika `kode_barang` sudah ada, update stok
-                    ['stok' => DB::raw("stok + $jumlahTerima")] // Menambahkan stok baru
+                    ['kode_barang' => $kode_barang],
+                    ['stok' => DB::raw("stok + $jumlahBaru")] // Menambahkan stok baru ke stok lama
                 );
             }
         }
         
-
-
         DB::commit();
 
         return redirect()->route('penerimaan.index')->with('success', 'Penerimaan berhasil diperbarui');
