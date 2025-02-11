@@ -150,7 +150,7 @@
                 </tr>
             </thead>
             <tbody>
-                @forelse ($distribusiHeader->distribusiDetail as $detail)
+                @foreach ($distribusiDetail as $detail)
                 <tr>
                     <td>{{ $loop->iteration }}</td>
                     <td>{{ $detail->kode_barang }}</td>
@@ -158,19 +158,11 @@
                     <td>{{ $detail->quantity }}</td>
                     <td>{{ $detail->keterangan_detail ?? '-' }}</td>
                 </tr>
-                @empty
-                <tr>
-                    <td colspan="5" class="text-center text-danger">Tidak ada detail barang</td>
-                </tr>
-                @endforelse
+                @endforeach                
             </tbody>
         </table>
 
-        <!-- Total Section (Optional) -->
-        <!-- <div class="total-section">
-            Total: Rp. {{ number_format($distribusiHeader->total, 0, ',', '.') }}
-        </div> -->
-
+        
         <!-- Buttons -->
         <div class="text-center mt-4">      
             <button class="btn btn-primary" onclick="window.print()">Print</button>

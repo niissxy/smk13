@@ -426,4 +426,28 @@ public function destroy(string $kode)
         return response()->json(['message' => 'Gagal menghapus data: ' . $e->getMessage()], 500);
     }
 }
+
+public function show($kode)
+{
+    // Mengambil data distribusi header berdasarkan kode
+    $distribusiHeader = DB::table('distribusi_header')->where('kode', $kode)->first();
+
+    // Jika data distribusi tidak ditemukan, redirect dengan pesan error
+    if (!$distribusiHeader) {
+        return redirect()->route('distribusi.index')->with('error', 'Data distribusi tidak ditemukan.');
+    }
+
+    // Mengambil distribusi detail dengan kode yang sama
+    $distribusiDetail = DB::table('distribusi_detail')->where('kode', $kode)->get();
+
+    // Pastikan kode distribusi tersedia, atau gunakan nilai fallback
+    $kodeDistribusi = $distribusiHeader->kode ?? 'Tidak ada kode';
+
+    // Mengirim data ke view
+    return view('distribusi.show', compact('distribusiHeader', 'distribusiDetail', 'kodeDistribusi'));
 }
+
+
+}
+
+
