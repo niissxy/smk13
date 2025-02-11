@@ -183,6 +183,7 @@
         </table>
         <div class="mt-4">
         <p class="text-end"><strong>Nominal :</strong>Rp. {{ number_format($penerimaan->nominal, 0, ',', '.') }}</p>
+        <p class="text-end"><strong>Ongkir :</strong>Rp. {{ number_format($penerimaan->ongkir, 0, ',', '.') }}</p>
         </div>
       
         <button class="btn btn-primary mt-3" onclick="window.print()">Print</button>
