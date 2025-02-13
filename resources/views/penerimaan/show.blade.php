@@ -168,7 +168,7 @@
                     <td>{{ $detail->kode_barang }}</td>
                     <td>{{ $detail->nama_barang }}</td>
                     <td>{{ $detail->satuan }}</td>
-                    <td>{{ $detail->exp_date }}</td>
+                    <td>{{ date('d-m-Y', strtotime($detail->exp_date)) }}</td>
                     <td>{{ $detail->kode_penerimaan }}</td>
                     <td>{{ $detail->qty_po }}</td>
                     <td>{{ $detail->belum_terima }}</td>
