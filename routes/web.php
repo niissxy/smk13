@@ -86,6 +86,7 @@ Route::middleware(['level_akses:2'])->group(function () {
     Route::post('user', [UserController::class, 'store'])->name('user.store');
     Route::get('user/{id}/edit', [UserController::class, 'edit'])->name('user.edit');
     Route::put('user/{id}', [UserController::class, 'update'])->name('user.update');
+    Route::get('user/{id}/detail', [UserController::class, 'detail'])->name('user.detail');
 });
 
 Route::get('satuan', [SatuanController::class, 'index'])->name('satuan.index')->middleware('auth');
@@ -152,8 +153,6 @@ Route::post('penjualan', [PenjualanController::class, 'store'])->name('penjualan
 Route::get('penjualan/{kode}/edit', [PenjualanController::class, 'edit'])->name('penjualan.edit')->middleware('auth');
 Route::put('penjualan/{kode}', [PenjualanController::class, 'update'])->name('penjualan.update')->middleware('auth');
 Route::get('penjualan/{kode}', [PenjualanController::class, 'show'])->name('penjualan.show');
-
-
 
 
 Route::get('distribusi', [DistribusiController::class, 'index'])->name('distribusi.index');

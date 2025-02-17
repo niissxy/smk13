@@ -107,11 +107,11 @@
                                 </td>
                                 <td>    
                                     <input type="number" 
-                                           class="form-control harga" 
-                                           name="harga[{{ $detail->kode_barang }}]" 
-                                           value="{{ $detail->harga }}" 
-                                           min="0"
-                                           required>
+                                        class="form-control harga" 
+                                        name="harga[{{ $detail->kode_barang }}]" 
+                                        value="{{ $detail->harga }}" 
+                                        min="0"
+                                        required>
                                 </td>
                                 <td>
                                     <input type="text" 
@@ -139,12 +139,12 @@
                         <label class="col-sm-2 col-form-label">Diskon (%)</label>
                         <div class="col-sm-10">
                             <input type="number" 
-                                   class="form-control" 
-                                   id="diskon_persen" 
-                                   name="diskon_persen" 
-                                   value="{{ $penjualanHeader->diskon_persen }}"
-                                   min="0"
-                                   max="100">
+                                class="form-control" 
+                                id="diskon_persen" 
+                                name="diskon_persen" 
+                                value="{{ $penjualanHeader->diskon_persen }}"
+                                min="0"
+                                max="100">
                         </div>
                     </div>                            
 

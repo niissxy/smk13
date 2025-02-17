@@ -37,9 +37,6 @@
                     <div class="card-title">Edit Data User</div>
                 </div>
 
-
-
-
                 <div class="col-12">
                     <div class="card recent-sales overflow-auto">
                         <div class="card-body">
@@ -76,10 +73,25 @@
                                     </div>
                                 </div>
                                 <div class="row mb-3">
+                                    <label class="col-sm-2 col-form-label" for="motto">Motto</label>
+                                    <div class="col-sm-10">
+                                        <input autofocus class="form-control" name="motto" required type="text"
+                                            value="{{ old('motto', $users->motto) }}">
+                                    </div>
+                                </div>
+                                <div class="row mb-3">
+                                    <label class="col-sm-2 col-form-label" for="phone">Phone</label>
+                                    <div class="col-sm-10">
+                                        <input autofocus class="form-control" name="phone" required type="text"
+                                            pattern="^[1-9][0-9]*$" value="{{ old('phone', $users->phone) }}">
+                                        <small class="text-muted">Note: Don't add 0 in front of phone number, it will be added automatically as +62</small>
+                                    </div>
+                                </div>
+                                <div class="row mb-3">
                                     <label class="col-sm-2 col-form-label" for="picture">Picture</label>
                                     <div class="col-sm-10">
                                         <input autofocus class="form-control" name="picture" type="file"
-                                            value="{{ old('picture') }}">
+                                            value="{{ old('picture', $users->picture ? asset('lte/src/assets/img/' . $users->picture) : '') }}">
                                         @if ($users->picture)
                                             <p class="text-muted">Current picture: {{ $users->picture }}</p>
                                         @endif
@@ -95,15 +107,6 @@
                         </div>
                     </div>
                 </div>
-            </div>
-
-
-            </div>
-
-            </div>
-            </div>
-            </div>
-            </div>
             </div>
         </section>
     </main>

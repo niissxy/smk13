@@ -60,44 +60,64 @@ class UserController extends Controller
      */
     public function update(Request $request, string $id)
     {
-        // dd($request->all());
-        //
         $request->validate([
             'name' => 'required',
             'email' => 'required|email',
             'level_akses' => 'required',
-            'picture' => 'required|file'
+            'picture' => 'nullable|file', // Tidak wajib saat update
+            'motto' => 'nullable',
+            'phone' => 'nullable|regex:/^([1-9]\d*)$/'
         ]);
+
+        $user = User::where('id', $id)->first();
+
         $data = [
-            'id' => $request->id,
             'name' => $request->name,
             'email' => $request->email,
             'level_akses' => $request->level_akses,
-            'picture' => $request->picture
+            'motto' => $request->motto,
+            'phone' => $request->phone
         ];
 
-        if ($request->file('picture')) {
-            $data['picture'] = $request->file('picture')->getClientOriginalName();
-            $user = User::where('id', $id)->first();
-            if (file_exists(public_path('lte/src/assets/img/' . $user->picture) && $user->picture != null)) {
+        if ($request->hasFile('picture')) {
+            $newPicture = $request->file('picture')->getClientOriginalName();
+
+            // Hapus gambar lama jika ada
+            if ($user->picture && file_exists(public_path('lte/src/assets/img/' . $user->picture))) {
                 unlink(public_path('lte/src/assets/img/' . $user->picture));
             }
+
+            $data['picture'] = $newPicture;
+
+            // Pindahkan file ke direktori yang ditentukan
+            if ($request->file('picture')->isValid()) {
+                $request->file('picture')->move(public_path('lte/src/assets/img'), $newPicture);
+            } else {
+                return redirect()->route('user.index')->with('error', 'Gagal mengunggah gambar.');
+            }
         } else {
-            $data['picture'] = $request->picture;
+            $data['picture'] = $user->picture; // Gunakan gambar lama
         }
 
-        User::where('id', $id)->update($data);
+        // Update data pengguna
+        $updateStatus = User::where('id', $id)->update($data);
 
-        if ($data) {
-            if ($request->file('picture')->isValid()) {
-                $request->file('picture')->move(public_path('lte/src/assets/img'), $request->file('picture')->getClientOriginalName());
-                return redirect()->route('user.index')->with('success', 'Data berhasil diubah');
-            } else {
-                return redirect()->route('user.index')->with('error', 'The file "' . $request->file('picture')->getClientOriginalName() . '" was not uploaded due to an unknown error.');
-            }
+        if ($updateStatus) {
+            return redirect()->route('user.index')->with('success', 'Data berhasil diubah');
         } else {
             return redirect()->route('user.index')->with('error', 'Data gagal diubah');
         }
+    }
+
+
+    /**
+     * Detail User
+     */
+
+    public function detail(string $id)
+    {
+        $users = User::where('id', $id)->first();
+        return view('user.detail', ['users' => $users]);
     }
 
     /**

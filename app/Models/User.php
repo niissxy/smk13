@@ -22,7 +22,9 @@ class User extends Authenticatable
         'email',
         'password',
         'level_akses',
-        'picture'
+        'picture',
+        'motto',
+        'phone'
     ];
     
 

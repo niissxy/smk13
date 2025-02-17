@@ -37,7 +37,7 @@
                                                 <th>Email</th>
                                                 <th>Password</th>
                                                 <th>Level Akses</th>
-                                                <th class="text-end">Fungsi
+                                                <th class="text-center">Fungsi
                                                     &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
                                                 </th>
                                             </tr>
@@ -52,10 +52,12 @@
                                                     <td>{{ $item->password }}</td>
                                                     <td>{{ $item->level_akses }}</td>
                                                     <td align="end">
+                                                        <a href="{{ url('user/' . $item->id . '/detail') }}" class="btn btn-outline-warning">
+                                                            <span class="bi bi-file-person" style="font-size: 12px"></span></a>
+                                                        &nbsp;&nbsp;
                                                         <a class="btn btn-outline-success"
                                                             href="{{ url('user/' . $item->id . '/edit') }}">
-                                                            <span class="bi bi-pencil-square"
-                                                                style="font-size:12px"></span></a>
+                                                            <span class="bi bi-pencil-square" style="font-size:12px"></span></a>
                                                         &nbsp;&nbsp;
                                                         <button class="btn btn-outline-danger bi bi-trash"
                                                             onclick="confirmDelete('{{ $item->id }}')">
