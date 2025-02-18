@@ -7,91 +7,136 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
 
     <style>
-        /* Gaya umum */
+        /* General Styles */
         body {
-            font-family: Arial, sans-serif;
-            background-color: #f9f9f9;
+            font-family: 'Poppins', sans-serif;
+            background-color: #f4f4f9;
             color: #333;
-            margin: 0;
-            padding: 0;
+            padding: 40px;
         }
 
-        .container {
-            max-width: 1000px; /* Lebar diperbesar */
-            margin: 20px auto;
+        .invoice-container {
             background: #ffffff;
-            padding: 30px;
-            border: 1px solid #ddd;
-            border-radius: 4px;
+            border-radius: 8px;
+            padding: 40px;
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.1);
+            max-width: 1000px;
+            margin: auto;
+            border-top: 4px solid #2e3a59;
         }
 
-        h2 {
-            font-size: 24px; /* Perbesar ukuran font judul */
-            text-align: center;
+        .header-section {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
             margin-bottom: 30px;
-            font-weight: bold;
         }
 
-        .info-section p {
-            font-size: 16px; /* Perbesar font untuk informasi */
-            margin: 8px 0;
+        .brand-image {
+            max-width: 60px;
+            height: auto;
         }
 
-        .info-section p strong {
+        .invoice-title {
+            font-size: 28px;
             font-weight: 600;
+            color: #2e3a59;
+            letter-spacing: 1px;
+            text-align: right;
+            text-transform: uppercase;
         }
 
-        table {
-            width: 100%; /* Sesuaikan lebar tabel */
-            margin: 0 auto; 
+        .invoice-info p {
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+
+        .table {
+            max-width: 1000px;
+            margin-top: 20px;
             border-collapse: collapse;
-            font-size: 16px; /* Perbesar font tabel */
+            width: 50%;
+            background: #ffffff;
+            font-size: 14px;
         }
 
-        table th, table td {
+        .table th {
+            color: #000000;
+            text-align: center;
+            font-size: 14px;
+            padding: 6px;
+            text-transform: uppercase;
+        }
+
+        .table td {
+            text-align: center;
+            padding: 6px;
             border: 1px solid #ddd;
-            text-align: left;
-            padding: 12px; /* Perbesar padding untuk ruang lebih */
+            font-size: 13px;
         }
 
-        table th {
-            background-color: #f5f5f5;
+        .total-section {
+            text-align: right;
+            margin-top: 25px;
+            font-size: 16px;
             font-weight: bold;
         }
 
-        @media print {
-            .btn, .mt-3 { 
-                display: none; /* Sembunyikan tombol saat dicetak */
-            }
-            
-            table {
-                width: 100%; /* Sesuaikan lebar tabel */
-                font-size: 13px; /* Sesuaikan ukuran font untuk cetak */
-                margin: 0 auto; /* Pusatkan tabel */
-            }
-            h2 {
-                text-align: center; /* Pusatkan judul */
-                margin-bottom: 20px;
-                font-family: 'Times New Roman', Times, serif;
-                font-weight: bold
-            }
-
-            p {
-                font-size: 13px;
-            }
+        .btn {
+            border-radius: 6px;
+            transition: 0.2s;
+            font-weight: 500;
         }
 
+        .btn-primary {
+            background-color: #2e3a59;
+            border-color: #2e3a59;
+        }
+
+        .btn-secondary {
+            background-color: #6c757d;
+            border-color: #6c757d;
+        }
+
+        /* Print Styles */
+        @media print {
+            .btn, .mt-3 {
+                display: none;
+            }
+            .invoice-container {
+                border: none;
+                padding: 10px;
+                box-shadow: none;
+            }
+            .invoice-title {
+                font-size: 20px;
+                font-weight: 600;
+                color: #2e3a59;
+                letter-spacing: 1px;
+                text-align: right;
+                text-transform: uppercase;
+            }
+        }
     </style>
 </head>
 <body>
-<div class="container mt-5">
-        <div class="col-sm-2 d-flex align-items-center mb-3" style="gap: 10px; flex-wrap: nowrap;">
-            <img alt="AdminLTE Logo" class="brand-image" src="{{ asset('lte/src/assets/img/AdminLTELogo.png') }}" style="max-width: 45px; height: auto;">
-            <div class="d-flex align-items-center" style="white-space: nowrap;">
-                <strong>RPL SMKN 13 &nbsp; | &nbsp; Aplikasi Barang</strong>
+<div class="invoice-container">
+        
+        <!-- Header -->
+        <div class="header-section">
+            <div class="d-flex align-items-center">
+                <img alt="AdminLTE Logo" class="brand-image" src="{{ asset('lte/src/assets/img/AdminLTELogo.png') }}">
+                <div style="font-weight: 600; margin-left: 15px; font-size: 16px;">
+                    <strong>RPL SMKN 13</strong><br>
+                    <span style="font-size: 14px; color: #2e3a59;">Aplikasi Barang</span>
+                </div>
             </div>
-        </div>  
-        <div class="card-body">
+            <div class="invoice-title">
+                INVOICE PENERIMAAN BARANG
+            </div>
+        </div>
+
+        <div class="invoice-info">
             <div class="row">
                 <div class="col-sm-6">
                     <strong>Tanggal Penerimaan :</strong>   
@@ -143,7 +188,7 @@
                 </div>
         </div>
 
-        <table class="table table-bordered mt-4">
+        <table class="table table-bordered">
             <thead>
                 <tr>
                     <th>No.</th>
@@ -186,8 +231,10 @@
         <p class="text-end"><strong>Ongkir :</strong>Rp. {{ number_format($penerimaan->ongkir, 0, ',', '.') }}</p>
         </div>
       
+        <div class="text-center mt-4">     
         <button class="btn btn-primary mt-3" onclick="window.print()">Print</button>
         <a href="{{ route('penerimaan.index') }}" class="btn btn-secondary mt-3">Back</a>
+        </div>
     </div>
 </body>
 </html>
