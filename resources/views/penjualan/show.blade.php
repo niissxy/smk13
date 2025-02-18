@@ -7,72 +7,138 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
 
     <style>
+        /* General Styles */
         body {
             font-family: 'Poppins', sans-serif;
-            background-color: #f8f9fa;
+            background-color: #f4f4f9;
+            color: #333;
+            padding: 40px;
         }
+
         .invoice-container {
             background: #ffffff;
-            padding: 20px;
-            border-radius: 10px;
+            border-radius: 8px;
+            padding: 40px;
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.1);
             max-width: 800px;
             margin: auto;
+            border-top: 4px solid #2e3a59;
         }
-        .header-content {
+
+        .header-section {
             display: flex;
-            align-items: center;
             justify-content: space-between;
-            border-bottom: 2px solid #0052a9;
-            padding-bottom: 10px;
-            margin-bottom: 20px;
+            align-items: center;
+            margin-bottom: 30px;
         }
-        .header-content img {
-            width: 80px;
+
+        .brand-image {
+            max-width: 60px;
             height: auto;
         }
+
         .invoice-title {
+            font-size: 28px;
+            font-weight: 600;
+            color: #2e3a59;
+            letter-spacing: 1px;
+            text-align: right;
+            text-transform: uppercase;
+        }
+
+        .invoice-info p {
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+
+        .table {
+            margin-top: 20px;
+            border-collapse: collapse;
+            width: 100%;
+            background: #ffffff;
+            font-size: 15px;
+        }
+
+        .table th {
+            color: #000000;
             text-align: center;
+            font-size: 15px;
+            padding: 12px;
+            text-transform: uppercase;
+        }
+
+        .table td {
+            text-align: center;
+            padding: 12px;
+            border: 1px solid #ddd;
+            font-size: 14px;
+        }
+
+        .total-section {
+            text-align: right;
+            margin-top: 25px;
+            font-size: 16px;
             font-weight: bold;
-            color: #0052a9;
-            margin-bottom: 20px;
         }
-        .invoice-details p {
-            margin: 5px 0;
+
+        .btn {
+            border-radius: 6px;
+            transition: 0.2s;
+            font-weight: 500;
         }
-        table th {
-            background: #0052a9;
-            color: black;
-            text-align: center;
+
+        .btn-primary {
+            background-color: #2e3a59;
+            border-color: #2e3a59;
         }
-        .summary {
-            background: #e9ecef;
-            padding: 10px;
-            border-radius: 5px;
+
+        .btn-secondary {
+            background-color: #6c757d;
+            border-color: #6c757d;
         }
-        .btn-custom {
-            width: 100px;
-        }
+
+        /* Print Styles */
         @media print {
-            .btn { display: none; }
-            .invoice-container { width: 100%; margin: 0; padding: 0; }
+            .invoice-container {
+                border: none;
+                padding: 40px;
+                box-shadow: none;
+            }
+
+            .total-section {
+                font-size: 16px;
+            }
+
+            .btn, .mt-3 {
+                display: none;
+            }
         }
     </style>
 </head>
 <body>
-    <div class="invoice-container mt-5">
-        <div class="header-content">
-            <img alt="AdminLTE Logo" src="{{ asset('lte/src/assets/img/AdminLTELogo.png') }}">
-            <h5>Website Pengelolaan Barang - RPL 13</h5>
+    <div class="invoice-container">
+        
+        <!-- Header -->
+        <div class="header-section">
+            <div class="d-flex align-items-center">
+                <img alt="AdminLTE Logo" class="brand-image" src="{{ asset('lte/src/assets/img/AdminLTELogo.png') }}">
+                <div style="font-weight: 600; margin-left: 15px; font-size: 16px;">
+                    <strong>RPL SMKN 13</strong><br>
+                    <span style="font-size: 14px; color: #2e3a59;">Aplikasi Barang</span>
+                </div>
+            </div>
+            <div class="invoice-title">
+                INVOICE PENJUALAN
+            </div>
         </div>
         
-        <h2 class="invoice-title">Invoice Penjualan</h2>
-        <div class="invoice-details mb-3">
-            <p><strong>Kode Penjualan:</strong> {{ $penjualanHeader->kode ?? 'Tidak ada kode' }}</p>
-            <p><strong>Tanggal:</strong> {{ date('d/m/Y', strtotime($penjualanHeader->tanggal)) }}</p>
-            <p><strong>Gudang Pengirim:</strong> {{ $penjualanHeader->gudang_asal }}</p>
+        <!-- Invoice Details -->
+        <div class="invoice-info">
+            <p><strong>Kode Penjualan:</strong> {{ $penjualanHeader->kode }}</p>
+            <p><strong>Tanggal:</strong> {{ $penjualanHeader->tanggal }}</p>
+            <p><strong>Gudang Asal:</strong> {{ $penjualanHeader->gudang_asal }}</p>
             <p><strong>Customer:</strong> {{ $penjualanHeader->customer_name }}</p>
-            <p><strong>Keterangan:</strong> {{ $penjualanHeader->keterangan_header }}</p>
-            <p><strong>Diskon:</strong> {{ $penjualanHeader->diskon_persen }}%</p>
+            <p><strong>Keterangan:</strong> {{ $penjualanHeader->keterangan_header ?? '-' }}</p>
         </div>
         
         <table class="table table-bordered">

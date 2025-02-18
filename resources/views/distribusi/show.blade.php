@@ -100,14 +100,37 @@
         }
 
         /* Print Styles */
-        @media print {
+        @media print{
             .btn, .mt-3 {
                 display: none;
             }
             .invoice-container {
-                box-shadow: none;
                 border-left: none;
                 padding: 20px;
+            }
+
+            .table {
+                margin-top: 20px;
+                border-collapse: collapse;
+                width: 100%;
+                background: #ffffff;
+                font-size: 15px;
+            }
+
+            .table th {
+                background-color: #2e3a59;
+                color: #ffffff;
+                text-align: center;
+                font-size: 15px;
+                padding: 12px;
+                text-transform: uppercase;
+            }
+
+            .table td {
+                text-align: center;
+                padding: 12px;
+                border: 1px solid #ddd;
+                font-size: 14px;
             }
         }
     </style>
