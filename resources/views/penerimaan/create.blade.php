@@ -220,7 +220,7 @@
                         </div>
                         <div class="card-footer"> 
                             @csrf
-                            <form action="{{ route('penerimaan.index') }}" method="POST"><button type="submit" class="btn btn-warning">Save</button></form> <a href="{{ route('penerimaan.index') }}"><button type="button" class="btn float-end">Cancel</button></a> 
+                            <form action="{{ route('penerimaan.index') }}" method="POST"><button type="submit" class="btn btn-warning">Save</button></form> <a href="{{ route('penerimaan.index') }}"></a> 
                             </form>
                         </div>
                         </div>
