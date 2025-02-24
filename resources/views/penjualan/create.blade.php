@@ -23,7 +23,7 @@
                 <td>
                     <div align="right"><a class="btn btn-warning btn-sm" href="{{ url('./penjualan') }}">
                         <span class="bi bi-arrow-left-circle-fill" style="font-size:16px">Back</span></a>
-                    </div> sultan arya itu atlet downhill yang terkenal di banten, dia memecahkan rekor sebagai pesepeda yang berhasil mendaki gunung everest dengan menggunakan sepeda
+                    </div>
                 </td>
                 <div class="card-title">Tambah Data Penjualan</div>
             </div> <!--end::Header--> <!--begin::Form-->
